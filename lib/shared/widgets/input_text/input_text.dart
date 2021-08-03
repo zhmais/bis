@@ -1,0 +1,94 @@
+import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:flutter/material.dart';
+
+class InputText extends StatelessWidget {
+  final String title;
+  final String hintText;
+  final TextStyle titleStyle;
+  final TextEditingController? controller;
+  final TextInputType? inputType;
+  final TextInputAction? inputAction;
+  final String? Function(String?)? validator;
+  final InkWell? suffixIcon;
+  final bool? obscureText;
+  const InputText({
+    Key? key,
+    required this.title,
+    required this.hintText,
+    required this.titleStyle,
+    this.controller,
+    this.inputType,
+    this.inputAction,
+    this.validator,
+    this.suffixIcon,
+    this.obscureText,
+  }) : super(key: key);
+
+  factory InputText.normalTitle(
+          {required String title,
+          required String hintText,
+          TextEditingController? controller,
+          TextInputType? inputType,
+          TextInputAction? inputAction,
+          String? Function(String?)? validator,
+          InkWell? suffixIcon,
+          bool? obscureText}) =>
+      InputText(
+          title: title,
+          hintText: hintText,
+          controller: controller,
+          inputType: inputType,
+          inputAction: inputAction,
+          validator: validator,
+          suffixIcon: suffixIcon,
+          obscureText: obscureText,
+          titleStyle: TextStyles.inputTitle);
+
+  factory InputText.largeTitle(
+          {required String title,
+          required String hintText,
+          TextEditingController? controller,
+          TextInputType? inputType,
+          TextInputAction? inputAction,
+          String? Function(String?)? validator,
+          InkWell? suffixIcon,
+          bool? obscureText}) =>
+      InputText(
+          title: title,
+          hintText: hintText,
+          controller: controller,
+          inputType: inputType,
+          inputAction: inputAction,
+          validator: validator,
+          suffixIcon: suffixIcon,
+          obscureText: obscureText,
+          titleStyle: TextStyles.inputTitleLarge);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            style: titleStyle,
+          ),
+          TextFormField(
+            controller: controller,
+            keyboardType: inputType,
+            textInputAction: inputAction,
+            validator: validator,
+            obscureText: obscureText ?? false,
+            decoration: InputDecoration(
+              hintText: hintText,
+              suffixIcon: suffixIcon,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
