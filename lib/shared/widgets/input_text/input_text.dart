@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 class InputText extends StatelessWidget {
   final String title;
-  final String hintText;
+  final String? hintText;
   final TextStyle titleStyle;
   final TextEditingController? controller;
   final TextInputType? inputType;
@@ -14,7 +14,7 @@ class InputText extends StatelessWidget {
   const InputText({
     Key? key,
     required this.title,
-    required this.hintText,
+    this.hintText,
     required this.titleStyle,
     this.controller,
     this.inputType,
@@ -26,7 +26,7 @@ class InputText extends StatelessWidget {
 
   factory InputText.normalTitle(
           {required String title,
-          required String hintText,
+          String? hintText,
           TextEditingController? controller,
           TextInputType? inputType,
           TextInputAction? inputAction,
@@ -46,7 +46,7 @@ class InputText extends StatelessWidget {
 
   factory InputText.largeTitle(
           {required String title,
-          required String hintText,
+          String? hintText,
           TextEditingController? controller,
           TextInputType? inputType,
           TextInputAction? inputAction,

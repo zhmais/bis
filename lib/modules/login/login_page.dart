@@ -18,6 +18,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    // SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
     SystemChrome.setSystemUIOverlayStyle(
         SystemUiOverlayStyle(statusBarColor: AppColors.bottleGreen));
     final size = MediaQuery.of(context).size;
@@ -31,75 +32,86 @@ class _LoginPageState extends State<LoginPage> {
             child: Container(
               width: size.width,
               height: size.height,
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: 84,
-                    left: 0,
-                    right: 0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          AppImages.appIconLight,
-                          height: 92,
-                        ),
-                        Text(
-                          'BIS',
-                          style: TextStyles.titleLogin,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    bottom: (size.height * 0.25),
-                    left: 0,
-                    right: 0,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        InputText.largeTitle(
-                          title: 'Usuário',
-                          hintText: 'Seu usuário',
-                          inputType: TextInputType.text,
-                          inputAction: TextInputAction.next,
-                        ),
-                        InputText.largeTitle(
-                          title: 'Senha',
-                          hintText: 'Senha',
-                          inputType: TextInputType.text,
-                          inputAction: TextInputAction.done,
-                          obscureText: !controller.showingPassword,
-                          suffixIcon: InkWell(
-                            onTap: () {
-                              controller.toggleShowingPassword();
-                              setState(() {});
-                            },
-                            child: Icon(controller.showingPassword
-                                ? Icons.visibility_off
-                                : Icons.visibility),
+              child: Form(
+                key: controller.formKey,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: 84,
+                      left: 0,
+                      right: 0,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            AppImages.appIconLight,
+                            height: 92,
                           ),
-                        ),
-                        Center(
-                          child: ElevatedButton(
-                            onPressed: () {},
-                            child: Text('Entrar'),
-                            style: ElevatedButton.styleFrom(
-                              primary: AppColors.caribbeanGreen,
-                              textStyle: TextStyles.buttonBackgroundLarge,
-                              shape: StadiumBorder(),
-                              padding: EdgeInsets.symmetric(
-                                vertical: 16,
-                                horizontal: size.width * 0.3,
-                              ),
-                              // fixedSize: Size(size.width - 60, 50),
+                          Text(
+                            'BIS',
+                            style: TextStyles.titleLogin,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      bottom: (size.height * 0.25),
+                      left: 0,
+                      right: 0,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          InputText.largeTitle(
+                            controller: controller.userController,
+                            validator: (value) =>
+                                controller.validateUser(value),
+                            title: 'Usuário',
+                            hintText: 'Seu usuário',
+                            inputType: TextInputType.text,
+                            inputAction: TextInputAction.next,
+                          ),
+                          InputText.largeTitle(
+                            controller: controller.passwordController,
+                            validator: (value) =>
+                                controller.validatePassword(value),
+                            title: 'Senha',
+                            hintText: 'Senha',
+                            inputType: TextInputType.text,
+                            inputAction: TextInputAction.done,
+                            obscureText: !controller.showingPassword,
+                            suffixIcon: InkWell(
+                              onTap: () {
+                                controller.toggleShowingPassword();
+                                setState(() {});
+                              },
+                              child: Icon(controller.showingPassword
+                                  ? Icons.visibility_off
+                                  : Icons.visibility),
                             ),
                           ),
-                        )
-                      ],
+                          Center(
+                            child: ElevatedButton(
+                              onPressed: () {
+                                controller.login(context);
+                                setState(() {});
+                              },
+                              child: Text('Entrar'),
+                              style: ElevatedButton.styleFrom(
+                                primary: AppColors.caribbeanGreen,
+                                textStyle: TextStyles.buttonBackgroundLarge,
+                                shape: StadiumBorder(),
+                                padding: EdgeInsets.symmetric(
+                                  vertical: 16,
+                                  horizontal: size.width * 0.3,
+                                ),
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

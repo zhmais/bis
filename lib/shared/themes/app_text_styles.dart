@@ -10,7 +10,7 @@ class TextStyles {
     letterSpacing: 6,
   );
   static final inputTitle = GoogleFonts.lexendDeca(
-    fontSize: 22,
+    fontSize: 16,
     fontWeight: FontWeight.w300,
     color: AppColors.heading,
   );
@@ -28,5 +28,15 @@ class TextStyles {
     fontSize: 26,
     fontWeight: FontWeight.w400,
     color: AppColors.background,
+  );
+  static final buttonPrimary = GoogleFonts.inter(
+    fontSize: 18,
+    fontWeight: FontWeight.w400,
+    color: AppColors.paoloVeroneseGreen,
+  );
+  static final buttonHeading = GoogleFonts.inter(
+    fontSize: 18,
+    fontWeight: FontWeight.w400,
+    color: AppColors.heading,
   );
 }
