@@ -11,18 +11,20 @@ class InputText extends StatelessWidget {
   final String? Function(String?)? validator;
   final InkWell? suffixIcon;
   final bool? obscureText;
-  const InputText({
-    Key? key,
-    required this.title,
-    this.hintText,
-    required this.titleStyle,
-    this.controller,
-    this.inputType,
-    this.inputAction,
-    this.validator,
-    this.suffixIcon,
-    this.obscureText,
-  }) : super(key: key);
+  final bool? enabled;
+  const InputText(
+      {Key? key,
+      required this.title,
+      this.hintText,
+      required this.titleStyle,
+      this.controller,
+      this.inputType,
+      this.inputAction,
+      this.validator,
+      this.suffixIcon,
+      this.obscureText,
+      this.enabled})
+      : super(key: key);
 
   factory InputText.normalTitle(
           {required String title,
@@ -32,7 +34,8 @@ class InputText extends StatelessWidget {
           TextInputAction? inputAction,
           String? Function(String?)? validator,
           InkWell? suffixIcon,
-          bool? obscureText}) =>
+          bool? obscureText,
+          bool? enabled}) =>
       InputText(
           title: title,
           hintText: hintText,
@@ -42,6 +45,7 @@ class InputText extends StatelessWidget {
           validator: validator,
           suffixIcon: suffixIcon,
           obscureText: obscureText,
+          enabled: enabled,
           titleStyle: TextStyles.inputTitle);
 
   factory InputText.largeTitle(
@@ -52,7 +56,8 @@ class InputText extends StatelessWidget {
           TextInputAction? inputAction,
           String? Function(String?)? validator,
           InkWell? suffixIcon,
-          bool? obscureText}) =>
+          bool? obscureText,
+          bool? enabled}) =>
       InputText(
           title: title,
           hintText: hintText,
@@ -62,6 +67,7 @@ class InputText extends StatelessWidget {
           validator: validator,
           suffixIcon: suffixIcon,
           obscureText: obscureText,
+          enabled: enabled,
           titleStyle: TextStyles.inputTitleLarge);
 
   @override
@@ -77,11 +83,15 @@ class InputText extends StatelessWidget {
             style: titleStyle,
           ),
           TextFormField(
+            minLines: 1,
+            maxLines: 10,
             controller: controller,
             keyboardType: inputType,
             textInputAction: inputAction,
             validator: validator,
             obscureText: obscureText ?? false,
+            style: TextStyles.input,
+            enabled: enabled ?? true,
             decoration: InputDecoration(
               hintText: hintText,
               suffixIcon: suffixIcon,

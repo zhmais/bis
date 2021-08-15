@@ -21,6 +21,11 @@ class AuthController {
     await instance.setString('user', user.toJson());
   }
 
+  Future<void> deleteUser() async {
+    final instance = await SharedPreferences.getInstance();
+    await instance.remove('user');
+  }
+
   Future<void> currentUser(BuildContext context) async {
     final instance = await SharedPreferences.getInstance();
     await Future.delayed(Duration(milliseconds: 2500));

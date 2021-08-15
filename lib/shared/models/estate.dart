@@ -1,21 +1,21 @@
 import 'dart:convert';
 
-class State {
-  final int id;
-  final int uf;
-  final int name;
-  State({
-    required this.id,
+class Estate {
+  final int? id;
+  final String uf;
+  final String name;
+  Estate({
+    this.id,
     required this.uf,
     required this.name,
   });
 
-  State copyWith({
+  Estate copyWith({
     int? id,
-    int? uf,
-    int? name,
+    String? uf,
+    String? name,
   }) {
-    return State(
+    return Estate(
       id: id ?? this.id,
       uf: uf ?? this.uf,
       name: name ?? this.name,
@@ -30,8 +30,8 @@ class State {
     };
   }
 
-  factory State.fromMap(Map<String, dynamic> map) {
-    return State(
+  factory Estate.fromMap(Map<String, dynamic> map) {
+    return Estate(
       id: map['id'],
       uf: map['uf'],
       name: map['name'],
@@ -40,7 +40,7 @@ class State {
 
   String toJson() => json.encode(toMap());
 
-  factory State.fromJson(String source) => State.fromMap(json.decode(source));
+  factory Estate.fromJson(String source) => Estate.fromMap(json.decode(source));
 
   @override
   String toString() => 'State(id: $id, uf: $uf, name: $name)';
@@ -49,7 +49,7 @@ class State {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is State &&
+    return other is Estate &&
         other.id == id &&
         other.uf == uf &&
         other.name == name;

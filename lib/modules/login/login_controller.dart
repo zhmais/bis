@@ -1,3 +1,9 @@
+import 'package:bis/apis/app/app_api.dart';
+import 'package:bis/apis/app/methods/login.dart';
+import 'package:bis/shared/auth/auth_controller.dart';
+import 'package:bis/shared/models/user_model.dart';
+import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
+import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:flutter/material.dart';
 
 class LoginController {
@@ -19,6 +25,25 @@ class LoginController {
     if (!formKey.currentState!.validate()) {
       return;
     }
+
+    final response = await FutureProgressDialogWidget.show(context,
+            AppApi.instance.login(userController.text, passwordController.text))
+        as LoginResponse;
+
+    if (!response.success) {
+      await AlertDialogWidget.show(
+          context: context,
+          title: 'Oops',
+          message: 'Usuário e/ou senha inválidos',
+          positiveActionLabel: 'Ok',
+          positiveAction: () => Navigator.pop(context));
+      return;
+    }
+
+    final user = UserModel(
+        representativeId: userController.text, token: response.token!);
+    final authController = AuthController();
+    await authController.saveUser(user);
 
     Navigator.pushReplacementNamed(context, '/home');
   }

@@ -5,11 +5,12 @@ import 'package:bis/apis/app/app_api.dart';
 class Login {
   static Future<LoginResponse> execute(
       AppApi api, String user, String password) async {
-    final headers = {'rep': user, 'senha': password};
     final uri = Uri.parse('${api.environment['host']}/login');
 
+    final data = {'id_rep': user, 'senha': password};
+
     final response = await http
-        .post(uri, headers: headers)
+        .post(uri, body: jsonEncode(data))
         .timeout(api.timeout)
         .catchError((e) {
       throw e;

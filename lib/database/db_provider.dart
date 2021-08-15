@@ -27,16 +27,41 @@ class DBProvider {
       path,
       version: 1,
       onCreate: (Database db, int version) async {
-        await db.execute('CREATE TABLE Customer ('
-            'id INTEGER PRIMARY KEY,'
-            'socialName TEXT,'
-            'fantasyName TEXT,'
-            'document TEXT)');
-
         await db.execute('CREATE TABLE state ('
             'id INTEGER PRIMARY KEY,'
             'uf TEXT,'
             'name TEXT)');
+
+        await db.execute('CREATE TABLE city ('
+            'id INTEGER PRIMARY KEY,'
+            'name TEXT,'
+            'uf TEXT)');
+
+        await db.execute('CREATE TABLE \'group\' ('
+            'id INTEGER PRIMARY KEY,'
+            'name TEXT)');
+
+        await db.execute('CREATE TABLE region ('
+            'id INTEGER PRIMARY KEY,'
+            'name TEXT)');
+
+        await db.execute('CREATE TABLE customer ('
+            'id INTEGER PRIMARY KEY,'
+            'customerId INTEGER,'
+            'socialName TEXT,'
+            'fantasyName TEXT,'
+            'document TEXT,'
+            'zipCode TEXT,'
+            'address TEXT,'
+            'addressNumber TEXT,'
+            'addressComplement TEXT,'
+            'neighborhood TEXT,'
+            'cityId INTEGER,'
+            'groupId INTEGER,'
+            'regionId INTEGER,'
+            'representativeId INTEGER,'
+            'note TEXT,'
+            'synced NUMERIC)');
       },
       onOpen: (db) {},
     );

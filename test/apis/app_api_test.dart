@@ -1,63 +1,64 @@
+import 'dart:convert';
+
 import 'package:bis/apis/app/app_api.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('Login', () async {
-    final api = AppApi();
+  mockSharedPreferences() {
+    SharedPreferences.setMockInitialValues({
+      'user': jsonEncode({
+        'representativeId': '825',
+        'token':
+            'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI4MjUifQ.sWLaAd3jzkPWgQVimv73ZenVWSXT_Ji34qWqOgc6evM',
+      }),
+    });
+  }
 
-    var response = await api.login('825', '123456');
+  test('Login', () async {
+    var response = await AppApi.instance.login('825', '123456');
     expect(response.success, true);
     expect(response.token, isNotEmpty);
 
-    response = await api.login('825', 'whrong_password');
+    response = await AppApi.instance.login('825', 'whrong_password');
     expect(response.success, false);
     expect(response.message, isNotEmpty);
   });
 
   test('GET Regiões', () async {
-    final api = AppApi();
-
-    var response = await api.getRegions();
+    mockSharedPreferences();
+    var response = await AppApi.instance.getRegions();
     expect(response, isNotEmpty);
   });
 
   test('GET Grupos', () async {
-    final api = AppApi();
-
-    var response = await api.getGroups();
+    mockSharedPreferences();
+    var response = await AppApi.instance.getGroups();
     expect(response, isNotEmpty);
   });
 
   test('GET Estados', () async {
-    final api = AppApi();
-
-    var response = await api.getGroups();
+    mockSharedPreferences();
+    var response = await AppApi.instance.getGroups();
     expect(response, isNotEmpty);
   });
 
   test('GET Cidades', () async {
-    final api = AppApi();
-
+    mockSharedPreferences();
     final uf = 'SP';
-    var response = await api.getCities(uf);
+
+    var response = await AppApi.instance.getCities(uf);
     expect(response, isNotEmpty);
   });
 
   test('GET Clientes', () async {
-    final api = AppApi();
-
-    var representativeId = 825;
-    var response = await api.getCustomers(representativeId);
+    mockSharedPreferences();
+    var response = await AppApi.instance.getCustomers();
     expect(response, isNotEmpty);
-
-    representativeId = -1;
-    response = await api.getCustomers(representativeId);
-    expect(response, isEmpty);
   });
 
   test('POST Cliente', () async {
-    final api = AppApi();
-
+    mockSharedPreferences();
     final data = {
       "nome": "cliente teste",
       "nome_fantasia": "cliente nome fantasia teste",
@@ -73,7 +74,7 @@ void main() {
       "observacao": "TESTE 000001"
     };
 
-    var response = await api.postCustomer(data);
+    var response = await AppApi.instance.postCustomer(data);
     expect(response, greaterThanOrEqualTo(1));
   });
 

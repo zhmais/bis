@@ -5,12 +5,11 @@ import 'package:bis/apis/app/app_api.dart';
 
 class PostCustomers {
   static Future<int> execute(AppApi api, Map data) async {
-    final headers = {'token': api.token};
-    final uri = Uri.parse(
-        '${api.environment['host']}/cliente'); // TODO change to /clientes
+    final user = await api.user;
 
+    final uri = Uri.parse('${api.environment['host']}/clientes');
     final response = await http
-        .post(uri, headers: headers, body: jsonEncode(data))
+        .post(uri, headers: {'token': user.token}, body: jsonEncode(data))
         .timeout(api.timeout)
         .catchError((e) {
       throw e;
@@ -21,6 +20,7 @@ class PostCustomers {
           'PostCustomers call failed (${response.statusCode}): ${response.body}');
     }
 
-    return int.parse(response.body);
+    final responseBody = jsonDecode(response.body);
+    return responseBody['id'];
   }
 }

@@ -4,15 +4,15 @@ import 'package:bis/apis/app/app_api.dart';
 
 class Cities {
   static Future<List<CityResponse>> execute(AppApi api, String uf) async {
-    final headers = {'token': api.token};
-    final uri = Uri.parse('${api.environment['host']}/municipios?uf=$uf');
+    final user = await api.user;
 
+    final uri = Uri.parse('${api.environment['host']}/municipios?uf=$uf');
     final response = await http
-        .get(uri, headers: headers)
+        .get(uri, headers: {'token': user.token})
         .timeout(api.timeout)
         .catchError((e) {
-      throw e;
-    });
+          throw e;
+        });
 
     if (response.statusCode != 200) {
       throw Exception(

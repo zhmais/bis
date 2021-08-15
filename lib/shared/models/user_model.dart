@@ -1,33 +1,33 @@
 import 'dart:convert';
 
 class UserModel {
-  final String name;
+  final String representativeId;
   final String token;
   UserModel({
-    required this.name,
+    required this.representativeId,
     required this.token,
   });
 
   UserModel copyWith({
-    String? name,
+    String? representativeId,
     String? token,
   }) {
     return UserModel(
-      name: name ?? this.name,
+      representativeId: representativeId ?? this.representativeId,
       token: token ?? this.token,
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'name': name,
+      'representativeId': representativeId,
       'token': token,
     };
   }
 
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
-      name: map['name'],
+      representativeId: map['representativeId'],
       token: map['token'],
     );
   }
@@ -38,15 +38,18 @@ class UserModel {
       UserModel.fromMap(json.decode(source));
 
   @override
-  String toString() => 'UserModel(name: $name, token: $token)';
+  String toString() =>
+      'UserModel(representativeId: $representativeId, token: $token)';
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is UserModel && other.name == name && other.token == token;
+    return other is UserModel &&
+        other.representativeId == representativeId &&
+        other.token == token;
   }
 
   @override
-  int get hashCode => name.hashCode ^ token.hashCode;
+  int get hashCode => representativeId.hashCode ^ token.hashCode;
 }

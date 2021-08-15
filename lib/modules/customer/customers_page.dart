@@ -30,13 +30,46 @@ class _CustomersPageState extends State<CustomersPage> {
         future: controller.build(),
         builder: (_, snapshot) {
           if (snapshot.hasData) {
-            return ListView(
-                children: controller.customers
-                    .map((e) => ListTile(
-                          title: Text(e.fantasyName),
-                          subtitle: Text(e.socialName),
-                        ))
-                    .toList());
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: TextField(
+                    controller: controller.searchController,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (value) {
+                      controller.filterCustomers(value);
+                      setState(() {});
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Pesquisar pelo nome',
+                      suffixIcon: InkWell(
+                        child: Icon(Icons.close),
+                        onTap: () {
+                          controller.clearSearch();
+                          FocusScope.of(context).unfocus();
+                          setState(() {});
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                      children: controller.filteredCustomers
+                          .map((e) => ListTile(
+                                title: Text(e.fantasyName),
+                                subtitle: Text(e.socialName),
+                                onTap: () async {
+                                  await controller.openCustomerRegister(
+                                      context, e);
+                                  setState(() {});
+                                },
+                              ))
+                          .toList()),
+                ),
+              ],
+            );
           } else {
             return Container(
               child: Center(

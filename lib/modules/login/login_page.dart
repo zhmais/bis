@@ -66,7 +66,6 @@ class _LoginPageState extends State<LoginPage> {
                             validator: (value) =>
                                 controller.validateUser(value),
                             title: 'Usuário',
-                            hintText: 'Seu usuário',
                             inputType: TextInputType.text,
                             inputAction: TextInputAction.next,
                           ),
@@ -75,7 +74,6 @@ class _LoginPageState extends State<LoginPage> {
                             validator: (value) =>
                                 controller.validatePassword(value),
                             title: 'Senha',
-                            hintText: 'Senha',
                             inputType: TextInputType.text,
                             inputAction: TextInputAction.done,
                             obscureText: !controller.showingPassword,

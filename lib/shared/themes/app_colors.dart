@@ -6,6 +6,7 @@ class AppColors {
   static final paoloVeroneseGreen = Color(0xFF26977B);
   static final bottleGreen = Color(0xFF0A644E);
   static final background = Color(0xFFFFFFFF);
+  static final grey = Color(0xFF585666);
   static final heading = Color(0xFF585666);
   static final stroke = Color(0xFFE3E3E6);
 }

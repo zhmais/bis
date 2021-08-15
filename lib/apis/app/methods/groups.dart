@@ -4,15 +4,15 @@ import 'package:bis/apis/app/app_api.dart';
 
 class Groups {
   static Future<List<GroupResponse>> execute(AppApi api) async {
-    final headers = {'token': api.token};
-    final uri = Uri.parse('${api.environment['host']}/grupos');
+    final user = await api.user;
 
+    final uri = Uri.parse('${api.environment['host']}/grupos');
     final response = await http
-        .get(uri, headers: headers)
+        .get(uri, headers: {'token': user.token})
         .timeout(api.timeout)
         .catchError((e) {
-      throw e;
-    });
+          throw e;
+        });
 
     if (response.statusCode != 200) {
       throw Exception(
@@ -33,7 +33,7 @@ class GroupResponse {
   factory GroupResponse.fromJson(dynamic json) {
     return GroupResponse(
       id: int.parse(json['id']),
-      name: json['nome'],
+      name: json['nome'].toString().trim(),
     );
   }
 }

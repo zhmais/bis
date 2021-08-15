@@ -35,6 +35,9 @@ dependencies:
   path_provider: ^2.0.2
   google_fonts: ^2.1.0
   sqflite: ^2.0.0+3
+  dropdown_search: ^0.6.3
+  future_progress_dialog: ^0.2.0
+  delayed_display: ^2.0.0
 
 dev_dependencies:
   flutter_test:

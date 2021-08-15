@@ -19,6 +19,16 @@ class TextStyles {
     fontWeight: FontWeight.w300,
     color: AppColors.heading,
   );
+  static final dialogTitle = GoogleFonts.lexendDeca(
+    fontSize: 32,
+    fontWeight: FontWeight.w200,
+    color: AppColors.heading,
+  );
+  static final input = GoogleFonts.inter(
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    color: AppColors.grey,
+  );
   static final buttonBackground = GoogleFonts.inter(
     fontSize: 16,
     fontWeight: FontWeight.w400,

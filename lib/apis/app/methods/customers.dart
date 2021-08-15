@@ -3,21 +3,17 @@ import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
 
 class GetCustomers {
-  static Future<List<CustomerResponse>> execute(
-      AppApi api, int representativeId) async {
-    // TODO: salvar id do representante em chared preferences no login e usar aqui
-    // final representativeId = 825;
+  static Future<List<CustomerResponse>> execute(AppApi api) async {
+    final user = await api.user;
 
-    final headers = {'token': api.token};
     final uri = Uri.parse(
-        '${api.environment['host']}/clientes?id_rep=$representativeId');
-
+        '${api.environment['host']}/clientes?id_rep=${user.representativeId}');
     final response = await http
-        .get(uri, headers: headers)
+        .get(uri, headers: {'token': user.token})
         .timeout(api.timeout)
         .catchError((e) {
-      throw e;
-    });
+          throw e;
+        });
 
     if (response.statusCode != 200) {
       throw Exception(
@@ -36,12 +32,14 @@ class CustomerResponse {
   final int groupId;
   final int regionId;
   final int cityId;
-  final String name;
+  final String socialName;
+  final String fantasyName;
   final String document;
   final String zipCode;
-  final String logradouro;
+  final String address;
   final String addressNumber;
   final String addressComplement;
+  final String neighborhood;
   final String note;
   CustomerResponse(
       {required this.id,
@@ -49,12 +47,14 @@ class CustomerResponse {
       required this.groupId,
       required this.regionId,
       required this.cityId,
-      required this.name,
+      required this.socialName,
+      required this.fantasyName,
       required this.document,
       required this.zipCode,
-      required this.logradouro,
+      required this.address,
       required this.addressNumber,
       required this.addressComplement,
+      required this.neighborhood,
       required this.note});
 
   factory CustomerResponse.fromJson(dynamic json) {
@@ -64,12 +64,14 @@ class CustomerResponse {
         groupId: int.parse(json['id_grupo']),
         regionId: int.parse(json['id_regiao']),
         cityId: int.parse(json['id_municipio']),
-        name: json['nome'],
+        socialName: json['nome'].toString().trim(),
+        fantasyName: json['nome_fantasia'].toString().trim(),
         document: json['cnpj_cpf'],
         zipCode: json['cep'],
-        logradouro: json['logradouro'],
+        address: json['logradouro'].toString().trim(),
         addressNumber: json['numero'],
         addressComplement: json['complemento'],
+        neighborhood: json['bairro'].toString().trim(),
         note: json['observacao']);
   }
 }

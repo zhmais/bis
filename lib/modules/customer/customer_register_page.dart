@@ -1,18 +1,32 @@
+import 'dart:io';
+
 import 'package:bis/modules/customer/customer_register_controller.dart';
+import 'package:bis/shared/models/city.dart';
+import 'package:bis/shared/models/customer.dart';
+import 'package:bis/shared/models/estate.dart';
+import 'package:bis/shared/models/group.dart';
+import 'package:bis/shared/models/region.dart';
 import 'package:bis/shared/themes/app_colors.dart';
+import 'package:bis/shared/widgets/dropdown_search/dropdown_search_widget.dart';
 import 'package:bis/shared/widgets/input_text/input_text.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class CustomerRegisterPage extends StatefulWidget {
-  const CustomerRegisterPage({Key? key}) : super(key: key);
+  final Customer? customer;
+  const CustomerRegisterPage({Key? key, this.customer}) : super(key: key);
 
   @override
-  _CustomerRegisterPageState createState() => _CustomerRegisterPageState();
+  _CustomerRegisterPageState createState() =>
+      _CustomerRegisterPageState(customer);
 }
 
 class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
+  final Customer? customer;
   final controller = CustomerRegisterController();
+
+  _CustomerRegisterPageState(this.customer);
 
   @override
   Widget build(BuildContext context) {
@@ -21,85 +35,199 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
       appBar: AppBar(
         title: Text('Cadastro de Clientes'),
       ),
-      body: SingleChildScrollView(
-        child: Form(
-          key: controller.formKey,
-          child: Container(
-            margin: EdgeInsets.all(18),
-            child: Column(
-              children: [
-                InputText.normalTitle(
-                  controller: controller.socialNameController,
-                  title: 'Razão social',
-                  validator: (value) => controller.socialNameValidator(value),
-                  inputAction: TextInputAction.next,
+      body: FutureBuilder(
+          future: controller.init(customer),
+          builder: (_, snapshot) {
+            if (snapshot.hasData) {
+              return SingleChildScrollView(
+                child: Form(
+                  key: controller.formKey,
+                  child: Container(
+                    margin: EdgeInsets.all(18),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        InputText.normalTitle(
+                          controller: controller.socialNameController,
+                          title: 'Razão social',
+                          enabled: controller.canEdit,
+                          validator: (value) =>
+                              controller.socialNameValidator(value),
+                          inputAction: TextInputAction.next,
+                        ),
+                        InputText.normalTitle(
+                          controller: controller.fantasyNameController,
+                          title: 'Nome fantasia',
+                          enabled: controller.canEdit,
+                          validator: (value) =>
+                              controller.fantasyNameValidator(value),
+                          inputAction: TextInputAction.next,
+                        ),
+                        InputText.normalTitle(
+                          controller: controller.documentController,
+                          title: 'CNPJ / CPF',
+                          enabled: controller.canEdit,
+                          validator: (value) =>
+                              controller.documentValidator(value),
+                          inputAction: TextInputAction.next,
+                        ),
+                        InputText.normalTitle(
+                          controller: controller.zipCodeController,
+                          title: 'CEP',
+                          enabled: controller.canEdit,
+                          inputAction: TextInputAction.next,
+                          validator: (value) =>
+                              controller.zipCodeValidator(value),
+                        ),
+                        InputText.normalTitle(
+                          controller: controller.addressController,
+                          title: 'Logradouro',
+                          enabled: controller.canEdit,
+                          inputAction: TextInputAction.next,
+                          validator: (value) =>
+                              controller.addressNumberValidator(value),
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: InputText.normalTitle(
+                                controller: controller.addressNumberController,
+                                title: 'Número',
+                                enabled: controller.canEdit &&
+                                    !controller.addressNoNumber,
+                                inputAction: TextInputAction.next,
+                                validator: (value) =>
+                                    controller.addressNumberValidator(value),
+                              ),
+                            ),
+                            Expanded(
+                              child: CheckboxListTile(
+                                title: Text('Sem número'),
+                                value: controller.addressNoNumber,
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                onChanged: controller.canEdit
+                                    ? (value) {
+                                        controller
+                                            .toggleAddressNoNumber(value!);
+                                        setState(() {});
+                                      }
+                                    : null,
+                              ),
+                            )
+                          ],
+                        ),
+                        InputText.normalTitle(
+                          controller: controller.complementController,
+                          title: 'Complemento',
+                          enabled: controller.canEdit,
+                          inputAction: TextInputAction.next,
+                          validator: (value) =>
+                              controller.complementValidator(value),
+                        ),
+                        InputText.normalTitle(
+                          controller: controller.neighbornhoodController,
+                          title: 'Bairro',
+                          enabled: controller.canEdit,
+                          inputAction: TextInputAction.next,
+                          validator: (value) =>
+                              controller.neighborhoodValidator(value),
+                        ),
+                        DropdownSearchWidget(
+                          items: controller.estates,
+                          selectedItem: controller.estate,
+                          title: 'Estado',
+                          popupTitle: 'Estado',
+                          hint: 'Selecione um estado',
+                          enabled: controller.canEdit,
+                          itemAsString: (Estate? e) => e?.name ?? '',
+                          validator: (Estate? value) =>
+                              controller.estateValidator(value),
+                          onChanged: (Estate? value) async {
+                            await controller.estateSelected(value!);
+                            setState(() {});
+                          },
+                        ),
+                        DropdownSearchWidget(
+                          items: controller.cities,
+                          selectedItem: controller.city,
+                          title: 'Município',
+                          popupTitle: 'Município',
+                          hint: 'Selecione um município',
+                          enabled: controller.canEdit,
+                          itemAsString: (City? e) => e?.name ?? '',
+                          validator: (City? value) =>
+                              controller.cityValidator(value),
+                          onChanged: (City? value) => controller.city = value,
+                        ),
+                        DropdownSearchWidget(
+                          items: controller.groups,
+                          selectedItem: controller.group,
+                          title: 'Grupo',
+                          popupTitle: 'Grupo',
+                          hint: 'Selecione um grupo',
+                          enabled: controller.canEdit,
+                          itemAsString: (Group? e) => e?.name ?? '',
+                          validator: (Group? value) =>
+                              controller.groupValidator(value),
+                          onChanged: (Group? value) => controller.group = value,
+                        ),
+                        DropdownSearchWidget(
+                          items: controller.regions,
+                          selectedItem: controller.region,
+                          title: 'Região',
+                          popupTitle: 'Região',
+                          hint: controller.canEdit
+                              ? 'Selecione uma região'
+                              : 'Região não informada',
+                          enabled: controller.canEdit,
+                          itemAsString: (Region? e) => e?.name ?? '',
+                          validator: (Region? value) =>
+                              controller.regionValidator(value),
+                          onChanged: (Region? value) =>
+                              controller.region = value,
+                        ),
+                        InputText.normalTitle(
+                          controller: controller.noteController,
+                          title: 'Observação',
+                          enabled: controller.canEdit,
+                          inputAction: TextInputAction.done,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                InputText.normalTitle(
-                  controller: controller.fantasyNameController,
-                  title: 'Nome fantasia',
-                  validator: (value) => controller.fantasyNameValidator(value),
-                  inputAction: TextInputAction.next,
+              );
+            } else {
+              return Container(
+                child: Center(
+                  child: Platform.isIOS
+                      ? CupertinoActivityIndicator(radius: 22)
+                      : CircularProgressIndicator(),
                 ),
-                InputText.normalTitle(
-                  controller: controller.documentController,
-                  title: 'CNPJ / CPF',
-                  validator: (value) => controller.documentValidator(value),
-                  inputAction: TextInputAction.next,
-                ),
-                InputText.normalTitle(
-                  title: 'Logradouro',
-                  inputAction: TextInputAction.next,
-                ),
-                InputText.normalTitle(
-                  title: 'Número',
-                  inputAction: TextInputAction.next,
-                ),
-                InputText.normalTitle(
-                  title: 'Complemento',
-                  inputAction: TextInputAction.next,
-                ),
-                InputText.normalTitle(
-                  title: 'Bairro',
-                  inputAction: TextInputAction.next,
-                ),
-                InputText.normalTitle(
-                  title: 'Município',
-                  inputAction: TextInputAction.next,
-                ),
-                InputText.normalTitle(
-                  title: 'Grupo',
-                  inputAction: TextInputAction.next,
-                ),
-                InputText.normalTitle(
-                  title: 'Região',
-                  inputAction: TextInputAction.next,
-                ),
-                InputText.normalTitle(
-                  title: 'Observação',
-                  inputAction: TextInputAction.done,
-                ),
-              ],
-            ),
+              );
+            }
+          }),
+      bottomNavigationBar: Visibility(
+        visible: customer == null,
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: AppColors.stroke,
+              ),
+              SetLabelButtons(
+                enableSecondaryColor: true,
+                labelPrimary: "Cancelar",
+                onTapPrimary: () => Navigator.pop(context),
+                labelSecondary: "Salvar",
+                onTapSecondary: () async => controller.save(context),
+              ),
+            ],
           ),
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: AppColors.stroke,
-            ),
-            SetLabelButtons(
-              enableSecondaryColor: true,
-              labelPrimary: "Cancelar",
-              onTapPrimary: () => Navigator.pop(context),
-              labelSecondary: "Salvar",
-              onTapSecondary: () async => controller.save(),
-            ),
-          ],
         ),
       ),
     );
