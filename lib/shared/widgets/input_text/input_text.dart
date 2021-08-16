@@ -83,8 +83,6 @@ class InputText extends StatelessWidget {
             style: titleStyle,
           ),
           TextFormField(
-            minLines: 1,
-            maxLines: 10,
             controller: controller,
             keyboardType: inputType,
             textInputAction: inputAction,
@@ -92,6 +90,7 @@ class InputText extends StatelessWidget {
             obscureText: obscureText ?? false,
             style: TextStyles.input,
             enabled: enabled ?? true,
+            maxLines: obscureText ?? false ? 1 : null,
             decoration: InputDecoration(
               hintText: hintText,
               suffixIcon: suffixIcon,

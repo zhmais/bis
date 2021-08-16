@@ -13,8 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppApi {
   final environment = kReleaseMode ? Environment.release : Environment.debug;
   final timeout = Duration(seconds: 60);
-  // final token =
-  //     'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI4MjUifQ.sWLaAd3jzkPWgQVimv73ZenVWSXT_Ji34qWqOgc6evM';
 
   AppApi._();
   static final AppApi instance = AppApi._();

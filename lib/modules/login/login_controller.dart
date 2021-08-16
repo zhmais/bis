@@ -26,25 +26,37 @@ class LoginController {
       return;
     }
 
-    final response = await FutureProgressDialogWidget.show(context,
-            AppApi.instance.login(userController.text, passwordController.text))
-        as LoginResponse;
+    try {
+      final response = await FutureProgressDialogWidget.show(
+          context,
+          AppApi.instance.login(
+              userController.text, passwordController.text)) as LoginResponse;
 
-    if (!response.success) {
-      await AlertDialogWidget.show(
-          context: context,
-          title: 'Oops',
-          message: 'Usuário e/ou senha inválidos',
-          positiveActionLabel: 'Ok',
-          positiveAction: () => Navigator.pop(context));
-      return;
+      if (!response.success) {
+        await AlertDialogWidget.show(
+            context: context,
+            title: 'Oops',
+            message: 'Usuário e/ou senha inválidos',
+            positiveActionLabel: 'Ok',
+            positiveAction: () => Navigator.pop(context));
+        return;
+      }
+
+      final user = UserModel(
+          representativeId: userController.text, token: response.token!);
+      final authController = AuthController();
+      await authController.saveUser(user);
+
+      Navigator.pushReplacementNamed(context, '/home');
+    } catch (e) {
+      AlertDialogWidget.show(
+        context: context,
+        title: 'Oops',
+        message:
+            'Não conseguimos realizar o seu login, por gentileza verifique a conexão e tente novamente.',
+        positiveActionLabel: 'Ok',
+        positiveAction: () => Navigator.pop(context),
+      );
     }
-
-    final user = UserModel(
-        representativeId: userController.text, token: response.token!);
-    final authController = AuthController();
-    await authController.saveUser(user);
-
-    Navigator.pushReplacementNamed(context, '/home');
   }
 }
