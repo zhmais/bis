@@ -24,12 +24,13 @@ class GroupRepository {
 
   Future<void> batchInsert(List<GetGroupResponse> groups) async {
     final db = await DBProvider.instance.database;
-    final batch = db.batch();
 
-    for (var g in groups) {
-      batch.insert(tableName, {'id': g.id, 'name': g.name});
-    }
-
-    batch.commit();
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var g in groups) {
+        batch.insert(tableName, {'id': g.id, 'name': g.name});
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }

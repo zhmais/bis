@@ -17,28 +17,23 @@ class ProductRepository {
 
   Future<void> batchInsert(List<GetProductResponse> products) async {
     final db = await DBProvider.instance.database;
-    final batch = db.batch();
 
-    var count = 0;
-    for (final product in products) {
-      batch.insert(tableName, {
-        'productId': product.productId,
-        'companyUnitId': product.companyUnitId,
-        'name': product.name,
-        'brandName': product.brandName,
-        'familyName': product.familyName,
-        'stock': product.stock,
-        'tagPrice': product.tagPrice,
-        'discountValue': product.discountValue,
-        'discountPercentage': product.discountPercentage
-      });
-
-      count++;
-      if (count % 10000 == 0) {
-        batch.commit();
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final product in products) {
+        batch.insert(tableName, {
+          'productId': product.productId,
+          'companyUnitId': product.companyUnitId,
+          'name': product.name,
+          'brandName': product.brandName,
+          'familyName': product.familyName,
+          'stock': product.stock,
+          'tagPrice': product.tagPrice,
+          'discountValue': product.discountValue,
+          'discountPercentage': product.discountPercentage
+        });
       }
-    }
-
-    batch.commit();
+      await batch.commit(noResult: true);
+    });
   }
 }

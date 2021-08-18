@@ -55,29 +55,30 @@ class CustomerRepository {
 
   Future<void> batchInsert(List<GetCustomerResponse> customers) async {
     final db = await DBProvider.instance.database;
-    final batch = db.batch();
 
-    for (var customer in customers) {
-      batch.insert(tableName, {
-        'customerId': customer.id,
-        'representativeId': customer.representativeId,
-        'cityId': customer.cityId,
-        'groupId': customer.groupId,
-        'regionId': customer.regionId,
-        'socialName': customer.socialName,
-        'fantasyName': customer.fantasyName,
-        'document': customer.document,
-        'zipCode': customer.zipCode,
-        'address': customer.address,
-        'addressNumber': customer.addressNumber,
-        'addressComplement': customer.addressComplement,
-        'neighborhood': customer.neighborhood,
-        'note': customer.note,
-        'synced': 1 // true
-      });
-    }
-
-    batch.commit();
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var customer in customers) {
+        batch.insert(tableName, {
+          'customerId': customer.id,
+          'representativeId': customer.representativeId,
+          'cityId': customer.cityId,
+          'groupId': customer.groupId,
+          'regionId': customer.regionId,
+          'socialName': customer.socialName,
+          'fantasyName': customer.fantasyName,
+          'document': customer.document,
+          'zipCode': customer.zipCode,
+          'address': customer.address,
+          'addressNumber': customer.addressNumber,
+          'addressComplement': customer.addressComplement,
+          'neighborhood': customer.neighborhood,
+          'note': customer.note,
+          'synced': 1 // true
+        });
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }
 

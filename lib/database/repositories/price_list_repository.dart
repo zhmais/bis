@@ -17,17 +17,18 @@ class PriceListRepository {
 
   Future<void> batchInsert(List<GetPriceListResponse> priceLists) async {
     final db = await DBProvider.instance.database;
-    final batch = db.batch();
 
-    for (final price in priceLists) {
-      batch.insert(tableName, {
-        'companyUnitId': price.companyUnitId,
-        'priceListId': price.priceListId,
-        'representativeId': price.representativeId,
-        'name': price.name
-      });
-    }
-
-    batch.commit();
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final price in priceLists) {
+        batch.insert(tableName, {
+          'companyUnitId': price.companyUnitId,
+          'priceListId': price.priceListId,
+          'representativeId': price.representativeId,
+          'name': price.name
+        });
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }

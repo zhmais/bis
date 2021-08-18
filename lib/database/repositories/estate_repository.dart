@@ -24,12 +24,13 @@ class EstateRepository {
 
   Future<void> batchInsert(List<GetEstateResponse> estates) async {
     final db = await DBProvider.instance.database;
-    final batch = db.batch();
 
-    for (var e in estates) {
-      batch.insert(tableName, {'uf': e.uf, 'name': e.name});
-    }
-
-    batch.commit();
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final e in estates) {
+        batch.insert(tableName, {'uf': e.uf, 'name': e.name});
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }

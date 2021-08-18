@@ -17,18 +17,19 @@ class PaymentTermRepository {
 
   Future<void> batchInsert(List<GetPaymentTermResponse> paymentTerms) async {
     final db = await DBProvider.instance.database;
-    final batch = db.batch();
 
-    for (final paymentTerm in paymentTerms) {
-      batch.insert(tableName, {
-        'companyUnitId': paymentTerm.companyUnitId,
-        'paymentTermId': paymentTerm.paymentTermId,
-        'name': paymentTerm.name,
-        'discountPercentage': paymentTerm.discountPercentage,
-        'mediumTerm': paymentTerm.mediumTerm,
-      });
-    }
-
-    batch.commit();
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final paymentTerm in paymentTerms) {
+        batch.insert(tableName, {
+          'companyUnitId': paymentTerm.companyUnitId,
+          'paymentTermId': paymentTerm.paymentTermId,
+          'name': paymentTerm.name,
+          'discountPercentage': paymentTerm.discountPercentage,
+          'mediumTerm': paymentTerm.mediumTerm,
+        });
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }

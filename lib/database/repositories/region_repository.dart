@@ -24,12 +24,13 @@ class RegionRepository {
 
   Future<void> batchInsert(List<GetRegionResponse> regions) async {
     final db = await DBProvider.instance.database;
-    final batch = db.batch();
 
-    for (var r in regions) {
-      batch.insert(tableName, {'id': r.id, 'name': r.name});
-    }
-
-    batch.commit();
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var r in regions) {
+        batch.insert(tableName, {'id': r.id, 'name': r.name});
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }

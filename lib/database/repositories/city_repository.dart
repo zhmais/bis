@@ -25,12 +25,13 @@ class CityRepository {
 
   Future<void> batchInsert(List<GetCityResponse> cities) async {
     final db = await DBProvider.instance.database;
-    final batch = db.batch();
 
-    for (var c in cities) {
-      batch.insert(tableName, {'id': c.id, 'name': c.name, 'uf': c.uf});
-    }
-
-    batch.commit();
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var c in cities) {
+        batch.insert(tableName, {'id': c.id, 'name': c.name, 'uf': c.uf});
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }

@@ -17,17 +17,18 @@ class CompanyUnitRepository {
 
   Future<void> batchInsert(List<GetCompanyUnitResponse> units) async {
     final db = await DBProvider.instance.database;
-    final batch = db.batch();
 
-    for (final unit in units) {
-      batch.insert(tableName, {
-        'id': unit.id,
-        'socialName': unit.socialName,
-        'fantasyName': unit.fantasyName,
-        'document': unit.document
-      });
-    }
-
-    batch.commit();
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final unit in units) {
+        batch.insert(tableName, {
+          'id': unit.id,
+          'socialName': unit.socialName,
+          'fantasyName': unit.fantasyName,
+          'document': unit.document
+        });
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }

@@ -17,16 +17,17 @@ class ProductBrandRepository {
 
   Future<void> batchInsert(List<GetProductBrandResponse> brands) async {
     final db = await DBProvider.instance.database;
-    final batch = db.batch();
 
-    for (final brand in brands) {
-      batch.insert(tableName, {
-        'companyUnitId': brand.companyUnitId,
-        'productBrandId': brand.productBrandId,
-        'name': brand.name,
-      });
-    }
-
-    batch.commit();
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final brand in brands) {
+        batch.insert(tableName, {
+          'companyUnitId': brand.companyUnitId,
+          'productBrandId': brand.productBrandId,
+          'name': brand.name,
+        });
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }
