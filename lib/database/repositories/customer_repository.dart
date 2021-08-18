@@ -1,4 +1,4 @@
-import 'package:bis/apis/app/methods/customers.dart';
+import 'package:bis/apis/app/methods/get_customers.dart';
 import 'package:bis/database/db_provider.dart';
 import 'package:bis/shared/models/customer.dart';
 
@@ -53,50 +53,48 @@ class CustomerRepository {
     return result.isNotEmpty ? Customer.fromMap(result.first) : null;
   }
 
-  Future<void> batchInsertOrUpdate(List<CustomerResponse> customers) async {
+  Future<void> batchInsert(List<GetCustomerResponse> customers) async {
     final db = await DBProvider.instance.database;
     final batch = db.batch();
 
     for (var customer in customers) {
-      final databaseCustomer = await findByCustomerId(customer.id);
-      if (databaseCustomer == null) {
-        batch.insert(tableName, {
-          'customerId': customer.id,
-          'representativeId': customer.representativeId,
-          'cityId': customer.cityId,
-          'groupId': customer.groupId,
-          'regionId': customer.regionId,
-          'socialName': customer.socialName,
-          'fantasyName': customer.fantasyName,
-          'document': customer.document,
-          'zipCode': customer.zipCode,
-          'address': customer.address,
-          'addressNumber': customer.addressNumber,
-          'addressComplement': customer.addressComplement,
-          'neighborhood': customer.neighborhood,
-          'note': customer.note,
-          'synced': 1 // true
-        });
-      } else {
-        batch.update(
-            tableName,
-            {
-              'cityId': customer.cityId,
-              'groupId': customer.groupId,
-              'regionId': customer.regionId,
-              'fantasyName': customer.fantasyName,
-              'zipCode': customer.zipCode,
-              'address': customer.address,
-              'addressNumber': customer.addressNumber,
-              'addressComplement': customer.addressComplement,
-              'neighborhood': customer.neighborhood,
-              'note': customer.note
-            },
-            where: 'customerId = ?',
-            whereArgs: [customer.id]);
-      }
+      batch.insert(tableName, {
+        'customerId': customer.id,
+        'representativeId': customer.representativeId,
+        'cityId': customer.cityId,
+        'groupId': customer.groupId,
+        'regionId': customer.regionId,
+        'socialName': customer.socialName,
+        'fantasyName': customer.fantasyName,
+        'document': customer.document,
+        'zipCode': customer.zipCode,
+        'address': customer.address,
+        'addressNumber': customer.addressNumber,
+        'addressComplement': customer.addressComplement,
+        'neighborhood': customer.neighborhood,
+        'note': customer.note,
+        'synced': 1 // true
+      });
     }
 
     batch.commit();
   }
 }
+
+
+// batch.update(
+//     tableName,
+//     {
+//       'cityId': customer.cityId,
+//       'groupId': customer.groupId,
+//       'regionId': customer.regionId,
+//       'fantasyName': customer.fantasyName,
+//       'zipCode': customer.zipCode,
+//       'address': customer.address,
+//       'addressNumber': customer.addressNumber,
+//       'addressComplement': customer.addressComplement,
+//       'neighborhood': customer.neighborhood,
+//       'note': customer.note
+//     },
+//     where: 'customerId = ?',
+//     whereArgs: [customer.id]);

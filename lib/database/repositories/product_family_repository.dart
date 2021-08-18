@@ -1,0 +1,33 @@
+import 'package:bis/apis/app/methods/get_product_families.dart';
+import 'package:bis/database/db_provider.dart';
+import 'package:bis/shared/models/product_family.dart';
+
+class ProductFamilyRepository {
+  ProductFamilyRepository._();
+  static final ProductFamilyRepository instance = ProductFamilyRepository._();
+  final String tableName = 'product_family';
+
+  Future<List<ProductFamily>> all() async {
+    final db = await DBProvider.instance.database;
+    var queryResult = await db.query(tableName, orderBy: 'name');
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => ProductFamily.fromMap(e)).toList()
+        : [];
+  }
+
+  Future<void> batchInsert(
+      List<GetProductFamilyResponse> productFamilies) async {
+    final db = await DBProvider.instance.database;
+    final batch = db.batch();
+
+    for (final family in productFamilies) {
+      batch.insert(tableName, {
+        'productFamilyId': family.productFamilyId,
+        'companyUnitId': family.companyUnitId,
+        'name': family.name
+      });
+    }
+
+    batch.commit();
+  }
+}

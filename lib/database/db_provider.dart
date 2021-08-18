@@ -27,7 +27,52 @@ class DBProvider {
       path,
       version: 1,
       onCreate: (Database db, int version) async {
-        await db.execute('CREATE TABLE state ('
+        await db.execute('CREATE TABLE company_unit ('
+            'id INTEGER PRIMARY KEY,'
+            'socialName TEXT,'
+            'fantasyName TEXT,'
+            'document TEXT)');
+
+        await db.execute('CREATE TABLE price_list ('
+            'id INTEGER PRIMARY KEY,'
+            'companyUnitId INTEGER,'
+            'priceListId INTEGER,'
+            'representativeId INTEGER,'
+            'name TEXT)');
+
+        await db.execute('CREATE TABLE payment_term ('
+            'id INTEGER PRIMARY KEY,'
+            'companyUnitId INTEGER,'
+            'paymentTermId INTEGER,'
+            'name TEXT,'
+            'discountPercentage REAL,'
+            'mediumTerm INTEGER)');
+
+        await db.execute('CREATE TABLE product_family ('
+            'id INTEGER PRIMARY KEY,'
+            'companyUnitId INTEGER,'
+            'productFamilyId INTEGER,'
+            'name TEXT)');
+
+        await db.execute('CREATE TABLE product_brand ('
+            'id INTEGER PRIMARY KEY,'
+            'companyUnitId INTEGER,'
+            'productBrandId INTEGER,'
+            'name TEXT)');
+
+        await db.execute('CREATE TABLE product ('
+            'id INTEGER PRIMARY KEY,'
+            'companyUnitId INTEGER,'
+            'productId INTEGER,'
+            'name TEXT,'
+            'brandName TEXT,'
+            'familyName TEXT,'
+            'stock REAL,'
+            'tagPrice REAL,'
+            'discountValue REAL,'
+            'discountPercentage REAL)');
+
+        await db.execute('CREATE TABLE estate ('
             'id INTEGER PRIMARY KEY,'
             'uf TEXT,'
             'name TEXT)');

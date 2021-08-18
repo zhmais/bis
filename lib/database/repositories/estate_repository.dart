@@ -1,11 +1,11 @@
-import 'package:bis/apis/app/methods/estates.dart';
+import 'package:bis/apis/app/methods/get_estates.dart';
 import 'package:bis/database/db_provider.dart';
 import 'package:bis/shared/models/estate.dart';
 
 class EstateRepository {
   EstateRepository._();
   static final EstateRepository instance = EstateRepository._();
-  final String tableName = 'state';
+  final String tableName = 'estate';
 
   Future<List<Estate>> all() async {
     final db = await DBProvider.instance.database;
@@ -22,18 +22,12 @@ class EstateRepository {
     return queryResult.isNotEmpty ? Estate.fromMap(queryResult.first) : null;
   }
 
-  Future<void> batchInsertOrUpdate(List<EstateResponse> estates) async {
+  Future<void> batchInsert(List<GetEstateResponse> estates) async {
     final db = await DBProvider.instance.database;
     final batch = db.batch();
 
     for (var e in estates) {
-      final databaseEstate = await findByUf(e.uf);
-      if (databaseEstate == null) {
-        batch.insert(tableName, {'uf': e.uf, 'name': e.name});
-      } else {
-        batch.update(tableName, {'name': e.name},
-            where: 'uf = ?', whereArgs: [e.uf]);
-      }
+      batch.insert(tableName, {'uf': e.uf, 'name': e.name});
     }
 
     batch.commit();

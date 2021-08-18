@@ -106,7 +106,12 @@ class CustomerRegisterController {
     city = await CityRepository.instance.findById(customer.cityId);
     estate = estates.singleWhere((element) => element.uf == city!.uf);
     cities = await CityRepository.instance.findByUf(estate!.uf);
-    group = groups.singleWhere((element) => element.id == customer.groupId);
+
+    try {
+      group = groups.singleWhere((element) => element.id == customer.groupId);
+    } catch (e) {
+      group = null;
+    }
 
     try {
       region =

@@ -1,4 +1,4 @@
-import 'package:bis/apis/app/methods/groups.dart';
+import 'package:bis/apis/app/methods/get_groups.dart';
 import 'package:bis/database/db_provider.dart';
 import 'package:bis/shared/models/group.dart';
 
@@ -22,18 +22,12 @@ class GroupRepository {
     return queryResult.isNotEmpty ? Group.fromMap(queryResult.first) : null;
   }
 
-  Future<void> batchInsertOrUpdate(List<GroupResponse> groups) async {
+  Future<void> batchInsert(List<GetGroupResponse> groups) async {
     final db = await DBProvider.instance.database;
     final batch = db.batch();
 
     for (var g in groups) {
-      final databaseGroup = await findById(g.id);
-      if (databaseGroup == null) {
-        batch.insert(tableName, {'id': g.id, 'name': g.name});
-      } else {
-        batch.update(tableName, {'name': g.name},
-            where: 'id = ?', whereArgs: [g.id]);
-      }
+      batch.insert(tableName, {'id': g.id, 'name': g.name});
     }
 
     batch.commit();

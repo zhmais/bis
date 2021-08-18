@@ -1,0 +1,69 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:bis/apis/app/app_api.dart';
+
+class GetProducts {
+  static Future<List<GetProductResponse>> execute(
+      {required AppApi api, int? companyUnitId, int? priceListId}) async {
+    final user = await api.user;
+
+    final uri = Uri.parse(
+        '${api.environment['host']}/produtos?unidade=${companyUnitId ?? ''}&id_table=${priceListId ?? ''}');
+    final response = await http
+        .get(uri, headers: {'token': user.token})
+        .timeout(api.timeout)
+        .catchError((e) {
+          throw e;
+        });
+
+    if (response.statusCode != 200) {
+      throw Exception(
+          'GET /produtos call failed (${response.statusCode}): ${response.body}');
+    }
+
+    print(response.body.runtimeType);
+    return (jsonDecode(response.body) as List<dynamic>)
+        .map((e) => GetProductResponse.fromJson(e))
+        .toList();
+  }
+}
+
+class GetProductResponse {
+  final int companyUnitId;
+  final int productId;
+  final int paymentTermId;
+  final String name;
+  final String brandName;
+  final String familyName;
+  final double stock;
+  final double tagPrice;
+  final double discountValue;
+  final double discountPercentage;
+  GetProductResponse({
+    required this.companyUnitId,
+    required this.productId,
+    required this.paymentTermId,
+    required this.name,
+    required this.brandName,
+    required this.familyName,
+    required this.stock,
+    required this.tagPrice,
+    required this.discountValue,
+    required this.discountPercentage,
+  });
+
+  factory GetProductResponse.fromJson(Map<String, dynamic> json) {
+    return GetProductResponse(
+      companyUnitId: int.parse(json['id_empresa']),
+      productId: int.parse(json['id_produto']),
+      paymentTermId: int.parse(json['id_tabela']),
+      name: json['nome_produto'].toString().trim(),
+      brandName: json['nome_marca'].toString().trim(),
+      familyName: json['nome_familia'].toString().trim(),
+      stock: double.parse(json['quant_estoque']),
+      tagPrice: double.parse(json['preco_tabela']),
+      discountValue: double.parse(json['vr_desc']),
+      discountPercentage: double.parse(json['perc_desc']),
+    );
+  }
+}

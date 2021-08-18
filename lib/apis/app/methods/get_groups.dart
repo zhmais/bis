@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
 
 class Groups {
-  static Future<List<GroupResponse>> execute(AppApi api) async {
+  static Future<List<GetGroupResponse>> execute({required AppApi api}) async {
     final user = await api.user;
 
     final uri = Uri.parse('${api.environment['host']}/grupos');
@@ -16,22 +16,22 @@ class Groups {
 
     if (response.statusCode != 200) {
       throw Exception(
-          'Groups call failed (${response.statusCode}): ${response.body}');
+          'GET /grupos call failed (${response.statusCode}): ${response.body}');
     }
 
     return (jsonDecode(response.body) as List<dynamic>)
-        .map((e) => GroupResponse.fromJson(e))
+        .map((e) => GetGroupResponse.fromJson(e))
         .toList();
   }
 }
 
-class GroupResponse {
+class GetGroupResponse {
   final int id;
   final String name;
-  GroupResponse({required this.id, required this.name});
+  GetGroupResponse({required this.id, required this.name});
 
-  factory GroupResponse.fromJson(dynamic json) {
-    return GroupResponse(
+  factory GetGroupResponse.fromJson(dynamic json) {
+    return GetGroupResponse(
       id: int.parse(json['id']),
       name: json['nome'].toString().trim(),
     );

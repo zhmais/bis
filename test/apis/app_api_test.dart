@@ -45,15 +45,50 @@ void main() {
 
   test('GET Cidades', () async {
     mockSharedPreferences();
-    final uf = 'SP';
 
-    var response = await AppApi.instance.getCities(uf);
+    var response = await AppApi.instance.getCities();
     expect(response, isNotEmpty);
   });
 
   test('GET Clientes', () async {
     mockSharedPreferences();
     var response = await AppApi.instance.getCustomers();
+    expect(response, isNotEmpty);
+  });
+
+  test('GET Famílias Produtos', () async {
+    mockSharedPreferences();
+    var response = await AppApi.instance.getProductFamilies();
+    expect(response, isNotEmpty);
+  });
+
+  test('GET Produtos', () async {
+    mockSharedPreferences();
+    var response = await AppApi.instance.getProducts(companyUnitId: 1);
+    expect(response, isNotEmpty);
+  });
+
+  test('GET Marcas Produtos', () async {
+    mockSharedPreferences();
+    var response = await AppApi.instance.getProductBrands();
+    expect(response, isNotEmpty);
+  });
+
+  test('GET Tabela de Preços', () async {
+    mockSharedPreferences();
+    var response = await AppApi.instance.getPriceLists();
+    expect(response, isNotEmpty);
+  });
+
+  test('GET Condições de Pagamento', () async {
+    mockSharedPreferences();
+    var response = await AppApi.instance.getPaymentTerms();
+    expect(response, isNotEmpty);
+  });
+
+  test('GET Unidades', () async {
+    mockSharedPreferences();
+    var response = await AppApi.instance.getCompanyUnits();
     expect(response, isNotEmpty);
   });
 

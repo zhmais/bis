@@ -1,11 +1,17 @@
 import 'package:bis/apis/app/environment.dart';
-import 'package:bis/apis/app/methods/cities.dart';
-import 'package:bis/apis/app/methods/customers.dart';
-import 'package:bis/apis/app/methods/groups.dart';
+import 'package:bis/apis/app/methods/get_cities.dart';
+import 'package:bis/apis/app/methods/get_company_units.dart';
+import 'package:bis/apis/app/methods/get_customers.dart';
+import 'package:bis/apis/app/methods/get_payment_terms.dart';
+import 'package:bis/apis/app/methods/get_price_lists.dart';
+import 'package:bis/apis/app/methods/get_product_brands.dart';
+import 'package:bis/apis/app/methods/get_product_families.dart';
+import 'package:bis/apis/app/methods/get_groups.dart';
+import 'package:bis/apis/app/methods/get_products.dart';
 import 'package:bis/apis/app/methods/login.dart';
 import 'package:bis/apis/app/methods/post_customers.dart';
-import 'package:bis/apis/app/methods/regions.dart';
-import 'package:bis/apis/app/methods/estates.dart';
+import 'package:bis/apis/app/methods/get_regions.dart';
+import 'package:bis/apis/app/methods/get_estates.dart';
 import 'package:bis/shared/models/user_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,22 +23,62 @@ class AppApi {
   AppApi._();
   static final AppApi instance = AppApi._();
 
+  // Login
   Future<LoginResponse> login(String user, String password) async =>
       await Login.execute(this, user, password);
 
-  Future<List<RegionResponse>> getRegions() async =>
-      await Regions.execute(this);
+  // Regiões
+  Future<List<GetRegionResponse>> getRegions() async =>
+      await Regions.execute(api: this);
 
-  Future<List<GroupResponse>> getGroups() async => await Groups.execute(this);
+  // Grupos
+  Future<List<GetGroupResponse>> getGroups() async =>
+      await Groups.execute(api: this);
 
-  Future<List<EstateResponse>> getEstates() async =>
-      await Estates.execute(this);
+  // Estados
+  Future<List<GetEstateResponse>> getEstates() async =>
+      await Estates.execute(api: this);
 
-  Future<List<CityResponse>> getCities(String uf) async =>
-      await Cities.execute(this, uf);
+  // Municipios
+  Future<List<GetCityResponse>> getCities({String? uf}) async =>
+      await GetCities.execute(api: this, uf: uf);
 
-  Future<List<CustomerResponse>> getCustomers() async =>
-      await GetCustomers.execute(this);
+  // Unidades
+  Future<List<GetCompanyUnitResponse>> getCompanyUnits(
+          {int? companyUnitId}) async =>
+      await GetCompanyUnits.execute(api: this);
+
+  // Famílias
+  Future<List<GetProductFamilyResponse>> getProductFamilies(
+          {int? companyUnit}) async =>
+      await GetProductFamilies.execute(api: this, companyUnitId: companyUnit);
+
+  // Marcas
+  Future<List<GetProductBrandResponse>> getProductBrands(
+          {int? companyUnitId}) async =>
+      await GetProductBrands.execute(api: this, companyUnitId: companyUnitId);
+
+  // Tabelas de preço
+  Future<List<GetPriceListResponse>> getPriceLists(
+          {int? companyUnitId, int? customerId}) async =>
+      await GetPriceLists.execute(
+          api: this, companyUnitId: companyUnitId, customerId: customerId);
+
+  // Condições de pagamento
+  Future<List<GetPaymentTermResponse>> getPaymentTerms(
+          {int? companyUnitId, int? customerId}) async =>
+      await GetPaymentTerms.execute(
+          api: this, companyUnitId: companyUnitId, customerId: customerId);
+
+  // Produtos
+  Future<List<GetProductResponse>> getProducts(
+          {int? companyUnitId, int? priceListId}) async =>
+      await GetProducts.execute(
+          api: this, companyUnitId: companyUnitId, priceListId: priceListId);
+
+  // Clientes
+  Future<List<GetCustomerResponse>> getCustomers() async =>
+      await GetCustomers.execute(api: this);
 
   Future<int> postCustomer(Map data) async =>
       await PostCustomers.execute(this, data);

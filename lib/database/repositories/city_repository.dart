@@ -1,4 +1,4 @@
-import 'package:bis/apis/app/methods/cities.dart';
+import 'package:bis/apis/app/methods/get_cities.dart';
 import 'package:bis/database/db_provider.dart';
 import 'package:bis/shared/models/city.dart';
 
@@ -23,18 +23,12 @@ class CityRepository {
         : [];
   }
 
-  Future<void> batchInsertOrUpdate(List<CityResponse> cities) async {
+  Future<void> batchInsert(List<GetCityResponse> cities) async {
     final db = await DBProvider.instance.database;
     final batch = db.batch();
 
     for (var c in cities) {
-      final databaseCity = await findById(c.id);
-      if (databaseCity == null) {
-        batch.insert(tableName, {'id': c.id, 'name': c.name, 'uf': c.uf});
-      } else {
-        batch.update(tableName, {'name': c.name, 'uf': c.uf},
-            where: 'id = ?', whereArgs: [c.id]);
-      }
+      batch.insert(tableName, {'id': c.id, 'name': c.name, 'uf': c.uf});
     }
 
     batch.commit();

@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
 
-class Cities {
-  static Future<List<CityResponse>> execute(AppApi api, String uf) async {
+class Regions {
+  static Future<List<GetRegionResponse>> execute({required AppApi api}) async {
     final user = await api.user;
 
-    final uri = Uri.parse('${api.environment['host']}/municipios?uf=$uf');
+    final uri = Uri.parse('${api.environment['host']}/regioes');
     final response = await http
         .get(uri, headers: {'token': user.token})
         .timeout(api.timeout)
@@ -16,26 +16,24 @@ class Cities {
 
     if (response.statusCode != 200) {
       throw Exception(
-          'Regions call failed (${response.statusCode}): ${response.body}');
+          'GET /regioes call failed (${response.statusCode}): ${response.body}');
     }
 
     return (jsonDecode(response.body) as List<dynamic>)
-        .map((e) => CityResponse.fromJson(e))
+        .map((e) => GetRegionResponse.fromJson(e))
         .toList();
   }
 }
 
-class CityResponse {
+class GetRegionResponse {
   final int id;
   final String name;
-  final String uf;
-  CityResponse({required this.id, required this.name, required this.uf});
+  GetRegionResponse({required this.id, required this.name});
 
-  factory CityResponse.fromJson(dynamic json) {
-    return CityResponse(
+  factory GetRegionResponse.fromJson(dynamic json) {
+    return GetRegionResponse(
       id: int.parse(json['id']),
       name: json['nome'].toString().trim(),
-      uf: json['uf'],
     );
   }
 }

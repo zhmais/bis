@@ -1,4 +1,4 @@
-import 'package:bis/apis/app/methods/regions.dart';
+import 'package:bis/apis/app/methods/get_regions.dart';
 import 'package:bis/database/db_provider.dart';
 import 'package:bis/shared/models/region.dart';
 
@@ -22,18 +22,12 @@ class RegionRepository {
     return queryResult.isNotEmpty ? Region.fromMap(queryResult.first) : null;
   }
 
-  Future<void> batchInsertOrUpdate(List<RegionResponse> regions) async {
+  Future<void> batchInsert(List<GetRegionResponse> regions) async {
     final db = await DBProvider.instance.database;
     final batch = db.batch();
 
     for (var r in regions) {
-      final databaseRegion = await findById(r.id);
-      if (databaseRegion == null) {
-        batch.insert(tableName, {'id': r.id, 'name': r.name});
-      } else {
-        batch.update(tableName, {'name': r.name},
-            where: 'id = ?', whereArgs: [r.id]);
-      }
+      batch.insert(tableName, {'id': r.id, 'name': r.name});
     }
 
     batch.commit();

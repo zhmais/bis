@@ -3,7 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
 
 class GetCustomers {
-  static Future<List<CustomerResponse>> execute(AppApi api) async {
+  static Future<List<GetCustomerResponse>> execute(
+      {required AppApi api}) async {
     final user = await api.user;
 
     final uri = Uri.parse(
@@ -17,16 +18,16 @@ class GetCustomers {
 
     if (response.statusCode != 200) {
       throw Exception(
-          'Customers call failed (${response.statusCode}): ${response.body}');
+          'GET /clientes call failed (${response.statusCode}): ${response.body}');
     }
 
     return (jsonDecode(response.body) as List<dynamic>)
-        .map((e) => CustomerResponse.fromJson(e))
+        .map((e) => GetCustomerResponse.fromJson(e))
         .toList();
   }
 }
 
-class CustomerResponse {
+class GetCustomerResponse {
   final int id;
   final int representativeId;
   final int groupId;
@@ -41,7 +42,7 @@ class CustomerResponse {
   final String addressComplement;
   final String neighborhood;
   final String note;
-  CustomerResponse(
+  GetCustomerResponse(
       {required this.id,
       required this.representativeId,
       required this.groupId,
@@ -57,8 +58,8 @@ class CustomerResponse {
       required this.neighborhood,
       required this.note});
 
-  factory CustomerResponse.fromJson(dynamic json) {
-    return CustomerResponse(
+  factory GetCustomerResponse.fromJson(dynamic json) {
+    return GetCustomerResponse(
         id: int.parse(json['id']),
         representativeId: int.parse(json['id_rep']),
         groupId: int.parse(json['id_grupo']),

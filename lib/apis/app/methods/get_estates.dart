@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
 
 class Estates {
-  static Future<List<EstateResponse>> execute(AppApi api) async {
+  static Future<List<GetEstateResponse>> execute({required AppApi api}) async {
     final user = await api.user;
 
     final uri = Uri.parse('${api.environment['host']}/estados');
@@ -16,22 +16,22 @@ class Estates {
 
     if (response.statusCode != 200) {
       throw Exception(
-          'States call failed (${response.statusCode}): ${response.body}');
+          'GET /estados call failed (${response.statusCode}): ${response.body}');
     }
 
     return (jsonDecode(response.body) as List<dynamic>)
-        .map((e) => EstateResponse.fromJson(e))
+        .map((e) => GetEstateResponse.fromJson(e))
         .toList();
   }
 }
 
-class EstateResponse {
+class GetEstateResponse {
   final String uf;
   final String name;
-  EstateResponse({required this.uf, required this.name});
+  GetEstateResponse({required this.uf, required this.name});
 
-  factory EstateResponse.fromJson(dynamic json) {
-    return EstateResponse(
+  factory GetEstateResponse.fromJson(dynamic json) {
+    return GetEstateResponse(
       uf: json['UF'],
       name: json['nome'],
     );
