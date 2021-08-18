@@ -15,19 +15,31 @@ class PaymentTermRepository {
         : [];
   }
 
-  Future<void> batchInsert(List<GetPaymentTermResponse> paymentTerms) async {
+  Future<void> batchUpdateData(
+      List<GetPaymentTermResponse> paymentTerms) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
-      for (final paymentTerm in paymentTerms) {
-        batch.insert(tableName, {
-          'companyUnitId': paymentTerm.companyUnitId,
-          'paymentTermId': paymentTerm.paymentTermId,
-          'name': paymentTerm.name,
-          'discountPercentage': paymentTerm.discountPercentage,
-          'mediumTerm': paymentTerm.mediumTerm,
-        });
+
+      batch.delete(tableName,
+          where:
+              'companyUnitId NOT IN (${paymentTerms.map((e) => '\'${e.companyUnitId}\'').join(', ')}) '
+              'AND paymentTermId NOT IN (${paymentTerms.map((e) => '\'${e.paymentTermId}\'').join(', ')})');
+
+      for (final pt in paymentTerms) {
+        batch.execute(
+            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, paymentTermId, name, discountPercentage, mediumTerm) '
+            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND paymentTermId = ?), ?, ?, ?, ?, ?);',
+            [
+              pt.companyUnitId,
+              pt.paymentTermId,
+              pt.companyUnitId,
+              pt.paymentTermId,
+              pt.name,
+              pt.discountPercentage,
+              pt.mediumTerm
+            ]);
       }
       await batch.commit(noResult: true);
     });

@@ -15,18 +15,29 @@ class ProductFamilyRepository {
         : [];
   }
 
-  Future<void> batchInsert(
+  Future<void> batchUpdateData(
       List<GetProductFamilyResponse> productFamilies) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
-      for (final family in productFamilies) {
-        batch.insert(tableName, {
-          'productFamilyId': family.productFamilyId,
-          'companyUnitId': family.companyUnitId,
-          'name': family.name
-        });
+
+      batch.delete(tableName,
+          where:
+              'companyUnitId NOT IN (${productFamilies.map((e) => '\'${e.companyUnitId}\'').join(', ')}) '
+              'AND productFamilyId NOT IN (${productFamilies.map((e) => '\'${e.productFamilyId}\'').join(', ')})');
+
+      for (final pf in productFamilies) {
+        batch.execute(
+            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, productFamilyId, name) '
+            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND productFamilyId = ?), ?, ?, ?);',
+            [
+              pf.companyUnitId,
+              pf.productFamilyId,
+              pf.companyUnitId,
+              pf.productFamilyId,
+              pf.name
+            ]);
       }
       await batch.commit(noResult: true);
     });

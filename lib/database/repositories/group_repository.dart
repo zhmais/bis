@@ -22,13 +22,20 @@ class GroupRepository {
     return queryResult.isNotEmpty ? Group.fromMap(queryResult.first) : null;
   }
 
-  Future<void> batchInsert(List<GetGroupResponse> groups) async {
+  Future<void> batchUpdateData(List<GetGroupResponse> groups) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
-      for (var g in groups) {
-        batch.insert(tableName, {'id': g.id, 'name': g.name});
+
+      batch.delete(tableName,
+          where: 'id NOT IN (${groups.map((e) => '\'${e.id}\'').join(', ')})');
+
+      for (final g in groups) {
+        batch.execute(
+            'INSERT OR REPLACE INTO \'$tableName\' (id, name) '
+            'VALUES ((SELECT id FROM \'$tableName\' WHERE id = ?), ?);',
+            [g.id, g.name]);
       }
       await batch.commit(noResult: true);
     });

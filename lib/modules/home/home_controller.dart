@@ -23,7 +23,7 @@ class HomeController {
     if (await cacheController.shouldUpdateCache()) {
       await FutureProgressDialogWidget.show(
           context, cacheController.updateCache(),
-          message: 'Carregando...');
+          message: 'Por favor aguarde...\nIsso pode demorar um pouco.');
     }
 
     return true;

@@ -31,7 +31,7 @@ class GetProducts {
 class GetProductResponse {
   final int companyUnitId;
   final int productId;
-  final int paymentTermId;
+  final int priceListId;
   final String name;
   final String brandName;
   final String familyName;
@@ -42,7 +42,7 @@ class GetProductResponse {
   GetProductResponse({
     required this.companyUnitId,
     required this.productId,
-    required this.paymentTermId,
+    required this.priceListId,
     required this.name,
     required this.brandName,
     required this.familyName,
@@ -56,7 +56,7 @@ class GetProductResponse {
     return GetProductResponse(
       companyUnitId: int.parse(json['id_empresa']),
       productId: int.parse(json['id_produto']),
-      paymentTermId: int.parse(json['id_tabela']),
+      priceListId: int.parse(json['id_tabela']),
       name: json['nome_produto'].toString().trim(),
       brandName: json['nome_marca'].toString().trim(),
       familyName: json['nome_familia'].toString().trim(),

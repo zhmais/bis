@@ -15,15 +15,21 @@ class ProductRepository {
         : [];
   }
 
-  Future<void> batchInsert(List<GetProductResponse> products) async {
+  Future<void> deleteAll() async {
+    final db = await DBProvider.instance.database;
+    await db.transaction((txn) async => txn.delete(tableName));
+  }
+
+  Future<void> batchInsertNewData(List<GetProductResponse> products) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
       for (final product in products) {
         batch.insert(tableName, {
-          'productId': product.productId,
           'companyUnitId': product.companyUnitId,
+          'productId': product.productId,
+          'priceListId': product.priceListId,
           'name': product.name,
           'brandName': product.brandName,
           'familyName': product.familyName,
@@ -32,6 +38,43 @@ class ProductRepository {
           'discountValue': product.discountValue,
           'discountPercentage': product.discountPercentage
         });
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  Future<void> batchUpdateData(
+      List<GetProductResponse> products, int companyUnitId) async {
+    final db = await DBProvider.instance.database;
+
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+
+      batch.delete(tableName,
+          where: 'companyUnitId = ? '
+              'AND productId NOT IN (${products.map((e) => '\'${e.productId}\'').join(', ')}) '
+              'AND priceListId NOT IN (${products.map((e) => '\'${e.priceListId}\'').join(', ')})',
+          whereArgs: [companyUnitId]);
+
+      for (final p in products) {
+        batch.execute(
+            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, productId, priceListId, name, brandName, familyName, stock, tagPrice, discountValue, discountPercentage) '
+            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND productId = ? AND priceListId = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+            [
+              p.companyUnitId,
+              p.productId,
+              p.productId,
+              p.companyUnitId,
+              p.productId,
+              p.priceListId,
+              p.name,
+              p.brandName,
+              p.familyName,
+              p.stock,
+              p.tagPrice,
+              p.discountValue,
+              p.discountPercentage,
+            ]);
       }
       await batch.commit(noResult: true);
     });

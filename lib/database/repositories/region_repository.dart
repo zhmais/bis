@@ -22,13 +22,20 @@ class RegionRepository {
     return queryResult.isNotEmpty ? Region.fromMap(queryResult.first) : null;
   }
 
-  Future<void> batchInsert(List<GetRegionResponse> regions) async {
+  Future<void> batchUpdateData(List<GetRegionResponse> regions) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
-      for (var r in regions) {
-        batch.insert(tableName, {'id': r.id, 'name': r.name});
+
+      batch.delete(tableName,
+          where: 'id NOT IN (${regions.map((e) => '\'${e.id}\'').join(', ')})');
+
+      for (final r in regions) {
+        batch.execute(
+            'INSERT OR REPLACE INTO $tableName (id, name) '
+            'VALUES ((SELECT id FROM $tableName WHERE id = ?), ?);',
+            [r.id, r.name]);
       }
       await batch.commit(noResult: true);
     });

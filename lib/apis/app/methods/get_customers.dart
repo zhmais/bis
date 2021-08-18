@@ -28,7 +28,7 @@ class GetCustomers {
 }
 
 class GetCustomerResponse {
-  final int id;
+  final int customerId;
   final int representativeId;
   final int groupId;
   final int regionId;
@@ -43,7 +43,7 @@ class GetCustomerResponse {
   final String neighborhood;
   final String note;
   GetCustomerResponse(
-      {required this.id,
+      {required this.customerId,
       required this.representativeId,
       required this.groupId,
       required this.regionId,
@@ -60,7 +60,7 @@ class GetCustomerResponse {
 
   factory GetCustomerResponse.fromJson(dynamic json) {
     return GetCustomerResponse(
-        id: int.parse(json['id']),
+        customerId: int.parse(json['id']),
         representativeId: int.parse(json['id_rep']),
         groupId: int.parse(json['id_grupo']),
         regionId: int.parse(json['id_regiao']),

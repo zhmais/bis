@@ -15,18 +15,22 @@ class CompanyUnitRepository {
         : [];
   }
 
-  Future<void> batchInsert(List<GetCompanyUnitResponse> units) async {
+  Future<void> batchUpdateData(
+      List<GetCompanyUnitResponse> companyUnits) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
-      for (final unit in units) {
-        batch.insert(tableName, {
-          'id': unit.id,
-          'socialName': unit.socialName,
-          'fantasyName': unit.fantasyName,
-          'document': unit.document
-        });
+
+      batch.delete(tableName,
+          where:
+              'id NOT IN (${companyUnits.map((e) => '\'${e.id}\'').join(', ')})');
+
+      for (final u in companyUnits) {
+        batch.execute(
+            'INSERT OR REPLACE INTO $tableName (id, socialName, fantasyName, document) '
+            'VALUES ((SELECT id FROM $tableName WHERE id = ?), ?, ?, ?);',
+            [u.id, u.socialName, u.fantasyName, u.document]);
       }
       await batch.commit(noResult: true);
     });

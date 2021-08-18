@@ -63,6 +63,7 @@ class DBProvider {
         await db.execute('CREATE TABLE product ('
             'id INTEGER PRIMARY KEY,'
             'companyUnitId INTEGER,'
+            'priceListId INTEGER,'
             'productId INTEGER,'
             'name TEXT,'
             'brandName TEXT,'

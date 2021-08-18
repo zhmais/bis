@@ -15,17 +15,29 @@ class ProductBrandRepository {
         : [];
   }
 
-  Future<void> batchInsert(List<GetProductBrandResponse> brands) async {
+  Future<void> batchUpdateData(
+      List<GetProductBrandResponse> productBrands) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
-      for (final brand in brands) {
-        batch.insert(tableName, {
-          'companyUnitId': brand.companyUnitId,
-          'productBrandId': brand.productBrandId,
-          'name': brand.name,
-        });
+
+      batch.delete(tableName,
+          where:
+              'companyUnitId NOT IN (${productBrands.map((e) => '\'${e.companyUnitId}\'').join(', ')}) '
+              'AND productBrandId NOT IN (${productBrands.map((e) => '\'${e.productBrandId}\'').join(', ')})');
+
+      for (final pb in productBrands) {
+        batch.execute(
+            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, productBrandId, name) '
+            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND productBrandId = ?), ?, ?, ?);',
+            [
+              pb.companyUnitId,
+              pb.productBrandId,
+              pb.companyUnitId,
+              pb.productBrandId,
+              pb.name
+            ]);
       }
       await batch.commit(noResult: true);
     });

@@ -22,13 +22,20 @@ class EstateRepository {
     return queryResult.isNotEmpty ? Estate.fromMap(queryResult.first) : null;
   }
 
-  Future<void> batchInsert(List<GetEstateResponse> estates) async {
+  Future<void> batchUpdateData(List<GetEstateResponse> estates) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
+
+      batch.delete(tableName,
+          where: 'uf NOT IN (${estates.map((e) => '\'${e.uf}\'').join(', ')})');
+
       for (final e in estates) {
-        batch.insert(tableName, {'uf': e.uf, 'name': e.name});
+        batch.execute(
+            'INSERT OR REPLACE INTO $tableName (id, uf, name) '
+            'VALUES ((SELECT id FROM $tableName WHERE uf = ?), ?, ?);',
+            [e.uf, e.uf, e.name]);
       }
       await batch.commit(noResult: true);
     });

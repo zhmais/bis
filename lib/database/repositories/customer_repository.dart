@@ -53,29 +53,40 @@ class CustomerRepository {
     return result.isNotEmpty ? Customer.fromMap(result.first) : null;
   }
 
-  Future<void> batchInsert(List<GetCustomerResponse> customers) async {
+  Future<void> batchUpdateData(List<GetCustomerResponse> customers) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
-      for (var customer in customers) {
-        batch.insert(tableName, {
-          'customerId': customer.id,
-          'representativeId': customer.representativeId,
-          'cityId': customer.cityId,
-          'groupId': customer.groupId,
-          'regionId': customer.regionId,
-          'socialName': customer.socialName,
-          'fantasyName': customer.fantasyName,
-          'document': customer.document,
-          'zipCode': customer.zipCode,
-          'address': customer.address,
-          'addressNumber': customer.addressNumber,
-          'addressComplement': customer.addressComplement,
-          'neighborhood': customer.neighborhood,
-          'note': customer.note,
-          'synced': 1 // true
-        });
+
+      batch.delete(tableName,
+          where:
+              'customerId NOT IN (${customers.map((e) => '\'${e.customerId}\'').join(', ')}) '
+              'AND representativeId NOT IN (${customers.map((e) => '\'${e.representativeId}\'').join(', ')})');
+
+      for (final c in customers) {
+        batch.execute(
+            'INSERT OR REPLACE INTO $tableName (id, customerId, representativeId, cityId, groupId, regionId, socialName, fantasyName, document, zipCode, address, addressNumber, addressComplement, neighborhood, note, synced) '
+            'VALUES ((SELECT id FROM $tableName WHERE customerId = ? AND representativeId = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+            [
+              c.customerId,
+              c.representativeId,
+              c.customerId,
+              c.representativeId,
+              c.cityId,
+              c.groupId,
+              c.regionId,
+              c.socialName,
+              c.fantasyName,
+              c.document,
+              c.zipCode,
+              c.address,
+              c.addressNumber,
+              c.addressComplement,
+              c.neighborhood,
+              c.note,
+              true
+            ]);
       }
       await batch.commit(noResult: true);
     });

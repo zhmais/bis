@@ -54,8 +54,6 @@ class CacheController {
   final Duration _customersUpdateCacheDuration =
       Duration(hours: 12); // twice a day
 
-  bool? _isFirstRun;
-
   Future<void> updateCache() async {
     final instance = await SharedPreferences.getInstance();
     if (!instance.containsKey('user')) {
@@ -88,28 +86,13 @@ class CacheController {
       return;
     }
 
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> ESTATES STARTED');
     try {
       final estates = await AppApi.instance.getEstates();
-
-      if (await isFirstRun) {
-        await EstateRepository.instance.batchInsert(estates);
-      } else {
-        // TODO: update estates
-      }
-
+      await EstateRepository.instance.batchUpdateData(estates);
       await _setLastUpdatedAt(_estatesLastUpdatedAtKey);
-      qtd = estates.length;
     } catch (e) {
       print('Não foi possível atualizar os estados: $e');
     }
-
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> ESTATES FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
   }
 
   Future<void> _updateCities() async {
@@ -118,28 +101,13 @@ class CacheController {
       return;
     }
 
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> CITIES STARTED');
     try {
       final cities = await AppApi.instance.getCities();
-
-      if (await isFirstRun) {
-        await CityRepository.instance.batchInsert(cities);
-      } else {
-        // TODO: update cities
-      }
-
+      await CityRepository.instance.batchUpdateData(cities);
       await _setLastUpdatedAt(_citiesLastUpdatedAtKey);
-      qtd = cities.length;
     } catch (e) {
       print('Não foi possível atualizar as cidades: $e');
     }
-
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> CITIES FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
   }
 
   Future<void> _updateGroups() async {
@@ -148,28 +116,13 @@ class CacheController {
       return;
     }
 
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> GROUPS STARTED');
     try {
       final groups = await AppApi.instance.getGroups();
-
-      if (await isFirstRun) {
-        await GroupRepository.instance.batchInsert(groups);
-      } else {
-        // TODO: update groups
-      }
-
+      await GroupRepository.instance.batchUpdateData(groups);
       await _setLastUpdatedAt(_groupsLastUpdatedAtKey);
-      qtd = groups.length;
     } catch (e) {
       print('Não foi possível atualizar os grupos: $e');
     }
-
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> GROUPS FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
   }
 
   Future<void> _updateRegions() async {
@@ -178,223 +131,13 @@ class CacheController {
       return;
     }
 
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> REGIONS STARTED');
     try {
       final regions = await AppApi.instance.getRegions();
-
-      if (await isFirstRun) {
-        await RegionRepository.instance.batchInsert(regions);
-      } else {
-        // TODO: update regions
-      }
-
+      await RegionRepository.instance.batchUpdateData(regions);
       await _setLastUpdatedAt(_regionsLastUpdatedAtKey);
-      qtd = regions.length;
     } catch (e) {
       print('Não foi possível atualizar as regiões: $e');
     }
-
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> REGIONS FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
-  }
-
-  Future<void> _updateCompanyUnits() async {
-    if (!await _shouldUpdateCache(
-        key: _companyUnitsLastUpdatedAtKey,
-        duration: _companyUnitsUpdateCacheDuration)) {
-      return;
-    }
-
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> COMPANY UNITS STARTED');
-    try {
-      final companyUnits = await AppApi.instance.getCompanyUnits();
-
-      if (await isFirstRun) {
-        await CompanyUnitRepository.instance.batchInsert(companyUnits);
-      } else {
-        // TODO: update company units
-      }
-
-      await _setLastUpdatedAt(_companyUnitsLastUpdatedAtKey);
-      qtd = companyUnits.length;
-    } catch (e) {
-      print('Não foi possível atualizar as unidades: $e');
-    }
-
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> COMPANY UNITS FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
-  }
-
-  Future<void> _updatePriceLists() async {
-    if (!await _shouldUpdateCache(
-        key: _priceListLastUpdatedAtKey,
-        duration: _priceListUpdateCacheDuration)) {
-      return;
-    }
-
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> PRICE LIST STARTED');
-    try {
-      final priceLists = await AppApi.instance.getPriceLists();
-
-      if (await isFirstRun) {
-        await PriceListRepository.instance.batchInsert(priceLists);
-      } else {
-        // TODO: update price lists
-      }
-
-      await _setLastUpdatedAt(_priceListLastUpdatedAtKey);
-      qtd = priceLists.length;
-    } catch (e) {
-      print('Não foi possível atualizar as tabelas de preço: $e');
-    }
-
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> PRICE LIST FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
-  }
-
-  Future<void> _updatePaymentTerms() async {
-    if (!await _shouldUpdateCache(
-        key: _paymentTermLastUpdatedAtKey,
-        duration: _paymentTermUpdateCacheDuration)) {
-      return;
-    }
-
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> PAYMENT TERMS STARTED');
-    try {
-      final paymentTerms = await AppApi.instance.getPaymentTerms();
-
-      if (await isFirstRun) {
-        await PaymentTermRepository.instance.batchInsert(paymentTerms);
-      } else {
-        // TODO: update payment terms
-      }
-
-      await _setLastUpdatedAt(_paymentTermLastUpdatedAtKey);
-      qtd = paymentTerms.length;
-    } catch (e) {
-      print('Não foi possível atualizar as tabelas de preço: $e');
-    }
-
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> PAYMENT TERMS FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
-  }
-
-  Future<void> _updateProductFamilies() async {
-    if (!await _shouldUpdateCache(
-        key: _productFamilyLastUpdatedAtKey,
-        duration: _productFamilyUpdateCacheDuration)) {
-      return;
-    }
-
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> PRODUCT FAMILIES STARTED');
-    try {
-      final productFamilies = await AppApi.instance.getProductFamilies();
-
-      if (await isFirstRun) {
-        await ProductFamilyRepository.instance.batchInsert(productFamilies);
-      } else {
-        // TODO: update product families
-      }
-
-      await _setLastUpdatedAt(_productFamilyLastUpdatedAtKey);
-      qtd = productFamilies.length;
-    } catch (e) {
-      print('Não foi possível atualizar as famílias: $e');
-    }
-
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> PRODUCT FAMILIES FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
-  }
-
-  Future<void> _updateProductBrands() async {
-    if (!await _shouldUpdateCache(
-        key: _productBrandLastUpdatedAtKey,
-        duration: _productBrandUpdateCacheDuration)) {
-      return;
-    }
-
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> PRODUCT BRANDS STARTED');
-    try {
-      final productBrands = await AppApi.instance.getProductBrands();
-
-      if (await isFirstRun) {
-        await ProductBrandRepository.instance.batchInsert(productBrands);
-      } else {
-        // TODO: update product brands
-      }
-
-      await _setLastUpdatedAt(_productBrandLastUpdatedAtKey);
-      qtd = productBrands.length;
-    } catch (e) {
-      print('Não foi possível atualizar as marcas: $e');
-    }
-
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> PRODUCT BRANDS FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
-  }
-
-  Future<void> _updateProducts() async {
-    if (!await _shouldUpdateCache(
-        key: _productsLastUpdatedAtKey,
-        duration: _productsUpdateCacheDuration)) {
-      return;
-    }
-
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> PRODUCTS STARTED');
-    try {
-      final companyUnits = await CompanyUnitRepository.instance.all();
-
-      List<GetProductResponse> products = [];
-      for (final unit in companyUnits) {
-        products = await AppApi.instance.getProducts(companyUnitId: unit.id);
-
-        print(
-            'PRODUCTS TRYING >> ${products.length} for company unit ${unit.id}');
-        if (await isFirstRun) {
-          await ProductRepository.instance.batchInsert(products);
-        } else {
-          // TODO: update products
-        }
-        print(
-            'PRODUCTS TRYING DONE >> ${products.length} for company unit ${unit.id}');
-      }
-
-      await _setLastUpdatedAt(_productsLastUpdatedAtKey);
-      qtd = products.length;
-    } catch (e) {
-      print('Não foi possível atualizar os produtos: $e');
-    }
-
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> PRODUCTS FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
   }
 
   Future<void> _updateCustomers() async {
@@ -404,34 +147,131 @@ class CacheController {
       return;
     }
 
-    var qtd;
-    final timeStarted = DateTime.now();
-    print('>> CUSTOMERS STARTED');
     try {
-      // final customersToUpdate =
-      //     await CustomerRepository.instance.findByNotSynced();
-      // for (var c in customersToUpdate) {
-      //   // send customers that was not synced yet
-      //   final data = _buildCustomerData(c);
-      //   final customerId = await AppApi.instance.postCustomer(data);
-      //   c = c.copyWith(customerId: customerId, synced: true);
-      //   CustomerRepository.instance.update(c);
-      // }
+      final customersToUpdate =
+          await CustomerRepository.instance.findByNotSynced();
+      for (var c in customersToUpdate) {
+        final data = _buildCustomerData(c);
+        final customerId = await AppApi.instance.postCustomer(data);
+        c = c.copyWith(customerId: customerId, synced: true);
+        CustomerRepository.instance.update(c);
+      }
 
       // get customers from api
       final customers = await AppApi.instance.getCustomers();
-      await CustomerRepository.instance.batchInsert(customers);
-
+      await CustomerRepository.instance.batchUpdateData(customers);
       await _setLastUpdatedAt(_customersLastUpdatedAtKey);
-      qtd = customers.length;
     } catch (e) {
       print('Não foi possível atualizar os clientes: $e');
     }
+  }
 
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print(
-        '>> CUSTOMERS FINISHED: $qtd in ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
+  Future<void> _updateCompanyUnits() async {
+    if (!await _shouldUpdateCache(
+        key: _companyUnitsLastUpdatedAtKey,
+        duration: _companyUnitsUpdateCacheDuration)) {
+      return;
+    }
+
+    try {
+      final companyUnits = await AppApi.instance.getCompanyUnits();
+      await CompanyUnitRepository.instance.batchUpdateData(companyUnits);
+      await _setLastUpdatedAt(_companyUnitsLastUpdatedAtKey);
+    } catch (e) {
+      print('Não foi possível atualizar as unidades: $e');
+    }
+  }
+
+  Future<void> _updatePriceLists() async {
+    if (!await _shouldUpdateCache(
+        key: _priceListLastUpdatedAtKey,
+        duration: _priceListUpdateCacheDuration)) {
+      return;
+    }
+
+    try {
+      final priceLists = await AppApi.instance.getPriceLists();
+      await PriceListRepository.instance.batchUpdateData(priceLists);
+      await _setLastUpdatedAt(_priceListLastUpdatedAtKey);
+    } catch (e) {
+      print('Não foi possível atualizar as tabelas de preço: $e');
+    }
+  }
+
+  Future<void> _updatePaymentTerms() async {
+    if (!await _shouldUpdateCache(
+        key: _paymentTermLastUpdatedAtKey,
+        duration: _paymentTermUpdateCacheDuration)) {
+      return;
+    }
+
+    try {
+      final paymentTerms = await AppApi.instance.getPaymentTerms();
+      await PaymentTermRepository.instance.batchUpdateData(paymentTerms);
+      await _setLastUpdatedAt(_paymentTermLastUpdatedAtKey);
+    } catch (e) {
+      print('Não foi possível atualizar as tabelas de preço: $e');
+    }
+  }
+
+  Future<void> _updateProductFamilies() async {
+    if (!await _shouldUpdateCache(
+        key: _productFamilyLastUpdatedAtKey,
+        duration: _productFamilyUpdateCacheDuration)) {
+      return;
+    }
+
+    try {
+      final productFamilies = await AppApi.instance.getProductFamilies();
+      await ProductFamilyRepository.instance.batchUpdateData(productFamilies);
+      await _setLastUpdatedAt(_productFamilyLastUpdatedAtKey);
+    } catch (e) {
+      print('Não foi possível atualizar as famílias: $e');
+    }
+  }
+
+  Future<void> _updateProductBrands() async {
+    if (!await _shouldUpdateCache(
+        key: _productBrandLastUpdatedAtKey,
+        duration: _productBrandUpdateCacheDuration)) {
+      return;
+    }
+
+    try {
+      final productBrands = await AppApi.instance.getProductBrands();
+      await ProductBrandRepository.instance.batchUpdateData(productBrands);
+      await _setLastUpdatedAt(_productBrandLastUpdatedAtKey);
+    } catch (e) {
+      print('Não foi possível atualizar as marcas: $e');
+    }
+  }
+
+  Future<void> _updateProducts() async {
+    if (!await _shouldUpdateCache(
+        key: _productsLastUpdatedAtKey,
+        duration: _productsUpdateCacheDuration)) {
+      return;
+    }
+
+    try {
+      final companyUnits = await CompanyUnitRepository.instance.all();
+
+      await ProductRepository.instance.deleteAll();
+
+      List<GetProductResponse> products = [];
+      for (final unit in companyUnits) {
+        products = await AppApi.instance.getProducts(companyUnitId: unit.id);
+        print(
+            'PRODUCTS TRYING >> ${products.length} for company unit ${unit.id}');
+        await ProductRepository.instance.batchInsertNewData(products);
+        print(
+            'PRODUCTS TRYING DONE >> ${products.length} for company unit ${unit.id}');
+      }
+
+      await _setLastUpdatedAt(_productsLastUpdatedAtKey);
+    } catch (e) {
+      print('Não foi possível atualizar os produtos: $e');
+    }
   }
 
   Map<String, dynamic> _buildCustomerData(Customer customer) {
@@ -486,21 +326,5 @@ class CacheController {
         await _shouldUpdateCache(
             key: _customersLastUpdatedAtKey,
             duration: _customersUpdateCacheDuration);
-  }
-
-  Future<bool> get isFirstRun async {
-    if (_isFirstRun != null) {
-      return _isFirstRun!;
-    }
-
-    final instance = await SharedPreferences.getInstance();
-    if (instance.containsKey('data_cached')) {
-      _isFirstRun = false;
-    } else {
-      await instance.setBool('data_cached', true);
-      _isFirstRun = true;
-    }
-
-    return _isFirstRun!;
   }
 }

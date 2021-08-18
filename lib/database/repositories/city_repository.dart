@@ -23,13 +23,20 @@ class CityRepository {
         : [];
   }
 
-  Future<void> batchInsert(List<GetCityResponse> cities) async {
+  Future<void> batchUpdateData(List<GetCityResponse> cities) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
-      for (var c in cities) {
-        batch.insert(tableName, {'id': c.id, 'name': c.name, 'uf': c.uf});
+
+      batch.delete(tableName,
+          where: 'id NOT IN (${cities.map((e) => '\'${e.id}\'').join(', ')})');
+
+      for (final c in cities) {
+        batch.execute(
+            'INSERT OR REPLACE INTO $tableName (id, name, uf) '
+            'VALUES ((SELECT id FROM $tableName WHERE id = ?), ?, ?);',
+            [c.id, c.name, c.uf]);
       }
       await batch.commit(noResult: true);
     });

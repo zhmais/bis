@@ -15,18 +15,31 @@ class PriceListRepository {
         : [];
   }
 
-  Future<void> batchInsert(List<GetPriceListResponse> priceLists) async {
+  Future<void> batchUpdateData(List<GetPriceListResponse> priceLists) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
-      for (final price in priceLists) {
-        batch.insert(tableName, {
-          'companyUnitId': price.companyUnitId,
-          'priceListId': price.priceListId,
-          'representativeId': price.representativeId,
-          'name': price.name
-        });
+
+      batch.delete(tableName,
+          where:
+              'companyUnitId NOT IN (${priceLists.map((e) => '\'${e.companyUnitId}\'').join(', ')}) '
+              'AND priceListId NOT IN (${priceLists.map((e) => '\'${e.priceListId}\'').join(', ')}) '
+              'AND representativeId NOT IN (${priceLists.map((e) => '\'${e.representativeId}\'').join(', ')})');
+
+      for (final pl in priceLists) {
+        batch.execute(
+            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, priceListId, representativeId, name) '
+            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND priceListId = ? AND representativeId = ?), ?, ?, ?, ?);',
+            [
+              pl.companyUnitId,
+              pl.priceListId,
+              pl.representativeId,
+              pl.companyUnitId,
+              pl.priceListId,
+              pl.representativeId,
+              pl.name
+            ]);
       }
       await batch.commit(noResult: true);
     });

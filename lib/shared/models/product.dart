@@ -4,6 +4,7 @@ class Product {
   final int id;
   final int companyUnitId;
   final int productId;
+  final int priceListId;
   final String productName;
   final String brandName;
   final String familyName;
@@ -15,6 +16,7 @@ class Product {
     required this.id,
     required this.companyUnitId,
     required this.productId,
+    required this.priceListId,
     required this.productName,
     required this.brandName,
     required this.familyName,
@@ -28,6 +30,7 @@ class Product {
     int? id,
     int? companyUnitId,
     int? productId,
+    int? priceListId,
     String? productName,
     String? brandName,
     String? familyName,
@@ -40,6 +43,7 @@ class Product {
       id: id ?? this.id,
       companyUnitId: companyUnitId ?? this.companyUnitId,
       productId: productId ?? this.productId,
+      priceListId: priceListId ?? this.priceListId,
       productName: productName ?? this.productName,
       brandName: brandName ?? this.brandName,
       familyName: familyName ?? this.familyName,
@@ -55,6 +59,7 @@ class Product {
       'id': id,
       'companyUnitId': companyUnitId,
       'productId': productId,
+      'priceListId': priceListId,
       'productName': productName,
       'brandName': brandName,
       'familyName': familyName,
@@ -70,6 +75,7 @@ class Product {
       id: map['id'],
       companyUnitId: map['companyUnitId'],
       productId: map['productId'],
+      priceListId: map['priceListId'],
       productName: map['productName'],
       brandName: map['brandName'],
       familyName: map['familyName'],
@@ -87,7 +93,7 @@ class Product {
 
   @override
   String toString() {
-    return 'PaymentTerm(id: $id, companyUnitId: $companyUnitId, productId: $productId, productName: $productName, brandName: $brandName, familyName: $familyName, stock: $stock, tagPrice: $tagPrice, discountValue: $discountValue, discountPercentage: $discountPercentage)';
+    return 'Product(id: $id, companyUnitId: $companyUnitId, productId: $productId, priceListId: $priceListId, productName: $productName, brandName: $brandName, familyName: $familyName, stock: $stock, tagPrice: $tagPrice, discountValue: $discountValue, discountPercentage: $discountPercentage)';
   }
 
   @override
@@ -98,6 +104,7 @@ class Product {
         other.id == id &&
         other.companyUnitId == companyUnitId &&
         other.productId == productId &&
+        other.priceListId == priceListId &&
         other.productName == productName &&
         other.brandName == brandName &&
         other.familyName == familyName &&
@@ -112,6 +119,7 @@ class Product {
     return id.hashCode ^
         companyUnitId.hashCode ^
         productId.hashCode ^
+        priceListId.hashCode ^
         productName.hashCode ^
         brandName.hashCode ^
         familyName.hashCode ^
