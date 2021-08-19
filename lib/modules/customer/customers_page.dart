@@ -27,7 +27,7 @@ class _CustomersPageState extends State<CustomersPage> {
         title: Text('Clientes'),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.pushNamed(context, '/customer_register'),
+        onPressed: () => controller.openNewCustomerRegister(context),
         child: Icon(Icons.add),
       ),
       body: FutureBuilder(
@@ -65,7 +65,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                 title: Text(e.fantasyName),
                                 subtitle: Text(e.socialName),
                                 onTap: () async {
-                                  await controller.openCustomerRegister(
+                                  await controller.openEditCustomerRegister(
                                       context, e);
                                   setState(() {});
                                 },

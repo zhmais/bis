@@ -1,10 +1,12 @@
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class InputText extends StatelessWidget {
   final String title;
   final String? hintText;
   final TextStyle titleStyle;
+  final List<TextInputFormatter>? inputFormatters;
   final TextEditingController? controller;
   final TextInputType? inputType;
   final TextInputAction? inputAction;
@@ -17,6 +19,7 @@ class InputText extends StatelessWidget {
       required this.title,
       this.hintText,
       required this.titleStyle,
+      this.inputFormatters,
       this.controller,
       this.inputType,
       this.inputAction,
@@ -32,6 +35,7 @@ class InputText extends StatelessWidget {
           TextEditingController? controller,
           TextInputType? inputType,
           TextInputAction? inputAction,
+          final List<TextInputFormatter>? inputFormatters,
           String? Function(String?)? validator,
           InkWell? suffixIcon,
           bool? obscureText,
@@ -42,6 +46,7 @@ class InputText extends StatelessWidget {
           controller: controller,
           inputType: inputType,
           inputAction: inputAction,
+          inputFormatters: inputFormatters,
           validator: validator,
           suffixIcon: suffixIcon,
           obscureText: obscureText,
@@ -54,6 +59,7 @@ class InputText extends StatelessWidget {
           TextEditingController? controller,
           TextInputType? inputType,
           TextInputAction? inputAction,
+          final List<TextInputFormatter>? inputFormatters,
           String? Function(String?)? validator,
           InkWell? suffixIcon,
           bool? obscureText,
@@ -64,6 +70,7 @@ class InputText extends StatelessWidget {
           controller: controller,
           inputType: inputType,
           inputAction: inputAction,
+          inputFormatters: inputFormatters,
           validator: validator,
           suffixIcon: suffixIcon,
           obscureText: obscureText,
@@ -91,6 +98,7 @@ class InputText extends StatelessWidget {
             style: TextStyles.input,
             enabled: enabled ?? true,
             maxLines: obscureText ?? false ? 1 : null,
+            inputFormatters: inputFormatters,
             decoration: InputDecoration(
               hintText: hintText,
               suffixIcon: suffixIcon,

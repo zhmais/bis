@@ -10,6 +10,7 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/widgets/dropdown_search/dropdown_search_widget.dart';
 import 'package:bis/shared/widgets/input_text/input_text.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
+import 'package:easy_mask/easy_mask.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -67,6 +68,10 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                           controller: controller.documentController,
                           title: 'CNPJ / CPF',
                           enabled: controller.canEdit,
+                          // inputFormatters: [
+                          //   TextInputMask(mask: '999.999.999-99'),
+                          //   TextInputMask(mask: '99.999.999/9999-99')
+                          // ],
                           validator: (value) =>
                               controller.documentValidator(value),
                           inputAction: TextInputAction.next,
@@ -76,6 +81,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                           title: 'CEP',
                           enabled: controller.canEdit,
                           inputAction: TextInputAction.next,
+                          // inputFormatters: [TextInputMask(mask: '99999-999')],
                           validator: (value) =>
                               controller.zipCodeValidator(value),
                         ),
@@ -165,11 +171,11 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                           selectedItem: controller.group,
                           title: 'Grupo',
                           popupTitle: 'Grupo',
-                          hint: 'Selecione um grupo',
+                          hint: controller.canEdit
+                              ? 'Selecione um grupo'
+                              : 'Região não informada',
                           enabled: controller.canEdit,
                           itemAsString: (Group? e) => e?.name ?? '',
-                          validator: (Group? value) =>
-                              controller.groupValidator(value),
                           onChanged: (Group? value) => controller.group = value,
                         ),
                         DropdownSearchWidget(
@@ -182,8 +188,6 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               : 'Região não informada',
                           enabled: controller.canEdit,
                           itemAsString: (Region? e) => e?.name ?? '',
-                          validator: (Region? value) =>
-                              controller.regionValidator(value),
                           onChanged: (Region? value) =>
                               controller.region = value,
                         ),

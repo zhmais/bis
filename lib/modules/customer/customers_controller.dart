@@ -15,6 +15,7 @@ class CustomersController {
   Future<bool> build() async {
     if (_customers.isEmpty) {
       await loadCustomers();
+      _filteredCustomers = _customers;
     }
     return true;
   }
@@ -26,7 +27,6 @@ class CustomersController {
 
   Future<void> loadCustomers() async {
     _customers = await CustomerRepository.instance.all();
-    _filteredCustomers = _customers;
   }
 
   void filterCustomers(String query) {
@@ -35,9 +35,15 @@ class CustomersController {
         .toList();
   }
 
-  Future<void> openCustomerRegister(
+  Future<void> openNewCustomerRegister(BuildContext context) async {
+    await Navigator.pushNamed(context, '/customer_register');
+    await loadCustomers();
+  }
+
+  Future<void> openEditCustomerRegister(
       BuildContext context, Customer customer) async {
     await Navigator.pushNamed(context, '/customer_register',
         arguments: customer);
+    await loadCustomers();
   }
 }

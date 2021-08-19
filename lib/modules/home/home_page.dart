@@ -5,6 +5,7 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -18,6 +19,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    // SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+
     return Scaffold(
       appBar: AppBar(title: Text('TH+ BIS'), actions: <Widget>[
         PopupMenuButton<String>(

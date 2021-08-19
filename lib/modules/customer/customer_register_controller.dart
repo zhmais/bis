@@ -86,12 +86,6 @@ class CustomerRegisterController {
   String? cityValidator(City? value) =>
       value == null ? 'Este campo é obrigatório' : null;
 
-  String? groupValidator(Group? value) =>
-      value == null ? 'Este campo é obrigatório' : null;
-
-  String? regionValidator(Region? value) =>
-      value == null ? 'Este campo é obrigatório' : null;
-
   Future<void> loadCustomer() async {
     socialNameController.text = customer.socialName;
     fantasyNameController.text = customer.fantasyName;
@@ -148,10 +142,10 @@ class CustomerRegisterController {
     }
 
     var customer = Customer(
-        id: this.customer.id ?? null,
+        id: _customer?.id ?? null,
         representativeId: 825,
         cityId: city!.id,
-        groupId: group!.id,
+        groupId: group?.id,
         regionId: region?.id,
         socialName: socialNameController.text,
         fantasyName: fantasyNameController.text,
@@ -166,9 +160,9 @@ class CustomerRegisterController {
 
     try {
       if (customer.id == null) {
-        createCustomer(customer);
+        await createCustomer(customer);
       } else {
-        updateCustomer(customer);
+        await updateCustomer(customer);
       }
 
       await AlertDialogWidget.show(
@@ -198,7 +192,7 @@ class CustomerRegisterController {
       customerId: customerId,
       synced: true,
     );
-    CustomerRepository.instance.update(customer);
+    await CustomerRepository.instance.update(customer);
   }
 
   Future<void> updateCustomer(Customer customer) async {

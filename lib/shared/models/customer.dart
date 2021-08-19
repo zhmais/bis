@@ -5,7 +5,7 @@ class Customer {
   final int? customerId;
   final int representativeId;
   final int cityId;
-  final int groupId;
+  final int? groupId;
   final int? regionId;
   final String socialName;
   final String fantasyName;
@@ -22,7 +22,7 @@ class Customer {
     this.customerId,
     required this.representativeId,
     required this.cityId,
-    required this.groupId,
+    this.groupId,
     this.regionId,
     required this.socialName,
     required this.fantasyName,
