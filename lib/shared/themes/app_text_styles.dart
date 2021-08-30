@@ -14,6 +14,11 @@ class TextStyles {
     fontWeight: FontWeight.w300,
     color: AppColors.heading,
   );
+  static final listText = GoogleFonts.lexendDeca(
+    fontSize: 14,
+    fontWeight: FontWeight.w300,
+    color: AppColors.heading,
+  );
   static final inputTitleLarge = GoogleFonts.lexendDeca(
     fontSize: 26,
     fontWeight: FontWeight.w300,
@@ -23,6 +28,16 @@ class TextStyles {
     fontSize: 32,
     fontWeight: FontWeight.w200,
     color: AppColors.heading,
+  );
+  static final dialogTitleBackground = GoogleFonts.lexendDeca(
+    fontSize: 32,
+    fontWeight: FontWeight.w200,
+    color: AppColors.background,
+  );
+  static final dialogTitleBackgroundDense = GoogleFonts.lexendDeca(
+    fontSize: 16,
+    fontWeight: FontWeight.w200,
+    color: AppColors.background,
   );
   static final input = GoogleFonts.inter(
     fontSize: 15,
@@ -45,6 +60,11 @@ class TextStyles {
     color: AppColors.paoloVeroneseGreen,
   );
   static final buttonHeading = GoogleFonts.inter(
+    fontSize: 18,
+    fontWeight: FontWeight.w400,
+    color: AppColors.heading,
+  );
+  static final emptyListText = GoogleFonts.inter(
     fontSize: 18,
     fontWeight: FontWeight.w400,
     color: AppColors.heading,

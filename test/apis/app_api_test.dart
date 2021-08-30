@@ -39,7 +39,7 @@ void main() {
 
   test('GET Estados', () async {
     mockSharedPreferences();
-    var response = await AppApi.instance.getGroups();
+    var response = await AppApi.instance.getEstates();
     expect(response, isNotEmpty);
   });
 

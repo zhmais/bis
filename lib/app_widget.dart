@@ -2,6 +2,15 @@ import 'package:bis/modules/customer/customer_register_page.dart';
 import 'package:bis/modules/customer/customers_page.dart';
 import 'package:bis/modules/home/home_page.dart';
 import 'package:bis/modules/login/login_page.dart';
+import 'package:bis/modules/order/customer_search/customer_search_page.dart';
+import 'package:bis/modules/order/order_item/order_item_page.dart';
+import 'package:bis/modules/order/order_order_page.dart';
+import 'package:bis/modules/order/orders_page.dart';
+import 'package:bis/modules/order/payment_term_search/payment_term_search_page.dart';
+import 'package:bis/modules/order/price_list_search/price_list_search_page.dart';
+import 'package:bis/modules/order/product_search/product_search_page.dart';
+import 'package:bis/modules/order/unit_search/unit_search_page.dart';
+import 'package:bis/modules/route/route_page.dart';
 import 'package:bis/modules/splash/splash_page.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/themes/app_colors.dart';
@@ -32,9 +41,29 @@ class AppWidget extends StatelessWidget {
         '/splash': (context) => SplashPage(),
         '/login': (context) => LoginPage(),
         '/home': (context) => HomePage(),
+        '/unit_search': (context) => UnitSearchPage(),
+        '/customer_search': (context) => CustomerSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>),
+        '/price_list_search': (context) => PriceListSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>),
+        '/payment_term_search': (context) => PaymentTermSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>),
+        '/product_search': (context) => ProductSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>),
+        '/order_item': (context) => OrderItemPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>),
+        '/order_order': (context) => OrderOrderPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>),
         '/customers': (context) => CustomersPage(),
         '/customer_register': (context) => CustomerRegisterPage(
-            customer: ModalRoute.of(context)!.settings.arguments as Customer?)
+            customer: ModalRoute.of(context)!.settings.arguments as Customer?),
+        '/orders': (context) => OrdersPage(),
       },
     );
   }

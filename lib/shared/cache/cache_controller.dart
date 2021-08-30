@@ -13,6 +13,7 @@ import 'package:bis/database/repositories/region_repository.dart';
 import 'package:bis/database/repositories/estate_repository.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wakelock/wakelock.dart';
 
 class CacheController {
   final String _estatesLastUpdatedAtKey = 'states_last_updated_at';
@@ -62,6 +63,7 @@ class CacheController {
 
     final timeStarted = DateTime.now();
 
+    await Wakelock.enable();
     await _updateStates();
     await _updateCities();
     await _updateGroups();
@@ -73,6 +75,7 @@ class CacheController {
     await _updateProductFamilies();
     await _updateProductBrands();
     await _updateProducts();
+    await Wakelock.disable();
 
     final timeFinished = DateTime.now();
     final difference = timeFinished.difference(timeStarted);

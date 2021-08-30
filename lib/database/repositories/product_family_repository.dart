@@ -24,8 +24,8 @@ class ProductFamilyRepository {
 
       batch.delete(tableName,
           where:
-              'companyUnitId NOT IN (${productFamilies.map((e) => '\'${e.companyUnitId}\'').join(', ')}) '
-              'AND productFamilyId NOT IN (${productFamilies.map((e) => '\'${e.productFamilyId}\'').join(', ')})');
+              'companyUnitId NOT IN (${productFamilies.map((e) => '\'${e.companyUnitId}\'').toSet().join(', ')}) '
+              'AND productFamilyId NOT IN (${productFamilies.map((e) => '\'${e.productFamilyId}\'').toSet().join(', ')})');
 
       for (final pf in productFamilies) {
         batch.execute(

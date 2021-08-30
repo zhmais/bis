@@ -5,7 +5,6 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -47,6 +46,19 @@ class _HomePageState extends State<HomePage> {
                     color: AppMaterialColors.paoloVeroneseGreen[50],
                     child: Text(
                       'Clientes',
+                      style: TextStyles.inputTitleLarge,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 33),
+                InkWell(
+                  onTap: () => Navigator.pushNamed(context, '/orders'),
+                  child: Container(
+                    alignment: Alignment.center,
+                    height: 100,
+                    color: AppMaterialColors.paoloVeroneseGreen[50],
+                    child: Text(
+                      'Pedidos',
                       style: TextStyles.inputTitleLarge,
                     ),
                   ),

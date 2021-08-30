@@ -29,7 +29,8 @@ class RegionRepository {
       final batch = txn.batch();
 
       batch.delete(tableName,
-          where: 'id NOT IN (${regions.map((e) => '\'${e.id}\'').join(', ')})');
+          where:
+              'id NOT IN (${regions.map((e) => '\'${e.id}\'').toSet().join(', ')})');
 
       for (final r in regions) {
         batch.execute(

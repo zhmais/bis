@@ -36,10 +36,10 @@ class DropdownSearchWidget<T> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            title,
-            style: TextStyles.inputTitle,
-          ),
+          // Text(
+          //   title,
+          //   style: TextStyles.inputTitle,
+          // ),
           DropdownSearch<T>(
             enabled: enabled ?? true,
             mode: Mode.DIALOG,

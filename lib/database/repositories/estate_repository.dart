@@ -29,7 +29,8 @@ class EstateRepository {
       final batch = txn.batch();
 
       batch.delete(tableName,
-          where: 'uf NOT IN (${estates.map((e) => '\'${e.uf}\'').join(', ')})');
+          where:
+              'uf NOT IN (${estates.map((e) => '\'${e.uf}\'').toSet().join(', ')})');
 
       for (final e in estates) {
         batch.execute(

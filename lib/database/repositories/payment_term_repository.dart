@@ -15,6 +15,27 @@ class PaymentTermRepository {
         : [];
   }
 
+  Future<PaymentTerm?> findById(int id) async {
+    final db = await DBProvider.instance.database;
+    final queryResult =
+        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    return queryResult.isNotEmpty
+        ? PaymentTerm.fromMap(queryResult.single)
+        : null;
+  }
+
+  Future<List<PaymentTerm>> query(
+      {required int companyUnitId, String? name}) async {
+    final db = await DBProvider.instance.database;
+    var queryResult = await db.query(tableName,
+        where: 'companyUnitId = ? AND name LIKE ?',
+        whereArgs: [companyUnitId, '%$name%'],
+        orderBy: 'name');
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList()
+        : [];
+  }
+
   Future<void> batchUpdateData(
       List<GetPaymentTermResponse> paymentTerms) async {
     final db = await DBProvider.instance.database;
@@ -24,8 +45,8 @@ class PaymentTermRepository {
 
       batch.delete(tableName,
           where:
-              'companyUnitId NOT IN (${paymentTerms.map((e) => '\'${e.companyUnitId}\'').join(', ')}) '
-              'AND paymentTermId NOT IN (${paymentTerms.map((e) => '\'${e.paymentTermId}\'').join(', ')})');
+              'companyUnitId NOT IN (${paymentTerms.map((e) => '\'${e.companyUnitId}\'').toSet().join(', ')}) '
+              'AND paymentTermId NOT IN (${paymentTerms.map((e) => '\'${e.paymentTermId}\'').toSet().join(', ')})');
 
       for (final pt in paymentTerms) {
         batch.execute(

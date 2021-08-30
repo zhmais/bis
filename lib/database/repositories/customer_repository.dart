@@ -7,7 +7,7 @@ class CustomerRepository {
   static final CustomerRepository instance = CustomerRepository._();
   final String tableName = 'customer';
 
-  Future<int> create(Customer customer) async {
+  Future<int> insert(Customer customer) async {
     final db = await DBProvider.instance.database;
     return await db.insert(tableName, customer.toMap());
   }
@@ -31,6 +31,23 @@ class CustomerRepository {
         : [];
   }
 
+  Future<List<Customer>> query(
+      {String? socialName, String? fantasyName, String? document}) async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db.query(tableName,
+        where: 'socialName LIKE ? OR fantasyName LIKE ? OR document LIKE ?',
+        whereArgs: [
+          '%${socialName ?? ''}%',
+          '%${fantasyName ?? ''}%',
+          '%${document ?? ''}%'
+        ],
+        orderBy: 'fantasyName');
+
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => Customer.fromMap(e)).toList()
+        : [];
+  }
+
   Future<Customer?> findByCustomerId(int customerId) async {
     final db = await DBProvider.instance.database;
     var queryResult = await db
@@ -47,10 +64,10 @@ class CustomerRepository {
         : [];
   }
 
-  Future<Customer?> get(int id) async {
+  Future<Customer?> findById(int id) async {
     final db = await DBProvider.instance.database;
     var result = await db.query(tableName, where: 'id = ?', whereArgs: [id]);
-    return result.isNotEmpty ? Customer.fromMap(result.first) : null;
+    return result.isNotEmpty ? Customer.fromMap(result.single) : null;
   }
 
   Future<void> batchUpdateData(List<GetCustomerResponse> customers) async {
@@ -61,8 +78,8 @@ class CustomerRepository {
 
       batch.delete(tableName,
           where:
-              'customerId NOT IN (${customers.map((e) => '\'${e.customerId}\'').join(', ')}) '
-              'AND representativeId NOT IN (${customers.map((e) => '\'${e.representativeId}\'').join(', ')})');
+              'customerId NOT IN (${customers.map((e) => '\'${e.customerId}\'').toSet().join(', ')}) '
+              'AND representativeId NOT IN (${customers.map((e) => '\'${e.representativeId}\'').toSet().join(', ')})');
 
       for (final c in customers) {
         batch.execute(

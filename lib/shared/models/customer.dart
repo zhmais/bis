@@ -112,7 +112,7 @@ class Customer {
       addressComplement: map['addressComplement'],
       neighborhood: map['neighborhood'],
       note: map['note'],
-      synced: map['synced'] == 1 ? true : false,
+      synced: map['synced'] == 1,
     );
   }
 

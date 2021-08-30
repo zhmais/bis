@@ -15,6 +15,28 @@ class PriceListRepository {
         : [];
   }
 
+  Future<PriceList?> findById(int id) async {
+    final db = await DBProvider.instance.database;
+    final queryResult =
+        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    return queryResult.isNotEmpty
+        ? PriceList.fromMap(queryResult.single)
+        : null;
+  }
+
+  Future<List<PriceList>> query(
+      {required int companyUnitId, String? name}) async {
+    final db = await DBProvider.instance.database;
+    var queryResult = await db.query(tableName,
+        where: 'companyUnitId = ? AND name LIKE ?',
+        whereArgs: [companyUnitId, '%$name%'],
+        orderBy: 'name');
+
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => PriceList.fromMap(e)).toList()
+        : [];
+  }
+
   Future<void> batchUpdateData(List<GetPriceListResponse> priceLists) async {
     final db = await DBProvider.instance.database;
 
@@ -23,9 +45,9 @@ class PriceListRepository {
 
       batch.delete(tableName,
           where:
-              'companyUnitId NOT IN (${priceLists.map((e) => '\'${e.companyUnitId}\'').join(', ')}) '
-              'AND priceListId NOT IN (${priceLists.map((e) => '\'${e.priceListId}\'').join(', ')}) '
-              'AND representativeId NOT IN (${priceLists.map((e) => '\'${e.representativeId}\'').join(', ')})');
+              'companyUnitId NOT IN (${priceLists.map((e) => '\'${e.companyUnitId}\'').toSet().join(', ')}) '
+              'AND priceListId NOT IN (${priceLists.map((e) => '\'${e.priceListId}\'').toSet().join(', ')}) '
+              'AND representativeId NOT IN (${priceLists.map((e) => '\'${e.representativeId}\'').toSet().join(', ')})');
 
       for (final pl in priceLists) {
         batch.execute(

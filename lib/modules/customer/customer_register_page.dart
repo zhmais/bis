@@ -10,7 +10,6 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/widgets/dropdown_search/dropdown_search_widget.dart';
 import 'package:bis/shared/widgets/input_text/input_text.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
-import 'package:easy_mask/easy_mask.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 

@@ -9,7 +9,29 @@ class ProductRepository {
 
   Future<List<Product>> all() async {
     final db = await DBProvider.instance.database;
-    var queryResult = await db.query(tableName, orderBy: 'fantasyName');
+    var queryResult = await db.query(tableName, orderBy: 'name');
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => Product.fromMap(e)).toList()
+        : [];
+  }
+
+  Future<Product?> findById(int id) async {
+    final db = await DBProvider.instance.database;
+    var queryResult =
+        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    return queryResult.isNotEmpty ? Product.fromMap(queryResult.single) : null;
+  }
+
+  Future<List<Product>> query(
+      {required int companyUnitId,
+      required int priceListId,
+      String? name}) async {
+    final db = await DBProvider.instance.database;
+
+    var queryResult = await db.query(tableName,
+        where: 'companyUnitId = ? AND priceListId = ? AND name LIKE ?',
+        whereArgs: [companyUnitId, priceListId, '%$name%'],
+        orderBy: 'name, brandName, familyName');
     return queryResult.isNotEmpty
         ? queryResult.map((e) => Product.fromMap(e)).toList()
         : [];
@@ -52,8 +74,8 @@ class ProductRepository {
 
       batch.delete(tableName,
           where: 'companyUnitId = ? '
-              'AND productId NOT IN (${products.map((e) => '\'${e.productId}\'').join(', ')}) '
-              'AND priceListId NOT IN (${products.map((e) => '\'${e.priceListId}\'').join(', ')})',
+              'AND productId NOT IN (${products.map((e) => '\'${e.productId}\'').toSet().join(', ')}) '
+              'AND priceListId NOT IN (${products.map((e) => '\'${e.priceListId}\'').toSet().join(', ')})',
           whereArgs: [companyUnitId]);
 
       for (final p in products) {

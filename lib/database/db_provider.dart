@@ -31,14 +31,14 @@ class DBProvider {
             'id INTEGER PRIMARY KEY,'
             'socialName TEXT,'
             'fantasyName TEXT,'
-            'document TEXT)');
+            'document TEXT);');
 
         await db.execute('CREATE TABLE price_list ('
             'id INTEGER PRIMARY KEY,'
             'companyUnitId INTEGER,'
             'priceListId INTEGER,'
             'representativeId INTEGER,'
-            'name TEXT)');
+            'name TEXT);');
 
         await db.execute('CREATE TABLE payment_term ('
             'id INTEGER PRIMARY KEY,'
@@ -46,19 +46,19 @@ class DBProvider {
             'paymentTermId INTEGER,'
             'name TEXT,'
             'discountPercentage REAL,'
-            'mediumTerm INTEGER)');
+            'mediumTerm INTEGER);');
 
         await db.execute('CREATE TABLE product_family ('
             'id INTEGER PRIMARY KEY,'
             'companyUnitId INTEGER,'
             'productFamilyId INTEGER,'
-            'name TEXT)');
+            'name TEXT);');
 
         await db.execute('CREATE TABLE product_brand ('
             'id INTEGER PRIMARY KEY,'
             'companyUnitId INTEGER,'
             'productBrandId INTEGER,'
-            'name TEXT)');
+            'name TEXT);');
 
         await db.execute('CREATE TABLE product ('
             'id INTEGER PRIMARY KEY,'
@@ -71,25 +71,25 @@ class DBProvider {
             'stock REAL,'
             'tagPrice REAL,'
             'discountValue REAL,'
-            'discountPercentage REAL)');
+            'discountPercentage REAL);');
 
         await db.execute('CREATE TABLE estate ('
             'id INTEGER PRIMARY KEY,'
             'uf TEXT,'
-            'name TEXT)');
+            'name TEXT);');
 
         await db.execute('CREATE TABLE city ('
             'id INTEGER PRIMARY KEY,'
             'name TEXT,'
-            'uf TEXT)');
+            'uf TEXT);');
 
         await db.execute('CREATE TABLE \'group\' ('
             'id INTEGER PRIMARY KEY,'
-            'name TEXT)');
+            'name TEXT);');
 
         await db.execute('CREATE TABLE region ('
             'id INTEGER PRIMARY KEY,'
-            'name TEXT)');
+            'name TEXT);');
 
         await db.execute('CREATE TABLE customer ('
             'id INTEGER PRIMARY KEY,'
@@ -107,7 +107,34 @@ class DBProvider {
             'regionId INTEGER,'
             'representativeId INTEGER,'
             'note TEXT,'
-            'synced NUMERIC)');
+            'synced NUMERIC);');
+
+        // Order
+        await db.execute('CREATE TABLE \'order\' ('
+            'id INTEGER PRIMARY KEY,'
+            'companyUnitId INTEGER,'
+            'representativeId INTEGER,'
+            'representativeOrderId INTEGER,'
+            'customerId INTEGER,'
+            'userId INTEGER,'
+            'priceListId INTEGER,'
+            'paymentTermId INTEGER,'
+            'discountValue REAL,'
+            'note TEXT,'
+            'draft NUMERIC,'
+            'synced NUMERIC);');
+
+        await db.execute('CREATE TABLE order_item ('
+            'id INTEGER PRIMARY KEY,'
+            'orderId INTEGER,'
+            'productId INTEGER,'
+            'productName TEXT,'
+            'brandName TEXT,'
+            'familyName TEXT,'
+            'quantity REAL,'
+            'tagPrice REAL,'
+            'discountValue REAL,'
+            'salePrice REAL);');
       },
       onOpen: (db) {},
     );

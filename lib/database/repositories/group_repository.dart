@@ -29,7 +29,8 @@ class GroupRepository {
       final batch = txn.batch();
 
       batch.delete(tableName,
-          where: 'id NOT IN (${groups.map((e) => '\'${e.id}\'').join(', ')})');
+          where:
+              'id NOT IN (${groups.map((e) => '\'${e.id}\'').toSet().join(', ')})');
 
       for (final g in groups) {
         batch.execute(

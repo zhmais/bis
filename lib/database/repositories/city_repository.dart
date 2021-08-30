@@ -30,7 +30,8 @@ class CityRepository {
       final batch = txn.batch();
 
       batch.delete(tableName,
-          where: 'id NOT IN (${cities.map((e) => '\'${e.id}\'').join(', ')})');
+          where:
+              'id NOT IN (${cities.map((e) => '\'${e.id}\'').toSet().join(', ')})');
 
       for (final c in cities) {
         batch.execute(

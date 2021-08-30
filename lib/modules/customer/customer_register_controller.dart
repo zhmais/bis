@@ -185,7 +185,7 @@ class CustomerRegisterController {
   }
 
   Future<void> createCustomer(Customer customer) async {
-    final id = await CustomerRepository.instance.create(customer);
+    final id = await CustomerRepository.instance.insert(customer);
     final customerId = await createCustomerOnApi(customer);
     customer = customer.copyWith(
       id: id,
