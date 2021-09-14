@@ -5,18 +5,17 @@ import 'package:bis/shared/models/city.dart';
 class CityRepository {
   CityRepository._();
   static final CityRepository instance = CityRepository._();
-  final String tableName = 'city';
+  final String table = 'city';
 
   Future<City?> findById(int id) async {
     final db = await DBProvider.instance.database;
-    final queryResult =
-        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    final queryResult = await db.query(table, where: 'id = ?', whereArgs: [id]);
     return queryResult.isNotEmpty ? City.fromMap(queryResult.first) : null;
   }
 
   Future<List<City>> findByUf(String uf) async {
     final db = await DBProvider.instance.database;
-    final queryResult = await db.query(tableName,
+    final queryResult = await db.query(table,
         where: 'uf = ?', whereArgs: [uf], orderBy: 'name');
     return queryResult.isNotEmpty
         ? queryResult.map((e) => City.fromMap(e)).toList()
@@ -29,16 +28,27 @@ class CityRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
 
-      batch.delete(tableName,
-          where:
-              'id NOT IN (${cities.map((e) => '\'${e.id}\'').toSet().join(', ')})');
+      // batch.delete(tableName,
+      //     where:
+      //         'id NOT IN (${cities.map((e) => '\'${e.id}\'').toSet().join(', ')})');
 
-      for (final c in cities) {
-        batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, name, uf) '
-            'VALUES ((SELECT id FROM $tableName WHERE id = ?), ?, ?);',
-            [c.id, c.name, c.uf]);
+      // for (final c in cities) {
+      //   batch.execute(
+      //       'INSERT OR REPLACE INTO $tableName (id, name, uf) '
+      //       'VALUES ((SELECT id FROM $tableName WHERE id = ?), ?, ?);',
+      //       [c.id, c.name, c.uf]);
+      // }
+
+      batch.delete(table);
+
+      for (final city in cities) {
+        batch.insert(table, {
+          'id': city.id,
+          'name': city.name,
+          'uf': city.uf,
+        });
       }
+
       await batch.commit(noResult: true);
     });
   }

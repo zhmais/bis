@@ -1,3 +1,4 @@
+import 'package:bis/extensions/numeric_text_editing_controller.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:bis/extensions/double_extensions.dart';
@@ -14,9 +15,9 @@ class OrderItemController {
   late double _tagPrice;
   double get tagPrice => _tagPrice;
 
-  late int? _quantity;
-  int get quantity => _quantity!;
-  set quantity(int value) => _quantity = value;
+  late double? _quantity;
+  double get quantity => _quantity!;
+  set quantity(double value) => _quantity = value;
 
   late double? _salePrice;
   double get salePrice => _salePrice!;
@@ -30,53 +31,64 @@ class OrderItemController {
   double get discountValue => _discountValue!;
   set discountValue(double value) => _discountValue = value;
 
-  double get totalOrder => _totalOrder + total;
+  double get totalOrder {
+    var value = (_totalOrder + total) - _totalItemOrigin;
+    return _orderDiscountPercentage == 0
+        ? value
+        : value - ((value * _orderDiscountPercentage) / 100);
+  }
 
   double total = 0.0;
-  double _totalOrder = 0.0;
+  late double _totalOrder;
+  late double _orderDiscountPercentage;
+  late double _totalItemOrigin;
 
-  late TextEditingController stockController;
-  late TextEditingController quantityController;
-  late TextEditingController salePriceController;
-  late TextEditingController tagPriceController;
-  late TextEditingController discountPercentageController;
-  late TextEditingController discountValueController;
+  late NumericTextEditingController stockController;
+  late NumericTextEditingController quantityController;
+  late NumericTextEditingController tagPriceController;
+  late NumericTextEditingController salePriceController;
+  late NumericTextEditingController discountPercentageController;
+  late NumericTextEditingController discountValueController;
   late TextEditingController totalController;
 
   OrderItemController(Map<String, dynamic> arguments) {
     _name = arguments['name'];
     _stock = arguments['stock'] as double;
     _tagPrice = arguments['tagPrice'] as double;
-    _quantity = arguments['quantity'] as int? ?? 0;
+    _quantity = arguments['quantity'] as double? ?? 0.0;
     _salePrice = arguments['salePrice'] as double? ?? tagPrice;
     _discountPercentage = arguments['discountPercentage'] as double? ?? 0;
     _discountValue = arguments['discountValue'] as double? ?? 0;
-    _totalOrder = arguments['totalOrder'];
+    _totalOrder = arguments['totalOrder'] as double? ?? 0.0;
+    _orderDiscountPercentage =
+        arguments['orderDiscountPercentage'] as double? ?? 0.0;
+    _totalItemOrigin = arguments['totalItemOrigin'] as double? ?? 0.0;
 
-    stockController = TextEditingController(
-        text: Utils.currencyFormatTwoDigit(this.stock, showSymbol: false));
-    quantityController = TextEditingController(text: this.quantity.toString());
-    tagPriceController = TextEditingController(
+    stockController = NumericTextEditingController(
+        text: Utils.decimalFormat(this.stock, decimals: 3));
+    quantityController = NumericTextEditingController(
+        text: Utils.decimalFormat(this.quantity, decimals: 3));
+    tagPriceController = NumericTextEditingController(
         text: Utils.currencyFormatFourDigit(this.tagPrice, showSymbol: false));
-    salePriceController = TextEditingController(
+    salePriceController = NumericTextEditingController(
         text: Utils.currencyFormatFourDigit(this.salePrice, showSymbol: false));
-    discountPercentageController = TextEditingController(
+    discountPercentageController = NumericTextEditingController(
         text: Utils.currencyFormatTwoDigit(this.discountPercentage,
             showSymbol: false));
-    discountValueController = TextEditingController(
+    discountValueController = NumericTextEditingController(
         text: Utils.currencyFormatFourDigit(this.discountValue,
             showSymbol: false));
   }
 
   String? quantityValidator(String? value) {
     if (value?.isEmpty ?? true) return 'Informe a quantidade';
-    if (int.parse(value!) == 0) return 'Deve ser maior que zero';
+    if (Utils.toDouble(value!) == 0) return 'Deve ser maior que zero';
     return null;
   }
 
   String? salePriceValidator(String? value) {
     if (value?.isEmpty ?? true) return 'Informe o preço de venda';
-    if (toDouble(value!) == 0) return 'Deve ser maior que zero';
+    if (Utils.toDouble(value!) == 0) return 'Deve ser maior que zero';
     return null;
   }
 
@@ -87,12 +99,12 @@ class OrderItemController {
       value?.isEmpty ?? true ? 'Informe o valor de desconto' : null;
 
   void quantityChanged(String value) {
-    quantity = value.isNotEmpty ? int.parse(value) : 0;
+    quantity = Utils.toDouble(value);
     updateValues();
   }
 
   void salePriceChanged(String value) {
-    salePrice = toDouble(value);
+    salePrice = Utils.toDouble(value);
     if (salePrice > tagPrice) salePrice = tagPrice;
 
     discountValue = (tagPrice - salePrice).roundDecimal(4);
@@ -107,7 +119,7 @@ class OrderItemController {
   }
 
   void discountPercentageChanged(String value) {
-    discountPercentage = toDouble(value);
+    discountPercentage = Utils.toDouble(value);
 
     if (discountPercentage > 100) discountPercentage = 100;
 
@@ -123,7 +135,7 @@ class OrderItemController {
   }
 
   void discountValueChanged(String value) {
-    discountValue = toDouble(value);
+    discountValue = Utils.toDouble(value);
 
     if (discountValue > tagPrice) discountValue = tagPrice;
 
@@ -139,7 +151,7 @@ class OrderItemController {
   }
 
   void updateValues() {
-    quantityController.text = '$quantity';
+    quantityController.text = Utils.decimalFormat(quantity, decimals: 3);
     salePriceController.text =
         Utils.currencyFormatFourDigit(salePrice, showSymbol: false);
     discountPercentageController.text =
@@ -151,12 +163,6 @@ class OrderItemController {
 
   void updateTotal() {
     total = quantity == 0 ? 0.0 : (salePrice * quantity).roundDecimal(4);
-  }
-
-  double toDouble(String value) {
-    value = value.replaceAll('.', '');
-    value = value.replaceAll(',', '.');
-    return double.parse(value);
   }
 
   void confirmItem(BuildContext context) {

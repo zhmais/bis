@@ -9,7 +9,18 @@ class ProductBrandRepository {
 
   Future<List<ProductBrand>> all() async {
     final db = await DBProvider.instance.database;
-    var queryResult = await db.query(tableName, orderBy: 'productBrandName');
+    var queryResult = await db.query(tableName, orderBy: 'name');
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => ProductBrand.fromMap(e)).toList()
+        : [];
+  }
+
+  Future<List<ProductBrand>> findByCompanyUnitId(int companyUnitId) async {
+    final db = await DBProvider.instance.database;
+    var queryResult = await db.query(tableName,
+        where: 'companyUnitId = ?',
+        whereArgs: [companyUnitId],
+        orderBy: 'name');
     return queryResult.isNotEmpty
         ? queryResult.map((e) => ProductBrand.fromMap(e)).toList()
         : [];

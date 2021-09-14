@@ -15,6 +15,17 @@ class ProductFamilyRepository {
         : [];
   }
 
+  Future<List<ProductFamily>> findByCompanyUnitId(int companyUnitId) async {
+    final db = await DBProvider.instance.database;
+    var queryResult = await db.query(tableName,
+        where: 'companyUnitId = ?',
+        whereArgs: [companyUnitId],
+        orderBy: 'name');
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => ProductFamily.fromMap(e)).toList()
+        : [];
+  }
+
   Future<void> batchUpdateData(
       List<GetProductFamilyResponse> productFamilies) async {
     final db = await DBProvider.instance.database;

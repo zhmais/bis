@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:bis/modules/order/product_search/product_search_controller.dart';
 import 'package:bis/shared/models/product_brand.dart';
+import 'package:bis/shared/models/product_family.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/dropdown_search/dropdown_search_widget.dart';
+import 'package:bis/shared/widgets/product_list_tile/product_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -18,11 +20,11 @@ class ProductSearchPage extends StatefulWidget {
 }
 
 class _ProductSearchPageState extends State<ProductSearchPage> {
-  late ProductSearchController controller;
+  final controller = ProductSearchController();
 
   @override
   void initState() {
-    controller = ProductSearchController(widget.arguments);
+    controller.init(widget.arguments);
     super.initState();
   }
 
@@ -66,71 +68,80 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                 ),
               ),
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownSearchWidget(
-                      items: controller.brands,
-                      selectedItem: controller.brand,
-                      title: 'Município',
-                      popupTitle: 'Município',
-                      hint: 'Marca',
-                      // enabled: controller.canEdit,
-                      itemAsString: (ProductBrand? e) => e?.name ?? '',
-                      validator: (ProductBrand? value) => null,
-                      onChanged: (ProductBrand? value) =>
-                          controller.brand = value),
-                ),
-                SizedBox(width: 8),
-                Expanded(
-                  child: DropdownSearchWidget(
-                      items: controller.brands,
-                      selectedItem: controller.brand,
-                      title: 'Município',
-                      popupTitle: 'Município',
-                      hint: 'Família',
-                      // enabled: controller.canEdit,
-                      itemAsString: (ProductBrand? e) => e?.name ?? '',
-                      validator: (ProductBrand? value) => null,
-                      onChanged: (ProductBrand? value) =>
-                          controller.brand = value),
-                ),
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: DropdownSearchWidget(
+                        items: controller.brands,
+                        selectedItem: controller.brand,
+                        title: 'Marca',
+                        popupTitle: 'Marca',
+                        hint: 'Marca',
+                        // enabled: controller.canEdit,
+                        itemAsString: (ProductBrand? e) => e?.name ?? '',
+                        validator: (ProductBrand? value) => null,
+                        onChanged: (ProductBrand? value) async {
+                          controller.brand = value;
+                          await controller.search();
+                          setState(() {});
+                        }),
+                  ),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: DropdownSearchWidget(
+                        items: controller.families,
+                        selectedItem: controller.family,
+                        title: 'Família',
+                        popupTitle: 'Família',
+                        hint: 'Família',
+                        // enabled: controller.canEdit,
+                        itemAsString: (ProductFamily? e) => e?.name ?? '',
+                        validator: (ProductFamily? value) => null,
+                        onChanged: (ProductFamily? value) async {
+                          controller.family = value;
+                          await controller.search();
+                          setState(() {});
+                        }),
+                  ),
+                ],
+              ),
             ),
             FutureBuilder(
-                future: controller.search(),
-                builder: (_, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.done) {
-                    return Expanded(
-                      child: controller.products.isNotEmpty
-                          ? ListView(
-                              children: controller.products
-                                  .map((e) => InkWell(
-                                        child: ListTile(
-                                          title: Text(e.name),
-                                        ),
-                                        onTap: () =>
-                                            controller.select(context, e),
-                                      ))
-                                  .toList(),
-                            )
-                          : Center(
-                              child: Text(
-                                'Nenhuma produto encontrado',
-                                style: TextStyles.emptyListText,
-                              ),
+              future: controller.search(),
+              builder: (_, snapshot) {
+                if (snapshot.connectionState == ConnectionState.done) {
+                  return Expanded(
+                    child: controller.products.isNotEmpty
+                        ? ListView(
+                            children: controller.products
+                                .map((e) => InkWell(
+                                      child: ProductListTile(product: e),
+                                      onTap: () =>
+                                          controller.select(context, e),
+                                    ))
+                                .toList(),
+                          )
+                        : Center(
+                            child: Text(
+                              'Nenhuma produto encontrado',
+                              style: TextStyles.emptyListText,
                             ),
-                    );
-                  } else {
-                    return Expanded(
-                      child: Center(
-                        child: Platform.isIOS
-                            ? CupertinoActivityIndicator()
-                            : CircularProgressIndicator(),
-                      ),
-                    );
-                  }
-                })
+                          ),
+                  );
+                } else {
+                  return Expanded(
+                    child: Center(
+                      child: Platform.isIOS
+                          ? CupertinoActivityIndicator()
+                          : CircularProgressIndicator(),
+                    ),
+                  );
+                }
+              },
+            ),
           ],
         ),
       ),

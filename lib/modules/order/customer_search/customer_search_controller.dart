@@ -18,7 +18,7 @@ class CustomerSearchController {
   }
 
   void select(BuildContext context, Customer select) {
-    arguments['customerId'] = select.id;
+    arguments['customerId'] = select.customerId;
     Navigator.pushNamed(context, '/price_list_search', arguments: arguments);
   }
 }

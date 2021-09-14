@@ -21,7 +21,6 @@ class GetProducts {
           'GET /produtos call failed (${response.statusCode}): ${response.body}');
     }
 
-    print(response.body.runtimeType);
     return (jsonDecode(response.body) as List<dynamic>)
         .map((e) => GetProductResponse.fromJson(e))
         .toList();

@@ -26,10 +26,6 @@ class _CustomersPageState extends State<CustomersPage> {
       appBar: AppBar(
         title: Text('Clientes'),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => controller.openNewCustomerRegister(context),
-        child: Icon(Icons.add),
-      ),
       body: FutureBuilder(
         future: controller.build(),
         builder: (_, snapshot) {
@@ -37,7 +33,7 @@ class _CustomersPageState extends State<CustomersPage> {
             return Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
                   child: TextField(
                     controller: controller.searchController,
                     textInputAction: TextInputAction.search,
@@ -84,6 +80,12 @@ class _CustomersPageState extends State<CustomersPage> {
             );
           }
         },
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: AppColors.caribbeanGreen,
+        onPressed: () => controller.openNewCustomerRegister(context),
+        child: Icon(Icons.add),
       ),
     );
   }

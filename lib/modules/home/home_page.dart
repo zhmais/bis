@@ -1,8 +1,7 @@
 import 'dart:io';
 
 import 'package:bis/modules/home/home_controller.dart';
-import 'package:bis/shared/themes/app_colors.dart';
-import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:bis/shared/widgets/card_menu_item/card_menu_item.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -38,31 +37,16 @@ class _HomePageState extends State<HomePage> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                InkWell(
+                CardMenuItem(
+                  icon: Icons.people,
+                  text: 'Clientes',
                   onTap: () => Navigator.pushNamed(context, '/customers'),
-                  child: Container(
-                    alignment: Alignment.center,
-                    height: 100,
-                    color: AppMaterialColors.paoloVeroneseGreen[50],
-                    child: Text(
-                      'Clientes',
-                      style: TextStyles.inputTitleLarge,
-                    ),
-                  ),
                 ),
-                SizedBox(height: 33),
-                InkWell(
+                CardMenuItem(
+                  icon: Icons.list,
+                  text: 'Pedidos',
                   onTap: () => Navigator.pushNamed(context, '/orders'),
-                  child: Container(
-                    alignment: Alignment.center,
-                    height: 100,
-                    color: AppMaterialColors.paoloVeroneseGreen[50],
-                    child: Text(
-                      'Pedidos',
-                      style: TextStyles.inputTitleLarge,
-                    ),
-                  ),
-                )
+                ),
               ],
             );
           } else {

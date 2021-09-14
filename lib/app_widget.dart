@@ -3,14 +3,14 @@ import 'package:bis/modules/customer/customers_page.dart';
 import 'package:bis/modules/home/home_page.dart';
 import 'package:bis/modules/login/login_page.dart';
 import 'package:bis/modules/order/customer_search/customer_search_page.dart';
+import 'package:bis/modules/order/finish_order/finish_order_page.dart';
 import 'package:bis/modules/order/order_item/order_item_page.dart';
-import 'package:bis/modules/order/order_order_page.dart';
+import 'package:bis/modules/order/order_page.dart';
 import 'package:bis/modules/order/orders_page.dart';
 import 'package:bis/modules/order/payment_term_search/payment_term_search_page.dart';
 import 'package:bis/modules/order/price_list_search/price_list_search_page.dart';
 import 'package:bis/modules/order/product_search/product_search_page.dart';
 import 'package:bis/modules/order/unit_search/unit_search_page.dart';
-import 'package:bis/modules/route/route_page.dart';
 import 'package:bis/modules/splash/splash_page.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/themes/app_colors.dart';
@@ -57,9 +57,11 @@ class AppWidget extends StatelessWidget {
         '/order_item': (context) => OrderItemPage(
             arguments: ModalRoute.of(context)!.settings.arguments
                 as Map<String, dynamic>),
-        '/order_order': (context) => OrderOrderPage(
+        '/order': (context) => OrderPage(
             arguments: ModalRoute.of(context)!.settings.arguments
                 as Map<String, dynamic>),
+        '/finish_order': (context) => FinishOrderPage(
+            orderId: ModalRoute.of(context)!.settings.arguments as int),
         '/customers': (context) => CustomersPage(),
         '/customer_register': (context) => CustomerRegisterPage(
             customer: ModalRoute.of(context)!.settings.arguments as Customer?),

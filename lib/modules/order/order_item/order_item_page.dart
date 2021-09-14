@@ -2,20 +2,13 @@ import 'package:bis/modules/order/order_item/order_item_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/widgets/numeric_text_form_field/numeric_text_form_field.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
-import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class OrderItemPage extends StatefulWidget {
   final Map<String, dynamic> arguments;
-  // final String name;
-  // final double stock;
-  // final double tagPrice;
-  // final int? quantity;
-  // final double? salePrice;
-  // final double? discountPercentage;
-  // final double? discountValue;
   const OrderItemPage({Key? key, required this.arguments}) : super(key: key);
 
   @override
@@ -54,31 +47,25 @@ class _OrderItemPageState extends State<OrderItemPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: TextField(
+                        child: NumericTextFormField(
                           controller: controller.stockController,
-                          style: TextStyles.input,
+                          labelText: 'Estoque',
+                          decimals: 3,
                           enabled: false,
-                          decoration: InputDecoration(
-                              labelText: 'Estoque',
-                              border: OutlineInputBorder(),
-                              filled: true),
                         ),
                       ),
                       SizedBox(width: 8),
                       Expanded(
-                        child: TextFormField(
+                        child: NumericTextFormField(
                           controller: controller.quantityController,
-                          style: TextStyles.input,
-                          decoration: InputDecoration(
-                              labelText: 'Quantidade',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
-                              border: OutlineInputBorder()),
+                          labelText: 'Quantidade',
+                          decimals: 3,
                           validator: (value) =>
                               controller.quantityValidator(value),
                           onFieldSubmitted: (value) {
-                            controller.quantityChanged(value);
-                            setState(() {});
+                            setState(() {
+                              controller.quantityChanged(value);
+                            });
                           },
                         ),
                       ),
@@ -95,41 +82,27 @@ class _OrderItemPageState extends State<OrderItemPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: TextField(
+                        child: NumericTextFormField(
                           controller: controller.tagPriceController,
-                          style: TextStyles.input,
-                          textAlign: TextAlign.end,
+                          labelText: 'Preço de Tabela',
+                          decimals: 4,
                           enabled: false,
-                          decoration: InputDecoration(
-                              labelText: 'Preço de Tabela',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
-                              prefixText: 'R\$',
-                              border: OutlineInputBorder(),
-                              filled: true),
+                          prefixText: 'R\$',
                         ),
                       ),
                       SizedBox(width: 8),
                       Expanded(
-                        child: TextFormField(
+                        child: NumericTextFormField(
                           controller: controller.salePriceController,
-                          style: TextStyles.input,
-                          textAlign: TextAlign.end,
-                          inputFormatters: [
-                            CurrencyTextInputFormatter(
-                                locale: 'pt_BR', name: '', decimalDigits: 4)
-                          ],
-                          decoration: InputDecoration(
-                              labelText: 'Preço de Venda',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
-                              prefixText: 'R\$',
-                              border: OutlineInputBorder()),
+                          labelText: 'Preço de Venda',
+                          decimals: 4,
+                          prefixText: 'R\$',
                           validator: (value) =>
                               controller.salePriceValidator(value),
                           onFieldSubmitted: (value) {
-                            controller.salePriceChanged(value);
-                            setState(() {});
+                            setState(() {
+                              controller.salePriceChanged(value);
+                            });
                           },
                         ),
                       ),
@@ -140,47 +113,31 @@ class _OrderItemPageState extends State<OrderItemPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: TextFormField(
+                        child: NumericTextFormField(
                           controller: controller.discountPercentageController,
-                          style: TextStyles.input,
-                          textAlign: TextAlign.end,
-                          inputFormatters: [
-                            CurrencyTextInputFormatter(
-                                locale: 'pt_BR', name: '', decimalDigits: 2)
-                          ],
-                          decoration: InputDecoration(
-                              labelText: 'Desconto (%)',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
-                              border: OutlineInputBorder()),
+                          labelText: 'Desconto (%)',
+                          decimals: 2,
                           validator: (value) =>
                               controller.discountPercentageValidator(value),
                           onFieldSubmitted: (value) {
-                            controller.discountPercentageChanged(value);
-                            setState(() {});
+                            setState(() {
+                              controller.discountPercentageChanged(value);
+                            });
                           },
                         ),
                       ),
                       SizedBox(width: 8),
                       Expanded(
-                        child: TextFormField(
+                        child: NumericTextFormField(
                           controller: controller.discountValueController,
-                          style: TextStyles.input,
-                          textAlign: TextAlign.end,
-                          inputFormatters: [
-                            CurrencyTextInputFormatter(
-                                locale: 'pt_BR', name: '', decimalDigits: 4)
-                          ],
-                          decoration: InputDecoration(
-                              labelText: 'Desconto (R\$)',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
-                              border: OutlineInputBorder()),
+                          labelText: 'Desconto (R\$)',
+                          decimals: 2,
                           validator: (value) =>
                               controller.discountValueValidator(value),
                           onFieldSubmitted: (value) {
-                            controller.discountValueChanged(value);
-                            setState(() {});
+                            setState(() {
+                              controller.discountValueChanged(value);
+                            });
                           },
                         ),
                       ),
@@ -198,7 +155,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                     Align(
                       alignment: Alignment.bottomRight,
                       child: Text(
-                        'R\$ ${Utils.currencyFormatTwoDigit(controller.total)}',
+                        '${Utils.currencyFormatTwoDigit(controller.total, showSymbol: true)}',
                         style: TextStyles.inputTitleLarge,
                       ),
                     ),

@@ -22,15 +22,30 @@ class ProductRepository {
     return queryResult.isNotEmpty ? Product.fromMap(queryResult.single) : null;
   }
 
-  Future<List<Product>> query(
-      {required int companyUnitId,
-      required int priceListId,
-      String? name}) async {
+  Future<List<Product>> query({
+    required int companyUnitId,
+    required int priceListId,
+    String? name,
+    String? brandName,
+    String? familyName,
+  }) async {
     final db = await DBProvider.instance.database;
 
     var queryResult = await db.query(tableName,
-        where: 'companyUnitId = ? AND priceListId = ? AND name LIKE ?',
-        whereArgs: [companyUnitId, priceListId, '%$name%'],
+        where: 'companyUnitId = ? AND priceListId = ? AND name LIKE ? '
+            'AND ((? = \'\''
+            ') OR (brandname = ?)) '
+            'AND ((? = \'\''
+            ') OR (familyname = ?))',
+        whereArgs: [
+          companyUnitId,
+          priceListId,
+          '%$name%',
+          brandName ?? '',
+          brandName ?? '',
+          familyName ?? '',
+          familyName ?? ''
+        ],
         orderBy: 'name, brandName, familyName');
     return queryResult.isNotEmpty
         ? queryResult.map((e) => Product.fromMap(e)).toList()

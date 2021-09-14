@@ -4,11 +4,11 @@ import 'package:bis/shared/models/order.dart';
 class OrderRepository {
   OrderRepository._();
   static final OrderRepository instance = OrderRepository._();
-  final String tableName = '\'order\'';
+  final String table = '\'order\'';
 
   Future<List<Order>> all() async {
     final db = await DBProvider.instance.database;
-    final queryResult = await db.query(tableName, orderBy: 'id');
+    final queryResult = await db.query(table, orderBy: 'id DESC');
     return queryResult.isNotEmpty
         ? queryResult.map((e) => Order.fromMap(e)).toList()
         : [];
@@ -16,20 +16,32 @@ class OrderRepository {
 
   Future<Order?> findById(int id) async {
     final db = await DBProvider.instance.database;
-    final queryResult =
-        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    final queryResult = await db.query(table, where: 'id = ?', whereArgs: [id]);
     return queryResult.isNotEmpty ? Order.fromMap(queryResult.single) : null;
   }
 
   Future<int> insert(Order order) async {
     final db = await DBProvider.instance.database;
-    final id = await db.insert(tableName, order.toMap());
+    final id = await db.insert(table, order.toMap());
     return id;
   }
 
   Future<void> update(Order order) async {
     final db = await DBProvider.instance.database;
-    await db.update(tableName, order.toMap(),
-        where: 'id = ?', whereArgs: [order.id]);
+    await db
+        .update(table, order.toMap(), where: 'id = ?', whereArgs: [order.id]);
+  }
+
+  Future<void> updateId(Order order, int newId) async {
+    final db = await DBProvider.instance.database;
+    await db.rawUpdate(
+      'UPDATE \'order\' SET id = ? WHERE id = ?',
+      [newId, order.id],
+    );
+  }
+
+  Future<void> delete(Order order) async {
+    final db = await DBProvider.instance.database;
+    await db.delete(table, where: 'id = ?', whereArgs: [order.id]);
   }
 }

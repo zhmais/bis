@@ -6,11 +6,16 @@ class Order {
   final int representativeId;
   final int representativeOrderId;
   final int customerId;
+  final String customerFantasyName;
   final int userId;
   final int priceListId;
   final int paymentTermId;
+  final String paymentTermName;
   final double discountValue;
+  final double discountPercentage;
   final String? note;
+  final int itensCount;
+  final double total;
   final bool draft;
   final bool synced;
   Order({
@@ -19,11 +24,16 @@ class Order {
     required this.representativeId,
     required this.representativeOrderId,
     required this.customerId,
+    required this.customerFantasyName,
     required this.userId,
     required this.priceListId,
     required this.paymentTermId,
+    required this.paymentTermName,
     required this.discountValue,
+    required this.discountPercentage,
     this.note,
+    required this.itensCount,
+    required this.total,
     required this.draft,
     required this.synced,
   });
@@ -34,11 +44,16 @@ class Order {
     int? representativeId,
     int? representativeOrderId,
     int? customerId,
+    String? customerFantasyName,
     int? userId,
     int? priceListId,
     int? paymentTermId,
+    String? paymentTermName,
     double? discountValue,
+    double? discountPercentage,
     String? note,
+    int? itensCount,
+    double? total,
     bool? draft,
     bool? synced,
   }) {
@@ -49,11 +64,16 @@ class Order {
       representativeOrderId:
           representativeOrderId ?? this.representativeOrderId,
       customerId: customerId ?? this.customerId,
+      customerFantasyName: customerFantasyName ?? this.customerFantasyName,
       userId: userId ?? this.userId,
       priceListId: priceListId ?? this.priceListId,
       paymentTermId: paymentTermId ?? this.paymentTermId,
+      paymentTermName: paymentTermName ?? this.paymentTermName,
       discountValue: discountValue ?? this.discountValue,
+      discountPercentage: discountPercentage ?? this.discountPercentage,
       note: note ?? this.note,
+      itensCount: itensCount ?? this.itensCount,
+      total: total ?? this.total,
       draft: draft ?? this.draft,
       synced: synced ?? this.synced,
     );
@@ -66,11 +86,16 @@ class Order {
       'representativeId': representativeId,
       'representativeOrderId': representativeOrderId,
       'customerId': customerId,
+      'customerFantasyName': customerFantasyName,
       'userId': userId,
       'priceListId': priceListId,
       'paymentTermId': paymentTermId,
+      'paymentTermName': paymentTermName,
       'discountValue': discountValue,
+      'discountPercentage': discountPercentage,
       'note': note,
+      'itensCount': itensCount,
+      'total': total,
       'draft': draft ? 1 : 0,
       'synced': synced ? 1 : 0,
     };
@@ -83,11 +108,16 @@ class Order {
       representativeId: map['representativeId'],
       representativeOrderId: map['representativeOrderId'],
       customerId: map['customerId'],
+      customerFantasyName: map['customerFantasyName'],
       userId: map['userId'],
       priceListId: map['priceListId'],
       paymentTermId: map['paymentTermId'],
+      paymentTermName: map['paymentTermName'],
       discountValue: map['discountValue'],
+      discountPercentage: map['discountPercentage'],
       note: map['note'],
+      itensCount: map['itensCount'],
+      total: map['total'],
       draft: map['draft'] == 1,
       synced: map['synced'] == 1,
     );
@@ -99,7 +129,7 @@ class Order {
 
   @override
   String toString() {
-    return 'Order(id: $id, companyUnitId: $companyUnitId, representativeId: $representativeId, representativeOrderId: $representativeOrderId, customerId: $customerId, userId: $userId, priceListId: $priceListId, paymentTermId: $paymentTermId, discountValue: $discountValue, note: $note, draft: $draft, synced: $synced)';
+    return 'Order(id: $id, companyUnitId: $companyUnitId, representativeId: $representativeId, representativeOrderId: $representativeOrderId, customerId: $customerId, customerFantasyName: $customerFantasyName, userId: $userId, priceListId: $priceListId, paymentTermId: $paymentTermId, paymentTermName: $paymentTermName, discountValue: $discountValue, discountPercentage: $discountPercentage, note: $note, itensCount: $itensCount, total: $total, draft: $draft, synced: $synced)';
   }
 
   @override
@@ -112,11 +142,16 @@ class Order {
         other.representativeId == representativeId &&
         other.representativeOrderId == representativeOrderId &&
         other.customerId == customerId &&
+        other.customerFantasyName == customerFantasyName &&
         other.userId == userId &&
         other.priceListId == priceListId &&
         other.paymentTermId == paymentTermId &&
+        other.paymentTermName == paymentTermName &&
         other.discountValue == discountValue &&
+        other.discountPercentage == discountPercentage &&
         other.note == note &&
+        other.itensCount == itensCount &&
+        other.total == total &&
         other.draft == draft &&
         other.synced == synced;
   }
@@ -128,11 +163,16 @@ class Order {
         representativeId.hashCode ^
         representativeOrderId.hashCode ^
         customerId.hashCode ^
+        customerFantasyName.hashCode ^
         userId.hashCode ^
         priceListId.hashCode ^
         paymentTermId.hashCode ^
+        paymentTermName.hashCode ^
         discountValue.hashCode ^
+        discountPercentage.hashCode ^
         note.hashCode ^
+        itensCount.hashCode ^
+        total.hashCode ^
         draft.hashCode ^
         synced.hashCode;
   }

@@ -116,11 +116,16 @@ class DBProvider {
             'representativeId INTEGER,'
             'representativeOrderId INTEGER,'
             'customerId INTEGER,'
+            'customerFantasyName TEXT,'
             'userId INTEGER,'
             'priceListId INTEGER,'
             'paymentTermId INTEGER,'
+            'paymentTermName TEXT,'
             'discountValue REAL,'
+            'discountPercentage REAL,'
             'note TEXT,'
+            'itensCount INTEGER,'
+            'total REAL,'
             'draft NUMERIC,'
             'synced NUMERIC);');
 

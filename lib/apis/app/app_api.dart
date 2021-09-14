@@ -12,6 +12,7 @@ import 'package:bis/apis/app/methods/login.dart';
 import 'package:bis/apis/app/methods/post_customers.dart';
 import 'package:bis/apis/app/methods/get_regions.dart';
 import 'package:bis/apis/app/methods/get_estates.dart';
+import 'package:bis/apis/app/methods/post_order.dart';
 import 'package:bis/shared/models/user_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -82,6 +83,9 @@ class AppApi {
 
   Future<int> postCustomer(Map data) async =>
       await PostCustomers.execute(this, data);
+
+  // Pedidos
+  Future<int> postOrder(Map data) async => await PostOrder.execute(this, data);
 
   Future<UserModel> get user async {
     final instance = await SharedPreferences.getInstance();

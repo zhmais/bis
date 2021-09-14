@@ -19,6 +19,11 @@ class TextStyles {
     fontWeight: FontWeight.w300,
     color: AppColors.heading,
   );
+  static final dismissible = GoogleFonts.lexendDeca(
+    fontSize: 14,
+    fontWeight: FontWeight.w700,
+    color: AppColors.background,
+  );
   static final inputTitleLarge = GoogleFonts.lexendDeca(
     fontSize: 26,
     fontWeight: FontWeight.w300,
