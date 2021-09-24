@@ -5,9 +5,13 @@ import 'package:bis/apis/app/app_api.dart';
 
 class PostOrder {
   static Future<int> execute(AppApi api, Map data) async {
+    final settings = await api.settings;
     final user = await api.user;
 
-    final uri = Uri.parse('${api.environment['host']}/pedidos');
+    final port = settings.port.isEmpty ? '' : ':${settings.port}';
+    final url = '${settings.host}$port/bis_painel/api/pedidos';
+    final uri = Uri.parse(url);
+
     final response = await http
         .post(uri, headers: {'token': user.token}, body: jsonEncode(data))
         .timeout(api.timeout)

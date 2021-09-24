@@ -150,6 +150,8 @@ class CustomerRegisterController {
         socialName: socialNameController.text,
         fantasyName: fantasyNameController.text,
         document: documentController.text,
+        cityName: city!.name,
+        uf: estate!.uf,
         zipCode: zipCodeController.text,
         address: addressController.text,
         addressNumber: addressNumberController.text,

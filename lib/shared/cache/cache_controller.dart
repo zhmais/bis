@@ -64,17 +64,17 @@ class CacheController {
     final timeStarted = DateTime.now();
 
     await Wakelock.enable();
-    await _updateStates();
-    await _updateCities();
-    await _updateGroups();
-    await _updateRegions();
-    await _updateCustomers();
-    await _updateCompanyUnits();
-    await _updatePriceLists();
-    await _updatePaymentTerms();
-    await _updateProductFamilies();
-    await _updateProductBrands();
-    await _updateProducts();
+    // await _updateStates();
+    // await _updateCities();
+    // await _updateGroups();
+    // await _updateRegions();
+    // await _updateCustomers();
+    // await _updateCompanyUnits();
+    // await _updatePriceLists();
+    // await _updatePaymentTerms();
+    // await _updateProductFamilies();
+    // await _updateProductBrands();
+    // await _updateProducts();
     await Wakelock.disable();
 
     final timeFinished = DateTime.now();

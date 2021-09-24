@@ -37,6 +37,18 @@ class _LoginPageState extends State<LoginPage> {
                 child: Stack(
                   children: [
                     Positioned(
+                      top: 0,
+                      right: 0,
+                      child: IconButton(
+                        onPressed: () =>
+                            Navigator.pushNamed(context, '/settings'),
+                        icon: Icon(
+                          Icons.settings,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ),
+                    Positioned(
                       top: 84,
                       left: 0,
                       right: 0,
@@ -97,7 +109,8 @@ class _LoginPageState extends State<LoginPage> {
                               style: ElevatedButton.styleFrom(
                                 primary: AppColors.caribbeanGreen,
                                 textStyle: TextStyles.buttonBackgroundLarge,
-                                shape: StadiumBorder(),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(4)),
                                 padding: EdgeInsets.symmetric(
                                   vertical: 16,
                                   horizontal: size.width * 0.3,

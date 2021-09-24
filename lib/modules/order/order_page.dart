@@ -2,14 +2,16 @@ import 'dart:io';
 
 import 'package:bis/modules/order/order_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
+import 'package:bis/shared/themes/app_symbols.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
-import 'package:bis/shared/widgets/dismissible_background/dismissible_background.dart';
-import 'package:bis/shared/widgets/numeric_text_form_field/numeric_text_form_field.dart';
-import 'package:bis/shared/widgets/order_item_list_tile/order_item_list_tile.dart';
+import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
+import 'package:bis/shared/widgets/order_item_list_tile/order_item_list_tile_2.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
+import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 
 class OrderPage extends StatefulWidget {
   final Map<String, dynamic> arguments;
@@ -34,6 +36,14 @@ class _OrderPageState extends State<OrderPage> {
       appBar: AppBar(
         automaticallyImplyLeading: !controller.canEdit,
         title: Text('Pedido'),
+        actions: [
+          IconButton(
+            icon: Icon(Platform.isIOS ? Icons.ios_share : Icons.share),
+            onPressed: () {
+              Share.share(controller.shareText());
+            },
+          )
+        ],
       ),
       body: FutureBuilder(
         future: controller.init(),
@@ -44,15 +54,13 @@ class _OrderPageState extends State<OrderPage> {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: TextField(
+                  child: TextFormField(
                     controller: TextEditingController()
-                      ..text = controller.companyUnit.fantasyName,
-                    enabled: false,
-                    minLines: 1,
-                    maxLines: 2,
-                    style: TextStyles.input,
+                      ..text =
+                          '${controller.companyUnit.id} ${AppSymbols.bullet} ${controller.companyUnit.fantasyName}',
                     decoration: InputDecoration(
                       labelText: 'Unidade',
+                      enabled: false,
                       isDense: true,
                       floatingLabelBehavior: FloatingLabelBehavior.always,
                       border: InputBorder.none,
@@ -61,15 +69,13 @@ class _OrderPageState extends State<OrderPage> {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: TextField(
+                  child: TextFormField(
                     controller: TextEditingController()
-                      ..text = controller.customer.fantasyName,
-                    enabled: false,
-                    minLines: 1,
-                    maxLines: 2,
-                    style: TextStyles.input,
+                      ..text =
+                          '${controller.customer.customerId} ${AppSymbols.bullet} ${controller.customer.fantasyName}',
                     decoration: InputDecoration(
                       labelText: 'Cliente',
+                      enabled: false,
                       isDense: true,
                       floatingLabelBehavior: FloatingLabelBehavior.always,
                       border: InputBorder.none,
@@ -82,31 +88,28 @@ class _OrderPageState extends State<OrderPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: TextField(
+                        child: TextFormField(
                           controller: TextEditingController()
-                            ..text = controller.priceList.name,
-                          enabled: false,
-                          minLines: 1,
-                          maxLines: 3,
-                          style: TextStyles.input,
+                            ..text =
+                                '${controller.priceList.priceListId} ${AppSymbols.bullet} ${controller.priceList.name}',
                           decoration: InputDecoration(
                             labelText: 'Tabela de Preço',
+                            enabled: false,
                             isDense: true,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
                             border: InputBorder.none,
                           ),
                         ),
                       ),
+                      SizedBox(width: 8),
                       Expanded(
-                        child: TextField(
+                        child: TextFormField(
                           controller: TextEditingController()
-                            ..text = controller.paymentTerm.name,
-                          enabled: false,
-                          minLines: 1,
-                          maxLines: 3,
-                          style: TextStyles.input,
+                            ..text =
+                                '${controller.paymentTerm.paymentTermId} ${AppSymbols.bullet} ${controller.paymentTerm.name}',
                           decoration: InputDecoration(
                             labelText: 'Condição de Pagamento',
+                            enabled: false,
                             isDense: true,
                             floatingLabelBehavior: FloatingLabelBehavior.always,
                             border: InputBorder.none,
@@ -119,67 +122,67 @@ class _OrderPageState extends State<OrderPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: NumericTextFormField(
+                        child: TextFormField(
                           controller: controller.discountPercentageController,
-                          enabled: controller.canEdit,
-                          labelText: 'Desconto (%)',
-                          isDense: true,
-                          decimals: 2,
+                          textAlign: TextAlign.end,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            CurrencyTextInputFormatter(
+                              locale: 'pt_BR',
+                              name: '',
+                              decimalDigits: 2,
+                            )
+                          ],
+                          decoration: InputDecoration(
+                            labelText: 'Desconto (%)',
+                            enabled: controller.canEdit,
+                            filled: !controller.canEdit,
+                            isDense: true,
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
                           onFieldSubmitted: (value) {
                             controller.discountPercentageChanged(value);
                             setState(() {});
                           },
+                          onChanged: (value) {
+                            if (value.isEmpty)
+                              controller.discountPercentageController.text =
+                                  '0';
+                          },
                         ),
                       ),
+                      SizedBox(width: 8),
                       Expanded(child: Container()),
                     ],
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: AppColors.stroke,
-                  ),
+                  child: HorizontalDivider(),
                 ),
                 Expanded(
                   child: controller.items.isNotEmpty
-                      ? ListView(
-                          children: controller.items
-                              .map((e) => InkWell(
-                                    onTap: controller.canEdit
-                                        ? () async {
-                                            await controller.editItem(
-                                                context, e);
-                                            setState(() {});
-                                          }
-                                        : null,
-                                    child: controller.canEdit
-                                        ? Dismissible(
-                                            key: Key(e.hashCode.toString()),
-                                            direction:
-                                                DismissDirection.endToStart,
-                                            background: DismissibleBackground(),
-                                            onDismissed: (direction) async {
-                                              await controller.removeItem(e);
-                                              setState(() {});
-                                            },
-                                            child: OrderItemListTile(
-                                                productName: e.productName,
-                                                brandName: e.brandName,
-                                                quantity: e.quantity.toInt(),
-                                                unitSalePrice: e.salePrice),
-                                          )
-                                        : OrderItemListTile(
-                                            productName: e.productName,
-                                            brandName: e.brandName,
-                                            quantity: e.quantity.toInt(),
-                                            unitSalePrice: e.salePrice),
-                                  ))
-                              .toList(),
+                      ? ListView.separated(
+                          itemCount: controller.items.length,
+                          separatorBuilder: (_, __) => HorizontalDivider(),
+                          itemBuilder: (_, index) {
+                            final e = controller.items[index];
+                            return OrderItemListTile2(
+                              enabled: controller.canEdit,
+                              orderItem: e,
+                              onTap: () async {
+                                await controller.editItem(context, e);
+                                setState(() {});
+                              },
+                              onDismissed: (direction) async {
+                                await controller.removeItem(e);
+                                setState(() {});
+                              },
+                            );
+                          },
                         )
                       : Center(
                           child: Text(
@@ -200,26 +203,78 @@ class _OrderPageState extends State<OrderPage> {
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
-      floatingActionButton: Visibility(
-        visible: controller.canEdit,
-        child: FloatingActionButton(
-          child: Icon(Icons.add),
-          backgroundColor: AppColors.caribbeanGreen,
-          onPressed: () async {
-            await controller.addItem(context);
-            setState(() {});
-          },
-        ),
-      ),
+      // floatingActionButton: Visibility(
+      //   visible: controller.canEdit,
+      //   child: FloatingActionButton(
+      //     child: Icon(Icons.add),
+      //     backgroundColor: AppColors.caribbeanGreen,
+      //     onPressed: () async {
+      //       await controller.addItem(context);
+      //       setState(() {});
+      //     },
+      //   ),
+      // ),
       bottomSheet: Container(
         color: AppMaterialColors.paoloVeroneseGreen[50],
         padding: EdgeInsets.all(16),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Total', style: TextStyles.inputTitle),
-            Text('${Utils.currencyFormatTwoDigit(controller.total)}',
-                style: TextStyles.inputTitle)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Total Tabela',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.heading,
+                  ),
+                ),
+                Text(
+                  Utils.currencyFormatTwoDigit(controller.totalTagPrice),
+                  style: TextStyles.inputTitle,
+                )
+              ],
+            ),
+            Expanded(
+              child: Center(
+                heightFactor: 0,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Total Desconto',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.heading,
+                      ),
+                    ),
+                    Text(
+                      Utils.currencyFormatTwoDigit(controller.totalDiscount),
+                      style: TextStyles.inputTitle,
+                    )
+                  ],
+                ),
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Total Liquido',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.heading,
+                  ),
+                ),
+                Text(
+                  Utils.currencyFormatTwoDigit(controller.total),
+                  style: TextStyles.inputTitle,
+                )
+              ],
+            ),
           ],
         ),
       ),

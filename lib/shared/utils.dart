@@ -26,7 +26,7 @@ class Utils {
       locale: 'pt_BR',
       name: '',
       decimalDigits: decimals,
-    ).format(value);
+    ).format(value).trim();
   }
 
   static double toDouble(String value) {

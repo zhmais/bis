@@ -8,10 +8,10 @@ class UnitSearchController {
   List<CompanyUnit> _units = [];
   List<CompanyUnit> get units => _units;
 
-  Future<void> search() async {
+  Future<void> query() async {
     final query = queryController.text;
     _units = await CompanyUnitRepository.instance
-        .query(socialName: query, fantasyName: query, document: query);
+        .query(id: int.tryParse(query), socialName: query, fantasyName: query);
   }
 
   void select(BuildContext context, CompanyUnit select) {

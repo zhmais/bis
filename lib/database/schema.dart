@@ -1,0 +1,147 @@
+class Schema {
+  static final List<String> initialScript = [
+    '''
+    CREATE TABLE settings (
+      host TEXT,
+      port TEXT);
+    ''',
+    '''
+    CREATE TABLE company_unit (
+      id INTEGER PRIMARY KEY,
+      socialName TEXT,
+      fantasyName TEXT,
+      document TEXT);
+    ''',
+    '''
+    CREATE TABLE price_list (
+      id INTEGER PRIMARY KEY,
+      companyUnitId INTEGER,
+      priceListId INTEGER,
+      representativeId INTEGER,
+      name TEXT);
+    ''',
+    '''CREATE TABLE payment_term (
+      id INTEGER PRIMARY KEY,
+      companyUnitId INTEGER,
+      paymentTermId INTEGER,
+      name TEXT,
+      discountPercentage REAL,
+      mediumTerm INTEGER);
+    ''',
+    '''
+    CREATE TABLE product_family (
+      id INTEGER PRIMARY KEY,
+      companyUnitId INTEGER,
+      productFamilyId INTEGER,
+      name TEXT);
+    ''',
+    '''
+    CREATE TABLE product_brand (
+      id INTEGER PRIMARY KEY,
+      companyUnitId INTEGER,
+      productBrandId INTEGER,
+      name TEXT);
+    ''',
+    '''
+    CREATE TABLE product (
+      id INTEGER PRIMARY KEY,
+      companyUnitId INTEGER,
+      priceListId INTEGER,
+      productId INTEGER,
+      name TEXT,
+      brandName TEXT,
+      familyName TEXT,
+      stock REAL,
+      tagPrice REAL,
+      discountValue REAL,
+      discountPercentage REAL);
+    ''',
+    '''
+    CREATE TABLE estate (
+      id INTEGER PRIMARY KEY,
+      uf TEXT,
+      name TEXT);
+    ''',
+    '''
+    CREATE TABLE city (
+      id INTEGER PRIMARY KEY,
+      name TEXT,
+      uf TEXT);
+    ''',
+    '''
+    CREATE TABLE \'group\' (
+      id INTEGER PRIMARY KEY,
+      name TEXT);
+    ''',
+    '''
+    CREATE TABLE region (
+      id INTEGER PRIMARY KEY,
+      name TEXT);
+    ''',
+    '''
+    CREATE TABLE customer (
+      id INTEGER PRIMARY KEY,
+      customerId INTEGER,
+      socialName TEXT,
+      fantasyName TEXT,
+      document TEXT,
+      zipCode TEXT,
+      address TEXT,
+      addressNumber TEXT,
+      addressComplement TEXT,
+      neighborhood TEXT,
+      cityId INTEGER,
+      cityName TEXT,
+      uf TEXT,
+      groupId INTEGER,
+      regionId INTEGER,
+      representativeId INTEGER,
+      note TEXT,
+      synced NUMERIC);
+    ''',
+    '''
+    CREATE TABLE \'order\' (
+      id INTEGER PRIMARY KEY,
+      companyUnitId INTEGER,
+      representativeId INTEGER,
+      representativeOrderId INTEGER,
+      customerId INTEGER,
+      customerFantasyName TEXT,
+      userId INTEGER,
+      priceListId INTEGER,
+      paymentTermId INTEGER,
+      paymentTermName TEXT,
+      discountValue REAL,
+      discountPercentage REAL,
+      note TEXT,
+      itensCount INTEGER,
+      total REAL,
+      draft NUMERIC,
+      synced NUMERIC);
+    ''',
+    '''
+    CREATE TABLE order_item (
+      id INTEGER PRIMARY KEY,
+      orderId INTEGER,
+      productId INTEGER,
+      productName TEXT,
+      brandName TEXT,
+      familyName TEXT,
+      quantity REAL,
+      tagPrice REAL,
+      discountValue REAL,
+      salePrice REAL);
+    '''
+  ];
+
+  static final List<String> migrations = [
+    '''
+    ALTER TABLE company_unit
+    ADD uf TEXT;
+    ''',
+    '''
+    ALTER TABLE company_unit
+    ADD city TEXT; 
+    '''
+  ];
+}

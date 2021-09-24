@@ -34,21 +34,45 @@ class _HomePageState extends State<HomePage> {
         future: controller.updateCache(context),
         builder: (_, snapshot) {
           if (snapshot.hasData) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CardMenuItem(
-                  icon: Icons.people,
-                  text: 'Clientes',
-                  onTap: () => Navigator.pushNamed(context, '/customers'),
+            return Builder(builder: (context) {
+              return SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CardMenuItem(
+                      icon: Icons.people,
+                      text: 'Clientes',
+                      onTap: () => Navigator.pushNamed(context, '/customers'),
+                    ),
+                    CardMenuItem(
+                      icon: Icons.list,
+                      text: 'Pedidos',
+                      onTap: () => Navigator.pushNamed(context, '/orders'),
+                    ),
+                    CardMenuItem(
+                      icon: Icons.list,
+                      text: 'Vendas',
+                      onTap: () => Navigator.pushNamed(context, '/orders'),
+                    ),
+                    CardMenuItem(
+                      icon: Icons.list,
+                      text: 'Financeiro',
+                      onTap: () => Navigator.pushNamed(context, '/orders'),
+                    ),
+                    CardMenuItem(
+                      icon: Icons.list,
+                      text: 'Metas',
+                      onTap: () => Navigator.pushNamed(context, '/orders'),
+                    ),
+                    CardMenuItem(
+                      icon: Icons.list,
+                      text: 'Análise',
+                      onTap: () => Navigator.pushNamed(context, '/orders'),
+                    ),
+                  ],
                 ),
-                CardMenuItem(
-                  icon: Icons.list,
-                  text: 'Pedidos',
-                  onTap: () => Navigator.pushNamed(context, '/orders'),
-                ),
-              ],
-            );
+              );
+            });
           } else {
             return Container(
               child: Center(

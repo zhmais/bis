@@ -13,10 +13,13 @@ class PriceListSearchController {
 
   PriceListSearchController(this.arguments);
 
-  Future<void> search() async {
+  Future<void> query() async {
     final query = queryController.text;
-    _priceLists = await PriceListRepository.instance
-        .query(companyUnitId: companyUnitId, name: query);
+    _priceLists = await PriceListRepository.instance.query(
+      companyUnitId: companyUnitId,
+      priceListId: int.tryParse(query),
+      name: query,
+    );
   }
 
   void select(BuildContext context, PriceList select) {

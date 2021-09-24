@@ -9,6 +9,8 @@ class AppColors {
   static final grey = Color(0xFF585666);
   static final heading = Color(0xFF585666);
   static final stroke = Color(0xFFE3E3E6);
+  static final actionInputBackground = Color(0xFFF0F0F1);
+  static final iosBlue = Color(0xFF147EFB);
 }
 
 class AppMaterialColors {

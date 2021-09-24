@@ -11,6 +11,7 @@ import 'package:bis/modules/order/payment_term_search/payment_term_search_page.d
 import 'package:bis/modules/order/price_list_search/price_list_search_page.dart';
 import 'package:bis/modules/order/product_search/product_search_page.dart';
 import 'package:bis/modules/order/unit_search/unit_search_page.dart';
+import 'package:bis/modules/settings/settings_page.dart';
 import 'package:bis/modules/splash/splash_page.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/themes/app_colors.dart';
@@ -40,6 +41,7 @@ class AppWidget extends StatelessWidget {
       routes: {
         '/splash': (context) => SplashPage(),
         '/login': (context) => LoginPage(),
+        '/settings': (context) => SettingsPage(),
         '/home': (context) => HomePage(),
         '/unit_search': (context) => UnitSearchPage(),
         '/customer_search': (context) => CustomerSearchPage(

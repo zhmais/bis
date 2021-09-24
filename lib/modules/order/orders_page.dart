@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:bis/modules/order/orders_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
+import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/order_list_tile/order_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -31,16 +32,23 @@ class _OrdersPageState extends State<OrdersPage> {
         future: controller.init(),
         builder: (_, snapshot) {
           if (snapshot.connectionState == ConnectionState.done) {
-            return ListView(
-                padding: EdgeInsets.only(top: 16),
-                children: controller.orders
-                    .map((e) => InkWell(
-                        onTap: () async {
-                          await controller.openOrder(context, e);
-                          setState(() {});
-                        },
-                        child: OrderListTile(order: e)))
-                    .toList());
+            return Padding(
+              padding: EdgeInsets.only(top: 16),
+              child: ListView.separated(
+                itemCount: controller.orders.length,
+                separatorBuilder: (_, __) => HorizontalDivider(),
+                itemBuilder: (_, index) {
+                  final e = controller.orders[index];
+                  return OrderListTile(
+                    order: e,
+                    onTap: () async {
+                      await controller.openOrder(context, e);
+                      setState(() {});
+                    },
+                  );
+                },
+              ),
+            );
           } else {
             return Container(
               child: Center(

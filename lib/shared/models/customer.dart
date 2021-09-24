@@ -10,6 +10,8 @@ class Customer {
   final String socialName;
   final String fantasyName;
   final String document;
+  final String cityName;
+  final String uf;
   final String zipCode;
   final String address;
   final String addressNumber;
@@ -27,6 +29,8 @@ class Customer {
     required this.socialName,
     required this.fantasyName,
     required this.document,
+    required this.cityName,
+    required this.uf,
     required this.zipCode,
     required this.address,
     required this.addressNumber,
@@ -46,6 +50,8 @@ class Customer {
     String? socialName,
     String? fantasyName,
     String? document,
+    String? cityName,
+    String? uf,
     String? zipCode,
     String? address,
     String? addressNumber,
@@ -64,6 +70,8 @@ class Customer {
       socialName: socialName ?? this.socialName,
       fantasyName: fantasyName ?? this.fantasyName,
       document: document ?? this.document,
+      cityName: cityName ?? this.cityName,
+      uf: uf ?? this.uf,
       zipCode: zipCode ?? this.zipCode,
       address: address ?? this.address,
       addressNumber: addressNumber ?? this.addressNumber,
@@ -85,6 +93,8 @@ class Customer {
       'socialName': socialName,
       'fantasyName': fantasyName,
       'document': document,
+      'cityName': cityName,
+      'uf': uf,
       'zipCode': zipCode,
       'address': address,
       'addressNumber': addressNumber,
@@ -106,6 +116,8 @@ class Customer {
       socialName: map['socialName'],
       fantasyName: map['fantasyName'],
       document: map['document'],
+      cityName: map['cityName'],
+      uf: map['uf'],
       zipCode: map['zipCode'],
       address: map['address'],
       addressNumber: map['addressNumber'],
@@ -123,7 +135,7 @@ class Customer {
 
   @override
   String toString() {
-    return 'Customer(id: $id, customerId: $customerId, representativeId: $representativeId, cityId: $cityId, groupId: $groupId, regionId: $regionId, socialName: $socialName, fantasyName: $fantasyName, document: $document, zipCode: $zipCode, address: $address, addressNumber: $addressNumber, addressComplement: $addressComplement, neighborhood: $neighborhood, note: $note, synced: $synced)';
+    return 'Customer(id: $id, customerId: $customerId, representativeId: $representativeId, cityId: $cityId, groupId: $groupId, regionId: $regionId, socialName: $socialName, fantasyName: $fantasyName, document: $document, cityName: $cityName, uf: $uf, zipCode: $zipCode, address: $address, addressNumber: $addressNumber, addressComplement: $addressComplement, neighborhood: $neighborhood, note: $note, synced: $synced)';
   }
 
   @override
@@ -140,6 +152,8 @@ class Customer {
         other.socialName == socialName &&
         other.fantasyName == fantasyName &&
         other.document == document &&
+        other.cityName == cityName &&
+        other.uf == uf &&
         other.zipCode == zipCode &&
         other.address == address &&
         other.addressNumber == addressNumber &&
@@ -160,6 +174,8 @@ class Customer {
         socialName.hashCode ^
         fantasyName.hashCode ^
         document.hashCode ^
+        cityName.hashCode ^
+        uf.hashCode ^
         zipCode.hashCode ^
         address.hashCode ^
         addressNumber.hashCode ^

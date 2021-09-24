@@ -48,6 +48,8 @@ class OrderController {
   PaymentTerm get paymentTerm => _paymentTerm!;
 
   late double discountPercentage;
+  late double totalTagPrice;
+  late double totalDiscount;
   late double total;
   late bool canEdit;
   bool loaded = false;
@@ -55,7 +57,11 @@ class OrderController {
   OrderController(this.arguments) {
     discountPercentage = (arguments['discountPercentage'] as double?) ?? 0.0;
     total = (arguments['total'] as double?) ?? 0.0;
+    totalTagPrice = (arguments['totalTagPrice'] as double?) ?? 0.0;
+    totalDiscount = (arguments['totalDiscount'] as double?) ?? 0.0;
     canEdit = (arguments['canEdit'] as bool?) ?? true;
+
+    print(arguments);
   }
 
   Future<void> init() async {
@@ -76,7 +82,7 @@ class OrderController {
     _paymentTerm =
         await PaymentTermRepository.instance.findById(order.paymentTermId);
 
-    updateTotal();
+    // updateTotals();
     loaded = true;
   }
 
@@ -117,7 +123,7 @@ class OrderController {
 
     await OrderItemRepository.instance.insert(orderItem);
     await updateItems();
-    updateTotal();
+    updateTotals();
   }
 
   Future<void> editItem(BuildContext context, OrderItem item) async {
@@ -150,13 +156,13 @@ class OrderController {
         salePrice: result['salePrice']);
     await OrderItemRepository.instance.update(item);
     await updateItems();
-    updateTotal();
+    updateTotals();
   }
 
   Future<void> removeItem(OrderItem item) async {
     await OrderItemRepository.instance.delete(item);
     await updateItems();
-    updateTotal();
+    updateTotals();
   }
 
   Future<void> updateItems() async {
@@ -230,7 +236,7 @@ class OrderController {
 
   void discountPercentageChanged(String value) {
     discountPercentage = Utils.toDouble(value);
-    updateTotal();
+    updateTotals();
   }
 
   int get itemsCount => items.length;
@@ -241,10 +247,74 @@ class OrderController {
           previousValue +
           (element.salePrice * element.quantity).roundDecimal(4));
 
+  void updateTotals() {
+    updateTotalTagPrice();
+    updateTotalDiscount();
+    updateTotal();
+  }
+
   void updateTotal() {
     total = sumItems;
     if (discountPercentage > 0) {
       total = total - ((total * discountPercentage) / 100);
     }
+  }
+
+  void updateTotalTagPrice() {
+    totalTagPrice = items.fold(
+        0.0,
+        (previousValue, element) =>
+            previousValue + (element.tagPrice * element.quantity));
+  }
+
+  void updateTotalDiscount() {
+    totalDiscount = items.fold(
+        0.0,
+        (previousValue, element) =>
+            previousValue + (element.discountValue * element.quantity));
+  }
+
+  String shareText() {
+    var shareText = """BIS - Pedido de Venda
+---------------------------------------
+Unidade: ${companyUnit.id} - ${companyUnit.fantasyName}
+Cliente: ${customer.customerId} - ${customer.fantasyName}
+Tabela de Preço: ${priceList.priceListId} - ${priceList.name}
+Condição de Pagamento: ${paymentTerm.paymentTermId} - ${paymentTerm.name}
+Desconto: ${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%
+
+---------------------------------------
+Itens
+---------------------------------------
+
+""";
+
+    for (final i in items) {
+      shareText += """${i.quantity}x ${i.productId} - ${i.productName}
+Marca: ${i.brandName}
+Familia: ${i.familyName}
+
+Preço de Tabela:   ${Utils.currencyFormatTwoDigit(i.tagPrice * i.quantity)}
+Valor de Desconto: ${Utils.currencyFormatTwoDigit(i.discountValue * i.quantity)}
+Preço Liquido:     ${Utils.currencyFormatTwoDigit((i.tagPrice * i.quantity) - (i.discountValue * i.quantity))}
+
+""";
+
+      if (items.last != i) {
+        shareText += """---------------------------------------
+
+""";
+      }
+    }
+
+    shareText += """---------------------------------------
+Total
+---------------------------------------
+Tabela:   ${Utils.currencyFormatTwoDigit(totalTagPrice)}
+Desconto: ${Utils.currencyFormatTwoDigit(totalDiscount)}
+Liquido:  ${Utils.currencyFormatTwoDigit(total)}
+""";
+
+    return shareText;
   }
 }

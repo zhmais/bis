@@ -28,7 +28,7 @@ class ProductSearchController {
           id: 0,
           companyUnitId: arguments['companyUnitId']!,
           productBrandId: 0,
-          name: 'Todas marcas',
+          name: 'Tudo',
         ));
     brand = brands.first;
 
@@ -39,7 +39,7 @@ class ProductSearchController {
           id: 0,
           companyUnitId: arguments['companyUnitId']!,
           productFamilyId: 0,
-          name: 'Todas famílias',
+          name: 'Tudo',
         ));
     family = families.first;
   }
@@ -59,6 +59,9 @@ class ProductSearchController {
       'name': select.name,
       'stock': select.stock,
       'tagPrice': select.tagPrice,
+      // 'discountValue': select.discountValue,
+      // 'discountPercentage': select.discountPercentage,
+      // 'salePrice': select.tagPrice - select.discountValue,
       'totalOrder': this.arguments['totalOrder'],
       'orderDiscountPercentage': this.arguments['orderDiscountPercentage']
     };

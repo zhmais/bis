@@ -25,11 +25,15 @@ class PriceListRepository {
   }
 
   Future<List<PriceList>> query(
-      {required int companyUnitId, String? name}) async {
+      {required int companyUnitId, int? priceListId, String? name}) async {
     final db = await DBProvider.instance.database;
     var queryResult = await db.query(tableName,
-        where: 'companyUnitId = ? AND name LIKE ?',
-        whereArgs: [companyUnitId, '%$name%'],
+        where: 'companyUnitId = ? AND (priceListId = ? OR name LIKE ?)',
+        whereArgs: [
+          companyUnitId,
+          priceListId ?? '',
+          '%${name ?? ''}%',
+        ],
         orderBy: 'name');
 
     return queryResult.isNotEmpty

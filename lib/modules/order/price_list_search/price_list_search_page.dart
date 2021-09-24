@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:bis/modules/order/price_list_search/price_list_search_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
+import 'package:bis/shared/themes/app_symbols.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -46,41 +48,40 @@ class _PriceListSearchPageState extends State<PriceListSearchPage> {
                 controller: controller.queryController,
                 textInputAction: TextInputAction.search,
                 onSubmitted: (value) async {
-                  await controller.search();
+                  await controller.query();
                   setState(() {});
                 },
-                style: TextStyles.input,
                 decoration: InputDecoration(
-                  hintText: 'Buscar...',
-                  suffixIcon: InkWell(
-                    child: Icon(Icons.close),
-                    onTap: () async {
-                      controller.queryController.text = '';
-                      await controller.search();
-                      FocusScope.of(context).unfocus();
-                      setState(() {});
-                    },
-                  ),
+                  hintText: 'Id ou nome',
+                  // suffixIcon: InkWell(
+                  //   child: Icon(Icons.close),
+                  //   onTap: () async {
+                  //     controller.queryController.text = '';
+                  //     await controller.search();
+                  //     FocusScope.of(context).unfocus();
+                  //     setState(() {});
+                  //   },
+                  // ),
                 ),
               ),
             ),
             FutureBuilder(
-              future: controller.search(),
+              future: controller.query(),
               builder: (_, snapshot) {
                 if (snapshot.connectionState == ConnectionState.done) {
                   return Expanded(
                     child: controller.priceLists.isNotEmpty
-                        ? ListView(
-                            children: controller.priceLists
-                                .map((e) => InkWell(
-                                      child: ListTile(
-                                        title: Text(e.name),
-                                      ),
-                                      onTap: () =>
-                                          controller.select(context, e),
-                                    ))
-                                .toList(),
-                          )
+                        ? ListView.separated(
+                            itemCount: controller.priceLists.length,
+                            separatorBuilder: (_, __) => HorizontalDivider(),
+                            itemBuilder: (_, index) {
+                              final e = controller.priceLists[index];
+                              return ListTile(
+                                title: Text(
+                                    '${e.priceListId} ${AppSymbols.bullet} ${e.name}'),
+                                onTap: () => controller.select(context, e),
+                              );
+                            })
                         : Center(
                             child: Text(
                               'Nenhuma tabela de preço encontrada',

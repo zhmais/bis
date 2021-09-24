@@ -5,9 +5,16 @@ import 'package:bis/apis/app/app_api.dart';
 class Login {
   static Future<LoginResponse> execute(
       AppApi api, String user, String password) async {
-    final uri = Uri.parse('${api.environment['host']}/login');
+    final settings = await api.settings;
 
-    final data = {'id_rep': user, 'senha': password};
+    final port = settings.port.isEmpty ? '' : ':${settings.port}';
+    final url = '${settings.host}$port/bis_painel/api/login';
+    final uri = Uri.parse(url);
+
+    final data = {
+      'id_rep': user,
+      'senha': password,
+    };
 
     final response = await http
         .post(uri, body: jsonEncode(data))

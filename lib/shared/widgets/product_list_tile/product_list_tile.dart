@@ -1,12 +1,18 @@
 import 'package:bis/shared/models/product.dart';
 import 'package:bis/shared/themes/app_colors.dart';
-import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:bis/shared/themes/app_symbols.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:flutter/material.dart';
 
 class ProductListTile extends StatelessWidget {
   final Product product;
-  const ProductListTile({Key? key, required this.product}) : super(key: key);
+  final VoidCallback? onTap;
+
+  const ProductListTile({
+    Key? key,
+    required this.product,
+    this.onTap,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +21,7 @@ class ProductListTile extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 8),
           child: ListTile(
-            title: Text(product.name),
+            title: Text('${product.id} ${AppSymbols.bullet} ${product.name}'),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Column(
@@ -23,36 +29,110 @@ class ProductListTile extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: Text(product.brandName)),
-                      Expanded(child: Text(product.familyName))
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Marca',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.paoloVeroneseGreen,
+                              ),
+                            ),
+                            Text(product.brandName),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Família',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.paoloVeroneseGreen,
+                              ),
+                            ),
+                            Text(product.familyName)
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Estoque',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.paoloVeroneseGreen,
+                              ),
+                            ),
+                            Text('${product.stock}')
+                          ],
+                        ),
+                      ),
                     ],
                   ),
+                  SizedBox(height: 4),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Icon(
-                        Icons.inventory_2_rounded,
-                        color: AppColors.stroke,
-                        size: 15,
-                      ),
-                      SizedBox(width: 4),
-                      Text(Utils.decimalFormat(product.stock, decimals: 2)),
                       Expanded(
-                          child: Text(
-                        Utils.currencyFormatTwoDigit(product.tagPrice),
-                        style: TextStyles.inputTitle,
-                        textAlign: TextAlign.end,
-                      ))
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Preço de Tabela',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.paoloVeroneseGreen,
+                              ),
+                            ),
+                            Text(Utils.currencyFormatTwoDigit(product.tagPrice))
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Valor de Desconto',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.paoloVeroneseGreen,
+                              ),
+                            ),
+                            Text(Utils.currencyFormatTwoDigit(
+                                product.discountValue))
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Preço com Desconto',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.paoloVeroneseGreen,
+                              ),
+                            ),
+                            Text(Utils.currencyFormatTwoDigit(
+                                product.tagPrice - product.discountValue))
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
+            onTap: onTap,
           ),
-        ),
-        Divider(
-          height: 1,
-          thickness: 1,
         ),
       ],
     );

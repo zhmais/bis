@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:bis/modules/order/unit_search/unit_search_controller.dart';
+import 'package:cpf_cnpj_validator/cnpj_validator.dart';
 import 'package:bis/shared/themes/app_colors.dart';
+import 'package:bis/shared/themes/app_symbols.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -38,42 +40,53 @@ class _UnitSearchPageState extends State<UnitSearchPage> {
                 controller: controller.queryController,
                 textInputAction: TextInputAction.search,
                 onSubmitted: (value) async {
-                  await controller.search();
+                  await controller.query();
                   setState(() {});
                 },
-                style: TextStyles.input,
                 decoration: InputDecoration(
-                  hintText: 'Buscar...',
-                  suffixIcon: InkWell(
-                    child: Icon(Icons.close),
-                    onTap: () async {
-                      controller.queryController.text = '';
-                      await controller.search();
-                      FocusScope.of(context).unfocus();
-                      setState(() {});
-                    },
-                  ),
+                  hintText: 'Id, razão social ou nome fantasia',
+                  // suffixIcon: InkWell(
+                  //   child: Icon(Icons.close),
+                  //   onTap: () async {
+                  //     controller.queryController.text = '';
+                  //     await controller.search();
+                  //     FocusScope.of(context).unfocus();
+                  //     setState(() {});
+                  //   },
+                  // ),
                 ),
               ),
             ),
             FutureBuilder(
-              future: controller.search(),
+              future: controller.query(),
               builder: (_, snapshot) {
                 if (snapshot.connectionState == ConnectionState.done) {
                   return Expanded(
                     child: controller.units.isNotEmpty
-                        ? ListView(
-                            children: controller.units
-                                .map((e) => InkWell(
-                                      child: ListTile(
-                                        title: Text(e.fantasyName),
-                                        subtitle: Text(e.document),
-                                      ),
-                                      onTap: () =>
-                                          controller.select(context, e),
-                                    ))
-                                .toList(),
-                          )
+                        ? ListView.separated(
+                            itemCount: controller.units.length,
+                            separatorBuilder: (_, __) => Divider(
+                                  color: AppColors.stroke,
+                                  height: 1,
+                                  thickness: 1,
+                                ),
+                            itemBuilder: (_, index) {
+                              final e = controller.units[index];
+                              return ListTile(
+                                isThreeLine: true,
+                                title: Text(
+                                    '${e.id} ${AppSymbols.bullet} ${e.socialName}'),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(e.fantasyName),
+                                    Text(CNPJValidator.format(e.document)),
+                                    Text('${e.city ?? '-'} / ${e.uf ?? '-'}'),
+                                  ],
+                                ),
+                                onTap: () => controller.select(context, e),
+                              );
+                            })
                         : Center(
                             child: Text(
                               'Nenhuma unidade encontrada',

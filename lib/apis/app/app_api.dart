@@ -1,4 +1,5 @@
-import 'package:bis/apis/app/environment.dart';
+import 'dart:convert';
+
 import 'package:bis/apis/app/methods/get_cities.dart';
 import 'package:bis/apis/app/methods/get_company_units.dart';
 import 'package:bis/apis/app/methods/get_customers.dart';
@@ -13,16 +14,18 @@ import 'package:bis/apis/app/methods/post_customers.dart';
 import 'package:bis/apis/app/methods/get_regions.dart';
 import 'package:bis/apis/app/methods/get_estates.dart';
 import 'package:bis/apis/app/methods/post_order.dart';
+import 'package:bis/database/repositories/settings_repository.dart';
+import 'package:bis/shared/models/settings.dart';
 import 'package:bis/shared/models/user_model.dart';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppApi {
-  final environment = kReleaseMode ? Environment.release : Environment.debug;
   final timeout = Duration(seconds: 60);
 
   AppApi._();
   static final AppApi instance = AppApi._();
+
+  Settings? _settings;
 
   // Login
   Future<LoginResponse> login(String user, String password) async =>
@@ -89,7 +92,18 @@ class AppApi {
 
   Future<UserModel> get user async {
     final instance = await SharedPreferences.getInstance();
-    final json = instance.get('user') as String;
+    final json = jsonEncode({
+      'representativeId': '825',
+      'token':
+          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI4MjUifQ.sWLaAd3jzkPWgQVimv73ZenVWSXT_Ji34qWqOgc6evM',
+    });
     return UserModel.fromJson(json);
   }
+
+  Future<Settings> get settings async {
+    if (_settings == null) _settings = await SettingsRepository.instance.get();
+    return _settings!;
+  }
+
+  void updateSettings(Settings settings) => _settings = settings;
 }

@@ -4,9 +4,13 @@ import 'package:bis/apis/app/app_api.dart';
 
 class Groups {
   static Future<List<GetGroupResponse>> execute({required AppApi api}) async {
+    final settings = await api.settings;
     final user = await api.user;
 
-    final uri = Uri.parse('${api.environment['host']}/grupos');
+    final port = settings.port.isEmpty ? '' : ':${settings.port}';
+    final url = '${settings.host}$port/bis_painel/api/grupos';
+    final uri = Uri.parse(url);
+
     final response = await http
         .get(uri, headers: {'token': user.token})
         .timeout(api.timeout)

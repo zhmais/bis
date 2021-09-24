@@ -5,9 +5,13 @@ import 'package:bis/apis/app/app_api.dart';
 class GetCompanyUnits {
   static Future<List<GetCompanyUnitResponse>> execute(
       {required AppApi api}) async {
+    final settings = await api.settings;
     final user = await api.user;
 
-    final uri = Uri.parse('${api.environment['host']}/unidades');
+    final port = settings.port.isEmpty ? '' : ':${settings.port}';
+    final url = '${settings.host}$port/bis_painel/api/unidades';
+    final uri = Uri.parse(url);
+
     final response = await http
         .get(uri, headers: {'token': user.token})
         .timeout(api.timeout)

@@ -5,10 +5,14 @@ import 'package:bis/apis/app/app_api.dart';
 class GetCustomers {
   static Future<List<GetCustomerResponse>> execute(
       {required AppApi api}) async {
+    final settings = await api.settings;
     final user = await api.user;
 
-    final uri = Uri.parse(
-        '${api.environment['host']}/clientes?id_rep=${user.representativeId}');
+    final port = settings.port.isEmpty ? '' : ':${settings.port}';
+    final url =
+        '${settings.host}$port/bis_painel/api/clientes?id_rep=${user.representativeId}';
+    final uri = Uri.parse(url);
+
     final response = await http
         .get(uri, headers: {'token': user.token})
         .timeout(api.timeout)
@@ -36,6 +40,8 @@ class GetCustomerResponse {
   final String socialName;
   final String fantasyName;
   final String document;
+  final String cityName;
+  final String uf;
   final String zipCode;
   final String address;
   final String addressNumber;
@@ -51,6 +57,8 @@ class GetCustomerResponse {
       required this.socialName,
       required this.fantasyName,
       required this.document,
+      required this.cityName,
+      required this.uf,
       required this.zipCode,
       required this.address,
       required this.addressNumber,
@@ -68,6 +76,8 @@ class GetCustomerResponse {
         socialName: json['nome'].toString().trim(),
         fantasyName: json['nome_fantasia'].toString().trim(),
         document: json['cnpj_cpf'],
+        cityName: json['nome_municipio'].toString().trim(),
+        uf: json['uf'],
         zipCode: json['cep'],
         address: json['logradouro'].toString().trim(),
         addressNumber: json['numero'],

@@ -25,14 +25,14 @@ class CompanyUnitRepository {
   }
 
   Future<List<CompanyUnit>> query(
-      {String? socialName, String? fantasyName, String? document}) async {
+      {int? id, String? socialName, String? fantasyName}) async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(tableName,
-        where: 'socialName LIKE ? OR fantasyName LIKE ? OR document LIKE ?',
+        where: 'id = ? OR socialName LIKE ? OR fantasyName LIKE ?',
         whereArgs: [
+          id ?? '',
           '%${socialName ?? ''}%',
           '%${fantasyName ?? ''}%',
-          '%${document ?? ''}%'
         ],
         orderBy: 'fantasyName');
 

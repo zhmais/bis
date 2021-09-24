@@ -1,3 +1,4 @@
+import 'package:bis/database/repositories/settings_repository.dart';
 import 'package:bis/shared/models/user_model.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,6 +30,12 @@ class AuthController {
   Future<void> currentUser(BuildContext context) async {
     final instance = await SharedPreferences.getInstance();
     await Future.delayed(Duration(milliseconds: 2500));
+
+    final settings = await SettingsRepository.instance.get();
+    if (settings == null) {
+      Navigator.pushReplacementNamed(context, '/settings');
+      return;
+    }
 
     if (instance.containsKey('user')) {
       final json = instance.get('user') as String;

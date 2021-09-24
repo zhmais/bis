@@ -53,7 +53,7 @@ class LoginController {
         context: context,
         title: 'Oops',
         message:
-            'Não conseguimos realizar o seu login, por gentileza verifique a conexão e tente novamente.',
+            'Não conseguimos realizar o seu login, por gentileza verifique a conexão e tente novamente.\n$e',
         positiveActionLabel: 'Ok',
         positiveAction: () => Navigator.pop(context),
       );

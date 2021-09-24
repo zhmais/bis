@@ -29,6 +29,10 @@ class TextStyles {
     fontWeight: FontWeight.w300,
     color: AppColors.heading,
   );
+  static final inputLabel = GoogleFonts.lexendDeca(
+    fontSize: 26,
+    fontWeight: FontWeight.w300,
+  );
   static final dialogTitle = GoogleFonts.lexendDeca(
     fontSize: 32,
     fontWeight: FontWeight.w200,

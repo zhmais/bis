@@ -5,10 +5,14 @@ import 'package:bis/apis/app/app_api.dart';
 class GetPaymentTerms {
   static Future<List<GetPaymentTermResponse>> execute(
       {required AppApi api, int? companyUnitId, int? customerId}) async {
+    final settings = await api.settings;
     final user = await api.user;
 
-    final uri = Uri.parse(
-        '${api.environment['host']}/condpagtos?id_rep=${user.representativeId}&unidade=${companyUnitId ?? ''}&id_cliente=${customerId ?? ''}');
+    final port = settings.port.isEmpty ? '' : ':${settings.port}';
+    final url =
+        '${settings.host}$port/bis_painel/api/condpagtos?id_rep=${user.representativeId}&unidade=${companyUnitId ?? ''}&id_cliente=${customerId ?? ''}';
+    final uri = Uri.parse(url);
+
     final response = await http
         .get(uri, headers: {'token': user.token})
         .timeout(api.timeout)

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:bis/database/repositories/customer_repository.dart';
 import 'package:bis/database/repositories/order_repository.dart';
 import 'package:bis/database/repositories/payment_term_repository.dart';
@@ -20,10 +22,13 @@ class PaymentTermSearchController {
   List<PaymentTerm> _paymentTerms = [];
   List<PaymentTerm> get paymentTerms => _paymentTerms;
 
-  Future<void> search() async {
+  Future<void> query() async {
     final query = queryController.text;
-    _paymentTerms = await PaymentTermRepository.instance
-        .query(companyUnitId: companyUnitId, name: query);
+    _paymentTerms = await PaymentTermRepository.instance.query(
+      companyUnitId: companyUnitId,
+      paymentTermId: int.tryParse(query),
+      name: query,
+    );
   }
 
   Future<void> select(BuildContext context, PaymentTerm select) async {
@@ -58,7 +63,11 @@ class PaymentTermSearchController {
 
   Future<UserModel> getUser() async {
     final instance = await SharedPreferences.getInstance();
-    final json = instance.get('user') as String;
+    final json = jsonEncode({
+      'representativeId': '825',
+      'token':
+          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI4MjUifQ.sWLaAd3jzkPWgQVimv73ZenVWSXT_Ji34qWqOgc6evM',
+    });
     return UserModel.fromJson(json);
   }
 }

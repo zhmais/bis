@@ -31,15 +31,23 @@ class CustomerRepository {
         : [];
   }
 
-  Future<List<Customer>> query(
-      {String? socialName, String? fantasyName, String? document}) async {
+  Future<List<Customer>> query({
+    int? customerId,
+    String? socialName,
+    String? fantasyName,
+    String? uf,
+    String? cityName,
+  }) async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(tableName,
-        where: 'socialName LIKE ? OR fantasyName LIKE ? OR document LIKE ?',
+        where:
+            '(customerId = ? OR socialName LIKE ? OR fantasyName LIKE ?) AND (uf LIKE ? AND cityName LIKE ?)',
         whereArgs: [
+          customerId ?? '',
           '%${socialName ?? ''}%',
           '%${fantasyName ?? ''}%',
-          '%${document ?? ''}%'
+          '${uf ?? ''}%',
+          '${cityName ?? ''}%'
         ],
         orderBy: 'fantasyName');
 
@@ -83,8 +91,8 @@ class CustomerRepository {
 
       for (final c in customers) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, customerId, representativeId, cityId, groupId, regionId, socialName, fantasyName, document, zipCode, address, addressNumber, addressComplement, neighborhood, note, synced) '
-            'VALUES ((SELECT id FROM $tableName WHERE customerId = ? AND representativeId = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+            'INSERT OR REPLACE INTO $tableName (id, customerId, representativeId, cityId, groupId, regionId, socialName, fantasyName, document, cityName, uf, zipCode, address, addressNumber, addressComplement, neighborhood, note, synced) '
+            'VALUES ((SELECT id FROM $tableName WHERE customerId = ? AND representativeId = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
             [
               c.customerId,
               c.representativeId,
@@ -96,6 +104,8 @@ class CustomerRepository {
               c.socialName,
               c.fantasyName,
               c.document,
+              c.cityName,
+              c.uf,
               c.zipCode,
               c.address,
               c.addressNumber,
