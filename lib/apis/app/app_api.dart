@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:bis/apis/app/methods/get_cities.dart';
 import 'package:bis/apis/app/methods/get_company_units.dart';
 import 'package:bis/apis/app/methods/get_customers.dart';
@@ -92,11 +90,7 @@ class AppApi {
 
   Future<UserModel> get user async {
     final instance = await SharedPreferences.getInstance();
-    final json = jsonEncode({
-      'representativeId': '825',
-      'token':
-          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI4MjUifQ.sWLaAd3jzkPWgQVimv73ZenVWSXT_Ji34qWqOgc6evM',
-    });
+    final json = instance.get('user') as String;
     return UserModel.fromJson(json);
   }
 

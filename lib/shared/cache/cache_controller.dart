@@ -64,17 +64,17 @@ class CacheController {
     final timeStarted = DateTime.now();
 
     await Wakelock.enable();
-    // await _updateStates();
-    // await _updateCities();
-    // await _updateGroups();
-    // await _updateRegions();
-    // await _updateCustomers();
-    // await _updateCompanyUnits();
-    // await _updatePriceLists();
-    // await _updatePaymentTerms();
-    // await _updateProductFamilies();
-    // await _updateProductBrands();
-    // await _updateProducts();
+    await _updateStates();
+    await _updateCities();
+    await _updateGroups();
+    await _updateRegions();
+    await _updateCustomers();
+    await _updateCompanyUnits();
+    await _updatePriceLists();
+    await _updatePaymentTerms();
+    await _updateProductFamilies();
+    await _updateProductBrands();
+    await _updateProducts();
     await Wakelock.disable();
 
     final timeFinished = DateTime.now();
@@ -197,7 +197,7 @@ class CacheController {
       await PriceListRepository.instance.batchUpdateData(priceLists);
       await _setLastUpdatedAt(_priceListLastUpdatedAtKey);
     } catch (e) {
-      print('Não foi possível atualizar as tabelas de preço: $e');
+      print('Não foi possível atualizar as tabelas de preços: $e');
     }
   }
 
@@ -213,7 +213,7 @@ class CacheController {
       await PaymentTermRepository.instance.batchUpdateData(paymentTerms);
       await _setLastUpdatedAt(_paymentTermLastUpdatedAtKey);
     } catch (e) {
-      print('Não foi possível atualizar as tabelas de preço: $e');
+      print('Não foi possível atualizar as condições de pagamento: $e');
     }
   }
 

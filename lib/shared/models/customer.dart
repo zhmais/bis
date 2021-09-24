@@ -9,15 +9,15 @@ class Customer {
   final int? regionId;
   final String socialName;
   final String fantasyName;
-  final String document;
+  final String? document;
   final String cityName;
   final String uf;
-  final String zipCode;
+  final String? zipCode;
   final String address;
-  final String addressNumber;
-  final String addressComplement;
+  final String? addressNumber;
+  final String? addressComplement;
   final String neighborhood;
-  final String note;
+  final String? note;
   final bool synced;
   Customer({
     this.id,

@@ -28,15 +28,14 @@ class EstateRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
 
-      batch.delete(tableName,
-          where:
-              'uf NOT IN (${estates.map((e) => '\'${e.uf}\'').toSet().join(', ')})');
+      batch.delete(tableName);
 
       for (final e in estates) {
-        batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, uf, name) '
-            'VALUES ((SELECT id FROM $tableName WHERE uf = ?), ?, ?);',
-            [e.uf, e.uf, e.name]);
+        batch.insert(tableName, {
+          'id': e.id,
+          'uf': e.uf,
+          'name': e.name,
+        });
       }
       await batch.commit(noResult: true);
     });

@@ -4,7 +4,6 @@ import 'package:bis/modules/customer/customers_controller.dart';
 import 'package:bis/shared/models/city.dart';
 import 'package:bis/shared/models/estate.dart';
 import 'package:bis/shared/themes/app_colors.dart';
-import 'package:bis/shared/themes/app_symbols.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/customer_list_tile/customer_list_tile.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';

@@ -30,13 +30,15 @@ class Estates {
 }
 
 class GetEstateResponse {
+  final int? id;
   final String uf;
   final String name;
-  GetEstateResponse({required this.uf, required this.name});
+  GetEstateResponse({this.id, required this.uf, required this.name});
 
   factory GetEstateResponse.fromJson(dynamic json) {
     return GetEstateResponse(
-      uf: json['UF'],
+      id: json['id'] != null ? int.tryParse(json['id']) : null,
+      uf: json['uf'],
       name: json['nome'],
     );
   }

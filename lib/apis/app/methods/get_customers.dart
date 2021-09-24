@@ -34,55 +34,57 @@ class GetCustomers {
 class GetCustomerResponse {
   final int customerId;
   final int representativeId;
-  final int groupId;
-  final int regionId;
+  final int? groupId;
+  final int? regionId;
   final int cityId;
   final String socialName;
   final String fantasyName;
-  final String document;
+  final String? document;
   final String cityName;
   final String uf;
-  final String zipCode;
+  final String? zipCode;
   final String address;
-  final String addressNumber;
-  final String addressComplement;
+  final String? addressNumber;
+  final String? addressComplement;
   final String neighborhood;
-  final String note;
-  GetCustomerResponse(
-      {required this.customerId,
-      required this.representativeId,
-      required this.groupId,
-      required this.regionId,
-      required this.cityId,
-      required this.socialName,
-      required this.fantasyName,
-      required this.document,
-      required this.cityName,
-      required this.uf,
-      required this.zipCode,
-      required this.address,
-      required this.addressNumber,
-      required this.addressComplement,
-      required this.neighborhood,
-      required this.note});
+  final String? note;
+  GetCustomerResponse({
+    required this.customerId,
+    required this.representativeId,
+    required this.groupId,
+    required this.regionId,
+    required this.cityId,
+    required this.socialName,
+    required this.fantasyName,
+    required this.document,
+    required this.cityName,
+    required this.uf,
+    required this.zipCode,
+    required this.address,
+    required this.addressNumber,
+    required this.addressComplement,
+    required this.neighborhood,
+    required this.note,
+  });
 
   factory GetCustomerResponse.fromJson(dynamic json) {
     return GetCustomerResponse(
-        customerId: int.parse(json['id']),
-        representativeId: int.parse(json['id_rep']),
-        groupId: int.parse(json['id_grupo']),
-        regionId: int.parse(json['id_regiao']),
-        cityId: int.parse(json['id_municipio']),
-        socialName: json['nome'].toString().trim(),
-        fantasyName: json['nome_fantasia'].toString().trim(),
-        document: json['cnpj_cpf'],
-        cityName: json['nome_municipio'].toString().trim(),
-        uf: json['uf'],
-        zipCode: json['cep'],
-        address: json['logradouro'].toString().trim(),
-        addressNumber: json['numero'],
-        addressComplement: json['complemento'],
-        neighborhood: json['bairro'].toString().trim(),
-        note: json['observacao']);
+      customerId: int.parse(json['id']),
+      representativeId: int.parse(json['id_rep']),
+      groupId: json['id_grupo'] != null ? int.tryParse(json['id_grupo']) : null,
+      regionId: json['id_regiao'] != null ? int.parse(json['id_regiao']) : null,
+      cityId: int.parse(json['id_municipio']),
+      socialName: json['nome'].toString().trim(),
+      fantasyName: json['nome_fantasia'].toString().trim(),
+      document: json['cnpj_cpf'] as String?,
+      cityName: json['nome_municipio'].toString().trim(),
+      uf: json['uf'],
+      zipCode: json['cep'] as String?,
+      address: json['logradouro'].toString().trim(),
+      addressNumber: json['numero'] as String?,
+      addressComplement: json['complemento'] as String?,
+      neighborhood: json['bairro'].toString().trim(),
+      note: json['observacao'] as String?,
+    );
   }
 }

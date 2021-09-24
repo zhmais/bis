@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:bis/database/repositories/customer_repository.dart';
 import 'package:bis/database/repositories/order_repository.dart';
 import 'package:bis/database/repositories/payment_term_repository.dart';
@@ -63,11 +61,7 @@ class PaymentTermSearchController {
 
   Future<UserModel> getUser() async {
     final instance = await SharedPreferences.getInstance();
-    final json = jsonEncode({
-      'representativeId': '825',
-      'token':
-          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI4MjUifQ.sWLaAd3jzkPWgQVimv73ZenVWSXT_Ji34qWqOgc6evM',
-    });
+    final json = instance.get('user') as String;
     return UserModel.fromJson(json);
   }
 }

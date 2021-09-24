@@ -89,13 +89,13 @@ class CustomerRegisterController {
   Future<void> loadCustomer() async {
     socialNameController.text = customer.socialName;
     fantasyNameController.text = customer.fantasyName;
-    documentController.text = customer.document;
-    zipCodeController.text = customer.zipCode;
+    documentController.text = customer.document ?? '';
+    zipCodeController.text = customer.zipCode ?? '';
     addressController.text = customer.address;
-    addressNumberController.text = customer.addressNumber;
-    complementController.text = customer.addressComplement;
+    addressNumberController.text = customer.addressNumber ?? '';
+    complementController.text = customer.addressComplement ?? '';
     neighbornhoodController.text = customer.neighborhood;
-    noteController.text = customer.note;
+    noteController.text = customer.note ?? '';
 
     city = await CityRepository.instance.findById(customer.cityId);
     estate = estates.singleWhere((element) => element.uf == city!.uf);

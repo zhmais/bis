@@ -51,7 +51,8 @@ class GetPaymentTermResponse {
       paymentTermId: int.parse(json['id_cond_pagto']),
       name: json['nome_condicao_pagto'].toString().trim(),
       discountPercentage: double.parse(json['perc_desc']),
-      mediumTerm: int.parse(json['prazo_medio']),
+      mediumTerm:
+          json['prazo_medio'] != null ? int.parse(json['prazo_medio']) : 0,
     );
   }
 }

@@ -34,7 +34,9 @@ class GetProducts {
 class GetProductResponse {
   final int companyUnitId;
   final int productId;
+  final int brandId;
   final int priceListId;
+  final String? codigoGrupoProduto;
   final String name;
   final String brandName;
   final String familyName;
@@ -45,7 +47,9 @@ class GetProductResponse {
   GetProductResponse({
     required this.companyUnitId,
     required this.productId,
+    required this.brandId,
     required this.priceListId,
+    this.codigoGrupoProduto,
     required this.name,
     required this.brandName,
     required this.familyName,
@@ -59,13 +63,15 @@ class GetProductResponse {
     return GetProductResponse(
       companyUnitId: int.parse(json['id_empresa']),
       productId: int.parse(json['id_produto']),
+      brandId: int.parse(json['id_marca']),
       priceListId: int.parse(json['id_tabela']),
+      codigoGrupoProduto: json['codgrupoprod'],
       name: json['nome_produto'].toString().trim(),
-      brandName: json['nome_marca'].toString().trim(),
+      brandName: json['desc_marca'].toString().trim(),
       familyName: json['nome_familia'].toString().trim(),
       stock: double.parse(json['quant_estoque']),
       tagPrice: double.parse(json['preco_tabela']),
-      discountValue: double.parse(json['vr_desc']),
+      discountValue: double.parse(json['vlr_desc']),
       discountPercentage: double.parse(json['perc_desc']),
     );
   }
