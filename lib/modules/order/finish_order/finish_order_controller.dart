@@ -11,12 +11,15 @@ import 'package:bis/shared/models/order.dart';
 import 'package:bis/shared/models/order_item.dart';
 import 'package:bis/shared/models/payment_term.dart';
 import 'package:bis/shared/models/price_list.dart';
+import 'package:bis/shared/services/order_service.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:bis/extensions/double_extensions.dart';
+import 'package:share_plus/share_plus.dart';
 
 class FinishOrderController {
+  final OrderService orderService = OrderService();
   late TextEditingController noteController;
 
   Order? _order;
@@ -106,7 +109,19 @@ class FinishOrderController {
         context: context,
         title: 'Pedido',
         message: 'O pedido foi enviado com sucesso',
-        positiveActionLabel: 'Ok',
+        negativeActionLabel: 'Compartilhar',
+        negativeAction: () async {
+          await Share.share(orderService.getTextShare(
+            order,
+            items,
+            customer,
+            companyUnit,
+            priceList,
+            paymentTerm,
+          ));
+          Navigator.popUntil(context, ModalRoute.withName('/orders'));
+        },
+        positiveActionLabel: 'Fechar',
         positiveAction: () =>
             Navigator.popUntil(context, ModalRoute.withName('/orders')),
       );

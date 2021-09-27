@@ -11,7 +11,6 @@ import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
 import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
 
 class OrderPage extends StatefulWidget {
   final Map<String, dynamic> arguments;
@@ -41,9 +40,7 @@ class _OrderPageState extends State<OrderPage> {
             visible: !controller.canEdit,
             child: IconButton(
               icon: Icon(Platform.isIOS ? Icons.ios_share : Icons.share),
-              onPressed: () {
-                Share.share(controller.shareText());
-              },
+              onPressed: () async => await controller.shareOrderAsText(),
             ),
           )
         ],

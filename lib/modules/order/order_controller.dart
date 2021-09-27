@@ -17,13 +17,16 @@ import 'package:bis/shared/models/order_item.dart';
 import 'package:bis/shared/models/payment_term.dart';
 import 'package:bis/shared/models/price_list.dart';
 import 'package:bis/shared/models/product.dart';
+import 'package:bis/shared/services/order_service.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:bis/extensions/double_extensions.dart';
+import 'package:share_plus/share_plus.dart';
 
 class OrderController {
+  final OrderService orderService = OrderService();
   final Map<String, dynamic> arguments;
 
   late NumericTextEditingController discountPercentageController;
@@ -83,7 +86,6 @@ class OrderController {
     _paymentTerm = await PaymentTermRepository.instance
         .findByPaymentTermId(order.paymentTermId);
 
-    // updateTotals();
     loaded = true;
   }
 
@@ -96,7 +98,7 @@ class OrderController {
     final arguments = {
       'companyUnitId': companyUnit.id,
       'priceListId': priceList.priceListId,
-      'totalOrder': sumItems,
+      'totalOrder': orderService.sumItems(items),
       'orderDiscountPercentage': discountPercentage,
       'brands': brands,
       'families': families
@@ -140,7 +142,7 @@ class OrderController {
       'discountPercentage':
           ((item.discountValue / product.tagPrice) * 100).roundDecimal(2),
       'discountValue': item.discountValue,
-      'totalOrder': sumItems,
+      'totalOrder': orderService.sumItems(items),
       'orderDiscountPercentage': discountPercentage,
       'totalItemOrigin': item.salePrice * item.quantity
     };
@@ -223,9 +225,9 @@ class OrderController {
     }
 
     _order = order.copyWith(
-      discountValue: (sumItems - total).roundDecimal(2),
+      discountValue: (orderService.sumItems(items) - total).roundDecimal(2),
       discountPercentage: discountPercentage.roundDecimal(2),
-      itensCount: itemsCount,
+      itensCount: items.length,
       total: total,
     );
     await OrderRepository.instance.update(order);
@@ -240,82 +242,28 @@ class OrderController {
     updateTotals();
   }
 
-  int get itemsCount => items.length;
-
-  double get sumItems => items.fold(
-      0.0,
-      (double previousValue, element) =>
-          previousValue +
-          (element.salePrice * element.quantity).roundDecimal(4));
-
   void updateTotals() {
     updateTotalTagPrice();
     updateTotalDiscount();
     updateTotal();
   }
 
-  void updateTotal() {
-    total = sumItems;
-    if (discountPercentage > 0) {
-      total = total - ((total * discountPercentage) / 100);
-    }
-  }
+  void updateTotal() => total = orderService.total(items, discountPercentage);
 
-  void updateTotalTagPrice() {
-    totalTagPrice = items.fold(
-        0.0,
-        (previousValue, element) =>
-            previousValue + (element.tagPrice * element.quantity));
-  }
+  void updateTotalTagPrice() =>
+      totalTagPrice = orderService.totalTagPrice(items);
 
-  void updateTotalDiscount() {
-    totalDiscount = items.fold(
-        0.0,
-        (previousValue, element) =>
-            previousValue + (element.discountValue * element.quantity));
-  }
+  void updateTotalDiscount() =>
+      totalDiscount = orderService.totalDiscount(items);
 
-  String shareText() {
-    var shareText = """BIS - Pedido de Venda
----------------------------------------
-Unidade: ${companyUnit.id} - ${companyUnit.fantasyName}
-Cliente: ${customer.customerId} - ${customer.fantasyName}
-Tabela de Preço: ${priceList.priceListId} - ${priceList.name}
-Condição de Pagamento: ${paymentTerm.paymentTermId} - ${paymentTerm.name}
-Desconto: ${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%
-
----------------------------------------
-Itens
----------------------------------------
-
-""";
-
-    for (final i in items) {
-      shareText += """${i.quantity}x ${i.productId} - ${i.productName}
-Marca: ${i.brandName}
-Familia: ${i.familyName}
-
-Preço de Tabela:   ${Utils.currencyFormatTwoDigit(i.tagPrice * i.quantity)}
-Valor de Desconto: ${Utils.currencyFormatTwoDigit(i.discountValue * i.quantity)}
-Preço Liquido:     ${Utils.currencyFormatTwoDigit((i.tagPrice * i.quantity) - (i.discountValue * i.quantity))}
-
-""";
-
-      if (items.last != i) {
-        shareText += """---------------------------------------
-
-""";
-      }
-    }
-
-    shareText += """---------------------------------------
-Total
----------------------------------------
-Tabela:   ${Utils.currencyFormatTwoDigit(totalTagPrice)}
-Desconto: ${Utils.currencyFormatTwoDigit(totalDiscount)}
-Liquido:  ${Utils.currencyFormatTwoDigit(total)}
-""";
-
-    return shareText;
+  Future<void> shareOrderAsText() async {
+    await Share.share(orderService.getTextShare(
+      order,
+      items,
+      customer,
+      companyUnit,
+      priceList,
+      paymentTerm,
+    ));
   }
 }
