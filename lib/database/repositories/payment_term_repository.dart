@@ -24,6 +24,15 @@ class PaymentTermRepository {
         : null;
   }
 
+  Future<PaymentTerm?> findByPaymentTermId(int paymentTermId) async {
+    final db = await DBProvider.instance.database;
+    final queryResult =
+        await db.query(tableName, where: 'id = ?', whereArgs: [paymentTermId]);
+    return queryResult.isNotEmpty
+        ? PaymentTerm.fromMap(queryResult.single)
+        : null;
+  }
+
   Future<List<PaymentTerm>> query(
       {required int companyUnitId, int? paymentTermId, String? name}) async {
     final db = await DBProvider.instance.database;

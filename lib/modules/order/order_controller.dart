@@ -78,9 +78,10 @@ class OrderController {
         await CompanyUnitRepository.instance.findById(order.companyUnitId);
     _customer =
         await CustomerRepository.instance.findByCustomerId(order.customerId);
-    _priceList = await PriceListRepository.instance.findById(order.priceListId);
-    _paymentTerm =
-        await PaymentTermRepository.instance.findById(order.paymentTermId);
+    _priceList =
+        await PriceListRepository.instance.findByPriceListId(order.priceListId);
+    _paymentTerm = await PaymentTermRepository.instance
+        .findByPaymentTermId(order.paymentTermId);
 
     // updateTotals();
     loaded = true;
@@ -94,7 +95,7 @@ class OrderController {
 
     final arguments = {
       'companyUnitId': companyUnit.id,
-      'priceListId': priceList.id,
+      'priceListId': priceList.priceListId,
       'totalOrder': sumItems,
       'orderDiscountPercentage': discountPercentage,
       'brands': brands,

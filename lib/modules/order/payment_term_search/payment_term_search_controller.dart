@@ -42,7 +42,7 @@ class PaymentTermSearchController {
       customerFantasyName: customer.fantasyName,
       userId: int.parse(user.representativeId),
       priceListId: priceListId,
-      paymentTermId: select.id,
+      paymentTermId: select.paymentTermId,
       paymentTermName: select.name,
       discountValue: 0.0,
       discountPercentage: 0.0,

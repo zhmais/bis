@@ -37,11 +37,14 @@ class _OrderPageState extends State<OrderPage> {
         automaticallyImplyLeading: !controller.canEdit,
         title: Text('Pedido'),
         actions: [
-          IconButton(
-            icon: Icon(Platform.isIOS ? Icons.ios_share : Icons.share),
-            onPressed: () {
-              Share.share(controller.shareText());
-            },
+          Visibility(
+            visible: !controller.canEdit,
+            child: IconButton(
+              icon: Icon(Platform.isIOS ? Icons.ios_share : Icons.share),
+              onPressed: () {
+                Share.share(controller.shareText());
+              },
+            ),
           )
         ],
       ),
@@ -58,6 +61,8 @@ class _OrderPageState extends State<OrderPage> {
                     controller: TextEditingController()
                       ..text =
                           '${controller.companyUnit.id} ${AppSymbols.bullet} ${controller.companyUnit.fantasyName}',
+                    minLines: 1,
+                    maxLines: 2,
                     decoration: InputDecoration(
                       labelText: 'Unidade',
                       enabled: false,
@@ -73,6 +78,8 @@ class _OrderPageState extends State<OrderPage> {
                     controller: TextEditingController()
                       ..text =
                           '${controller.customer.customerId} ${AppSymbols.bullet} ${controller.customer.fantasyName}',
+                    minLines: 1,
+                    maxLines: 2,
                     decoration: InputDecoration(
                       labelText: 'Cliente',
                       enabled: false,
@@ -92,6 +99,8 @@ class _OrderPageState extends State<OrderPage> {
                           controller: TextEditingController()
                             ..text =
                                 '${controller.priceList.priceListId} ${AppSymbols.bullet} ${controller.priceList.name}',
+                          minLines: 1,
+                          maxLines: 3,
                           decoration: InputDecoration(
                             labelText: 'Tabela de Preço',
                             enabled: false,
@@ -107,6 +116,8 @@ class _OrderPageState extends State<OrderPage> {
                           controller: TextEditingController()
                             ..text =
                                 '${controller.paymentTerm.paymentTermId} ${AppSymbols.bullet} ${controller.paymentTerm.name}',
+                          minLines: 1,
+                          maxLines: 3,
                           decoration: InputDecoration(
                             labelText: 'Condição de Pagamento',
                             enabled: false,
@@ -203,17 +214,17 @@ class _OrderPageState extends State<OrderPage> {
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
-      // floatingActionButton: Visibility(
-      //   visible: controller.canEdit,
-      //   child: FloatingActionButton(
-      //     child: Icon(Icons.add),
-      //     backgroundColor: AppColors.caribbeanGreen,
-      //     onPressed: () async {
-      //       await controller.addItem(context);
-      //       setState(() {});
-      //     },
-      //   ),
-      // ),
+      floatingActionButton: Visibility(
+        visible: controller.canEdit,
+        child: FloatingActionButton(
+          child: Icon(Icons.add),
+          backgroundColor: AppColors.caribbeanGreen,
+          onPressed: () async {
+            await controller.addItem(context);
+            setState(() {});
+          },
+        ),
+      ),
       bottomSheet: Container(
         color: AppMaterialColors.paoloVeroneseGreen[50],
         padding: EdgeInsets.all(16),

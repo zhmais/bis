@@ -40,32 +40,32 @@ class _HomePageState extends State<HomePage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     CardMenuItem(
-                      icon: Icons.people,
+                      icon: Icons.people_rounded,
                       text: 'Clientes',
                       onTap: () => Navigator.pushNamed(context, '/customers'),
                     ),
                     CardMenuItem(
-                      icon: Icons.list,
+                      icon: Icons.list_rounded,
                       text: 'Pedidos',
                       onTap: () => Navigator.pushNamed(context, '/orders'),
                     ),
                     CardMenuItem(
-                      icon: Icons.list,
+                      icon: Icons.shopping_bag_rounded,
                       text: 'Vendas',
                       onTap: () => Navigator.pushNamed(context, '/orders'),
                     ),
                     CardMenuItem(
-                      icon: Icons.list,
+                      icon: Icons.attach_money_rounded,
                       text: 'Financeiro',
                       onTap: () => Navigator.pushNamed(context, '/orders'),
                     ),
                     CardMenuItem(
-                      icon: Icons.list,
+                      icon: Icons.trending_up_rounded,
                       text: 'Metas',
                       onTap: () => Navigator.pushNamed(context, '/orders'),
                     ),
                     CardMenuItem(
-                      icon: Icons.list,
+                      icon: Icons.analytics_rounded,
                       text: 'Análise',
                       onTap: () => Navigator.pushNamed(context, '/orders'),
                     ),

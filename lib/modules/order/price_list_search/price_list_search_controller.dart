@@ -23,7 +23,7 @@ class PriceListSearchController {
   }
 
   void select(BuildContext context, PriceList select) {
-    arguments['priceListId'] = select.id;
+    arguments['priceListId'] = select.priceListId;
     Navigator.pushNamed(context, '/payment_term_search', arguments: arguments);
   }
 }

@@ -24,6 +24,15 @@ class PriceListRepository {
         : null;
   }
 
+  Future<PriceList?> findByPriceListId(int priceListId) async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db
+        .query(tableName, where: 'priceListId = ?', whereArgs: [priceListId]);
+    return queryResult.isNotEmpty
+        ? PriceList.fromMap(queryResult.single)
+        : null;
+  }
+
   Future<List<PriceList>> query(
       {required int companyUnitId, int? priceListId, String? name}) async {
     final db = await DBProvider.instance.database;

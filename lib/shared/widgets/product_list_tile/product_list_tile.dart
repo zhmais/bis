@@ -21,7 +21,11 @@ class ProductListTile extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 8),
           child: ListTile(
-            title: Text('${product.id} ${AppSymbols.bullet} ${product.name}'),
+            title: Text(
+              '${product.id} ${AppSymbols.bullet} ${product.name}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Column(
