@@ -95,18 +95,22 @@ void main() {
   test('POST Cliente', () async {
     mockSharedPreferences();
     final data = {
-      "nome": "cliente teste",
-      "nome_fantasia": "cliente nome fantasia teste",
-      "cnpj_cpf": "93794563000180",
+      "nome": "teste Marcos",
+      "nome_fantasia": "teste Marcos",
+      "cnpj_cpf": "01002495156",
+      "insc_estadual": "123",
+      "fone": "62999443232",
+      "email": "marcos@mail.com",
       "cep": "74650360",
-      "logradouro": "rua r1",
+      "logradouro": "rua r",
       "numero": "SN",
-      "complemento": "qd 1 lt 88",
-      "bairro": "bairro teste",
-      "id_municipio": 1,
-      "id_grupo": 2,
-      "id_regiao": 3,
-      "observacao": "TESTE 000001"
+      "complemento": "compl",
+      "bairro": "setor",
+      "id_municipio": 4,
+      "id_grupo": 72,
+      "id_regiao": 6,
+      "observacao": "obs",
+      "id_rep": 5
     };
 
     var response = await AppApi.instance.postCustomer(data);

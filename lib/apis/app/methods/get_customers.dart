@@ -40,6 +40,9 @@ class GetCustomerResponse {
   final String socialName;
   final String fantasyName;
   final String? document;
+  final String? estateRegistration;
+  final String? phone;
+  final String? email;
   final String cityName;
   final String uf;
   final String? zipCode;
@@ -57,6 +60,9 @@ class GetCustomerResponse {
     required this.socialName,
     required this.fantasyName,
     required this.document,
+    required this.estateRegistration,
+    required this.phone,
+    required this.email,
     required this.cityName,
     required this.uf,
     required this.zipCode,
@@ -77,6 +83,9 @@ class GetCustomerResponse {
       socialName: json['nome'].toString().trim(),
       fantasyName: json['nome_fantasia'].toString().trim(),
       document: json['cnpj_cpf'] as String?,
+      estateRegistration: json['insc_estadual'] as String?,
+      phone: json['fone'] as String?,
+      email: json['email'] as String?,
       cityName: json['nome_municipio'].toString().trim(),
       uf: json['uf'],
       zipCode: json['cep'] as String?,

@@ -142,6 +142,18 @@ class Schema {
     '''
     ALTER TABLE company_unit
     ADD city TEXT; 
+    ''',
     '''
+    ALTER TABLE customer
+    ADD estateRegistration TEXT;
+    ''',
+    '''
+    ALTER TABLE customer
+    ADD phone TEXT;
+    ''',
+    '''
+    ALTER TABLE customer
+    ADD email TEXT;
+    ''',
   ];
 }

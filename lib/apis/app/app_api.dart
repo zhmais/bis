@@ -8,7 +8,7 @@ import 'package:bis/apis/app/methods/get_product_families.dart';
 import 'package:bis/apis/app/methods/get_groups.dart';
 import 'package:bis/apis/app/methods/get_products.dart';
 import 'package:bis/apis/app/methods/login.dart';
-import 'package:bis/apis/app/methods/post_customers.dart';
+import 'package:bis/apis/app/methods/post_customer.dart';
 import 'package:bis/apis/app/methods/get_regions.dart';
 import 'package:bis/apis/app/methods/get_estates.dart';
 import 'package:bis/apis/app/methods/post_order.dart';
@@ -82,8 +82,8 @@ class AppApi {
   Future<List<GetCustomerResponse>> getCustomers() async =>
       await GetCustomers.execute(api: this);
 
-  Future<int> postCustomer(Map data) async =>
-      await PostCustomers.execute(this, data);
+  Future<PostCustomerResponse> postCustomer(Map data) async =>
+      await PostCustomer.execute(this, data);
 
   // Pedidos
   Future<int> postOrder(Map data) async => await PostOrder.execute(this, data);

@@ -28,16 +28,10 @@ class RegionRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
 
-      batch.delete(tableName,
-          where:
-              'id NOT IN (${regions.map((e) => '\'${e.id}\'').toSet().join(', ')})');
+      batch.delete(tableName);
 
-      for (final r in regions) {
-        batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, name) '
-            'VALUES ((SELECT id FROM $tableName WHERE id = ?), ?);',
-            [r.id, r.name]);
-      }
+      for (final r in regions)
+        batch.insert(tableName, {'id': r.id, 'name': r.name});
       await batch.commit(noResult: true);
     });
   }

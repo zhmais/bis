@@ -28,16 +28,10 @@ class GroupRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
 
-      batch.delete(tableName,
-          where:
-              'id NOT IN (${groups.map((e) => '\'${e.id}\'').toSet().join(', ')})');
+      batch.delete(tableName);
 
-      for (final g in groups) {
-        batch.execute(
-            'INSERT OR REPLACE INTO \'$tableName\' (id, name) '
-            'VALUES ((SELECT id FROM \'$tableName\' WHERE id = ?), ?);',
-            [g.id, g.name]);
-      }
+      for (final g in groups)
+        batch.insert(tableName, {'id': g.id, 'name': g.name});
       await batch.commit(noResult: true);
     });
   }

@@ -153,11 +153,11 @@ class CacheController {
     try {
       final customersToUpdate =
           await CustomerRepository.instance.findByNotSynced();
-      for (var c in customersToUpdate) {
-        final data = _buildCustomerData(c);
-        final customerId = await AppApi.instance.postCustomer(data);
-        c = c.copyWith(customerId: customerId, synced: true);
-        CustomerRepository.instance.update(c);
+      for (var customer in customersToUpdate) {
+        final data = _buildCustomerData(customer);
+        final response = await AppApi.instance.postCustomer(data);
+        customer = customer.copyWith(customerId: response.id, synced: true);
+        CustomerRepository.instance.update(customer);
       }
 
       // get customers from api
@@ -282,6 +282,9 @@ class CacheController {
       'nome': customer.socialName,
       'nome_fantasia': customer.fantasyName,
       'cnpj_cpf': customer.document,
+      'insc_estadual': customer.estateRegistration,
+      'fone': customer.phone,
+      'email': customer.email,
       'cep': customer.zipCode,
       'logradouro': customer.address,
       'numero': customer.addressNumber,

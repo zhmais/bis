@@ -63,8 +63,6 @@ class OrderController {
     totalTagPrice = (arguments['totalTagPrice'] as double?) ?? 0.0;
     totalDiscount = (arguments['totalDiscount'] as double?) ?? 0.0;
     canEdit = (arguments['canEdit'] as bool?) ?? true;
-
-    print(arguments);
   }
 
   Future<void> init() async {

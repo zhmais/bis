@@ -41,9 +41,9 @@ dependencies:
   dropdown_search: ^0.6.3
   future_progress_dialog: ^0.2.0
   delayed_display: ^2.0.0
-  easy_mask: ^2.0.1
   intl: ^0.17.0
   currency_text_input_formatter: ^2.1.2
+  easy_mask: ^2.0.1
   dotted_line: ^3.0.0
   cpf_cnpj_validator: ^2.0.0
   share_plus: ^2.1.4

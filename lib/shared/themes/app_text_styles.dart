@@ -49,7 +49,7 @@ class TextStyles {
     color: AppColors.background,
   );
   static final input = GoogleFonts.inter(
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: FontWeight.w600,
     color: AppColors.grey,
   );

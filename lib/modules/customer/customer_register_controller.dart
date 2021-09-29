@@ -1,4 +1,5 @@
 import 'package:bis/apis/app/app_api.dart';
+import 'package:bis/apis/app/methods/post_customer.dart';
 import 'package:bis/database/repositories/city_repository.dart';
 import 'package:bis/database/repositories/customer_repository.dart';
 import 'package:bis/database/repositories/estate_repository.dart';
@@ -9,14 +10,22 @@ import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/estate.dart';
 import 'package:bis/shared/models/group.dart';
 import 'package:bis/shared/models/region.dart';
+import 'package:bis/shared/models/user_model.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
+import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
+import 'package:cpf_cnpj_validator/cnpj_validator.dart';
+import 'package:cpf_cnpj_validator/cpf_validator.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class CustomerRegisterController {
   final formKey = GlobalKey<FormState>();
   final socialNameController = TextEditingController();
   final fantasyNameController = TextEditingController();
   final documentController = TextEditingController();
+  final estateRegistrationController = TextEditingController();
+  final phoneNumberController = TextEditingController();
+  final emailAddressController = TextEditingController();
   final zipCodeController = TextEditingController();
   final addressController = TextEditingController();
   final addressNumberController = TextEditingController();
@@ -62,11 +71,23 @@ class CustomerRegisterController {
   String? fantasyNameValidator(String? value) =>
       value?.isEmpty ?? true ? 'Este campo é obrigatório' : null;
 
-  String? documentValidator(String? value) =>
-      value?.isEmpty ?? true ? 'Este campo é obrigatório' : null;
+  String? documentValidator(String? value) => value?.isEmpty ?? true
+      ? 'Este campo é obrigatório'
+      : !(CPFValidator.isValid(value) || CNPJValidator.isValid(value))
+          ? 'Valor inválido'
+          : null;
 
-  String? zipCodeValidator(String? value) =>
-      value?.isEmpty ?? true ? 'Este campo é obrigatório' : null;
+  String? phoneNumberValidator(String? value) => value?.isEmpty ?? true
+      ? null
+      : validatePhoneNumber(value!)
+          ? null
+          : 'Número inválido';
+
+  String? zipCodeValidator(String? value) => value?.isEmpty ?? true
+      ? 'Este campo é obrigatório'
+      : validateZipCode(value!)
+          ? null
+          : 'CEP inválido';
 
   String? addressValidator(String? value) =>
       value?.isEmpty ?? true ? 'Este campo é obrigatório' : null;
@@ -136,36 +157,57 @@ class CustomerRegisterController {
     city = cities.first;
   }
 
+  bool validatePhoneNumber(String phoneNumber) {
+    RegExp regex = RegExp(r'(\(?\d{2}\)?\s)?(\d{4,5}\-\d{4})');
+    return regex.hasMatch(phoneNumber);
+  }
+
+  bool validateZipCode(String zipCode) {
+    RegExp regex = RegExp(r'^\d{5}-\d{3}$');
+    return regex.hasMatch(zipCode);
+  }
+
   Future<void> save(BuildContext context) async {
     if (!formKey.currentState!.validate()) {
       return;
     }
 
     var customer = Customer(
-        id: _customer?.id ?? null,
-        representativeId: 825,
-        cityId: city!.id,
-        groupId: group?.id,
-        regionId: region?.id,
-        socialName: socialNameController.text,
-        fantasyName: fantasyNameController.text,
-        document: documentController.text,
-        cityName: city!.name,
-        uf: estate!.uf,
-        zipCode: zipCodeController.text,
-        address: addressController.text,
-        addressNumber: addressNumberController.text,
-        addressComplement: complementController.text,
-        neighborhood: neighbornhoodController.text,
-        note: noteController.text,
-        synced: false);
+      id: _customer?.id ?? null,
+      representativeId: int.parse((await user).representativeId),
+      cityId: city!.id,
+      groupId: group?.id,
+      regionId: region?.id,
+      socialName: socialNameController.text,
+      fantasyName: fantasyNameController.text,
+      document: documentController.text,
+      estateRegistration: estateRegistrationController.text,
+      phone: phoneNumberController.text,
+      email: emailAddressController.text,
+      cityName: city!.name,
+      uf: estate!.uf,
+      zipCode: zipCodeController.text,
+      address: addressController.text,
+      addressNumber: addressNumberController.text,
+      addressComplement: complementController.text,
+      neighborhood: neighbornhoodController.text,
+      note: noteController.text,
+      synced: false,
+    );
 
-    try {
-      if (customer.id == null) {
-        await createCustomer(customer);
-      } else {
-        await updateCustomer(customer);
-      }
+    if (customer.id == null)
+      await createCustomer(context, customer);
+    else
+      await updateCustomer(context, customer);
+  }
+
+  Future<void> createCustomer(BuildContext context, Customer customer) async {
+    final response = await FutureProgressDialogWidget.show(
+        context, createCustomerOnApi(customer)) as PostCustomerResponse;
+
+    if (response.status) {
+      customer = customer.copyWith(customerId: response.id, synced: true);
+      await CustomerRepository.instance.insert(customer);
 
       await AlertDialogWidget.show(
           context: context,
@@ -173,41 +215,33 @@ class CustomerRegisterController {
           message: 'Cliente salvo com sucesso',
           positiveActionLabel: 'Ok',
           positiveAction: () => Navigator.pop(context));
-      Navigator.pop(context);
-    } catch (e) {
+    } else {
       await AlertDialogWidget.show(
           context: context,
           title: 'Oops',
-          message:
-              'Não conseguimos salvar o cliente, por favor, tente novamente.',
+          message: '${response.message}.\n${response.details}',
           positiveActionLabel: 'Ok',
           positiveAction: () => Navigator.pop(context));
-      print('Não foi possível salvar o cliente: $e');
     }
+
+    if (response.status) Navigator.pop(context);
   }
 
-  Future<void> createCustomer(Customer customer) async {
-    final id = await CustomerRepository.instance.insert(customer);
-    final customerId = await createCustomerOnApi(customer);
-    customer = customer.copyWith(
-      id: id,
-      customerId: customerId,
-      synced: true,
-    );
-    await CustomerRepository.instance.update(customer);
-  }
-
-  Future<void> updateCustomer(Customer customer) async {
+  Future<void> updateCustomer(BuildContext context, Customer customer) async {
     await CustomerRepository.instance.update(customer);
     // TODO: chamada na api para atualizar cadastro do cliente
+    Navigator.pop(context);
   }
 
-  Future<int> createCustomerOnApi(Customer customer) async {
+  Future<PostCustomerResponse> createCustomerOnApi(Customer customer) async {
     final data = {
       'nome': customer.socialName,
       'nome_fantasia': customer.fantasyName,
-      'cnpj_cpf': customer.document,
-      'cep': customer.zipCode,
+      'cnpj_cpf': (customer.document ?? '').replaceAll(RegExp(r'\D'), ''),
+      'insc_estadual': customer.estateRegistration,
+      'fone': (customer.phone ?? '').replaceAll(RegExp(r'\D'), ''),
+      'email': customer.email,
+      'cep': (customer.zipCode ?? '').replaceAll(RegExp(r'\D'), ''),
       'logradouro': customer.address,
       'numero': customer.addressNumber,
       'complemento': customer.addressComplement,
@@ -219,5 +253,11 @@ class CustomerRegisterController {
       'id_rep': customer.representativeId
     };
     return await AppApi.instance.postCustomer(data);
+  }
+
+  Future<UserModel> get user async {
+    final instance = await SharedPreferences.getInstance();
+    final json = instance.get('user') as String;
+    return UserModel.fromJson(json);
   }
 }

@@ -1,3 +1,4 @@
+import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 
@@ -54,6 +55,8 @@ class DropdownSearchWidget<T> extends StatelessWidget {
             compareFn: (item, selectedItem) => item == selectedItem,
             dropdownSearchDecoration: InputDecoration(
               border: UnderlineInputBorder(),
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              labelStyle: TextStyles.input,
             ),
             // popupTitle: Padding(
             //   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),

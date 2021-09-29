@@ -91,8 +91,8 @@ class CustomerRepository {
 
       for (final c in customers) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, customerId, representativeId, cityId, groupId, regionId, socialName, fantasyName, document, cityName, uf, zipCode, address, addressNumber, addressComplement, neighborhood, note, synced) '
-            'VALUES ((SELECT id FROM $tableName WHERE customerId = ? AND representativeId = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+            'INSERT OR REPLACE INTO $tableName (id, customerId, representativeId, cityId, groupId, regionId, socialName, fantasyName, document, estateRegistration, phone, email, cityName, uf, zipCode, address, addressNumber, addressComplement, neighborhood, note, synced) '
+            'VALUES ((SELECT id FROM $tableName WHERE customerId = ? AND representativeId = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
             [
               c.customerId,
               c.representativeId,
@@ -104,6 +104,9 @@ class CustomerRepository {
               c.socialName,
               c.fantasyName,
               c.document,
+              c.estateRegistration,
+              c.phone,
+              c.email,
               c.cityName,
               c.uf,
               c.zipCode,
