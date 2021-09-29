@@ -16,8 +16,10 @@ class Order {
   final String? note;
   final int itensCount;
   final double total;
+  final String? type;
   final bool draft;
   final bool synced;
+  final DateTime? dateCreated;
   Order({
     this.id,
     required this.companyUnitId,
@@ -34,8 +36,10 @@ class Order {
     this.note,
     required this.itensCount,
     required this.total,
+    required this.type,
     required this.draft,
     required this.synced,
+    this.dateCreated,
   });
 
   Order copyWith({
@@ -54,8 +58,10 @@ class Order {
     String? note,
     int? itensCount,
     double? total,
+    String? type,
     bool? draft,
     bool? synced,
+    DateTime? dateCreated,
   }) {
     return Order(
       id: id ?? this.id,
@@ -74,8 +80,10 @@ class Order {
       note: note ?? this.note,
       itensCount: itensCount ?? this.itensCount,
       total: total ?? this.total,
+      type: type ?? this.type,
       draft: draft ?? this.draft,
       synced: synced ?? this.synced,
+      dateCreated: dateCreated ?? this.dateCreated,
     );
   }
 
@@ -96,8 +104,10 @@ class Order {
       'note': note,
       'itensCount': itensCount,
       'total': total,
+      'type': type,
       'draft': draft ? 1 : 0,
       'synced': synced ? 1 : 0,
+      'dateCreated': dateCreated?.millisecondsSinceEpoch,
     };
   }
 
@@ -118,8 +128,12 @@ class Order {
       note: map['note'],
       itensCount: map['itensCount'],
       total: map['total'],
+      type: map['type'],
       draft: map['draft'] == 1,
       synced: map['synced'] == 1,
+      dateCreated: map['dateCreated'] == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(map['dateCreated']),
     );
   }
 
@@ -129,7 +143,7 @@ class Order {
 
   @override
   String toString() {
-    return 'Order(id: $id, companyUnitId: $companyUnitId, representativeId: $representativeId, representativeOrderId: $representativeOrderId, customerId: $customerId, customerFantasyName: $customerFantasyName, userId: $userId, priceListId: $priceListId, paymentTermId: $paymentTermId, paymentTermName: $paymentTermName, discountValue: $discountValue, discountPercentage: $discountPercentage, note: $note, itensCount: $itensCount, total: $total, draft: $draft, synced: $synced)';
+    return 'Order(id: $id, companyUnitId: $companyUnitId, representativeId: $representativeId, representativeOrderId: $representativeOrderId, customerId: $customerId, customerFantasyName: $customerFantasyName, userId: $userId, priceListId: $priceListId, paymentTermId: $paymentTermId, paymentTermName: $paymentTermName, discountValue: $discountValue, discountPercentage: $discountPercentage, note: $note, itensCount: $itensCount, total: $total, type: $type, draft: $draft, synced: $synced, dateCreated: $dateCreated)';
   }
 
   @override
@@ -152,8 +166,10 @@ class Order {
         other.note == note &&
         other.itensCount == itensCount &&
         other.total == total &&
+        other.type == type &&
         other.draft == draft &&
-        other.synced == synced;
+        other.synced == synced &&
+        other.dateCreated == dateCreated;
   }
 
   @override
@@ -173,7 +189,9 @@ class Order {
         note.hashCode ^
         itensCount.hashCode ^
         total.hashCode ^
+        type.hashCode ^
         draft.hashCode ^
-        synced.hashCode;
+        synced.hashCode ^
+        dateCreated.hashCode;
   }
 }

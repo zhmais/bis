@@ -86,7 +86,8 @@ class AppApi {
       await PostCustomer.execute(this, data);
 
   // Pedidos
-  Future<int> postOrder(Map data) async => await PostOrder.execute(this, data);
+  Future<PostOrderResponse> postOrder(Map data) async =>
+      await PostOrder.execute(this, data);
 
   Future<UserModel> get user async {
     final instance = await SharedPreferences.getInstance();

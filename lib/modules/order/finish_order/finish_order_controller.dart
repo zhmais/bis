@@ -1,4 +1,5 @@
 import 'package:bis/apis/app/app_api.dart';
+import 'package:bis/apis/app/methods/post_order.dart';
 import 'package:bis/database/repositories/company_unit_repository.dart';
 import 'package:bis/database/repositories/customer_repository.dart';
 import 'package:bis/database/repositories/order_item_repository.dart';
@@ -16,6 +17,7 @@ import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:bis/extensions/double_extensions.dart';
+import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
 class FinishOrderController {
@@ -70,17 +72,23 @@ class FinishOrderController {
   }
 
   Future<void> saveAndSend(BuildContext context) async {
-    _order = order.copyWith(note: noteController.text);
+    _order =
+        order.copyWith(note: noteController.text, dateCreated: DateTime.now());
     await OrderRepository.instance.update(order);
 
     final data = {
       'id_empresa': order.companyUnitId,
+      // 'id_empresa': 999999,
       'id_cliente': order.customerId,
+      // 'id_cliente': 999999,
       'id_rep': order.representativeId,
       'id_usuario': order.representativeId,
       'id_cond_pagto': order.paymentTermId,
+      // 'id_cond_pagto': 999999,
       'preco_desconto': order.discountValue,
       'observacao': order.note,
+      'dt_pedido': DateFormat('dd-MM-yyyy HH:mm:ss').format(order.dateCreated!),
+      'tipo_movimento': order.type,
       'itens': items
           .map((e) => {
                 'id_produto': e.productId,
@@ -92,49 +100,50 @@ class FinishOrderController {
           .toList()
     };
 
-    try {
-      final orderId = await FutureProgressDialogWidget.show(
-          context, AppApi.instance.postOrder(data));
+    final response = await FutureProgressDialogWidget.show(
+        context, AppApi.instance.postOrder(data)) as PostOrderResponse;
 
-      await OrderRepository.instance.updateId(order, orderId);
-      _order = order.copyWith(id: orderId, synced: true, draft: false);
+    if (response.status) {
+      await OrderRepository.instance.updateId(order, response.id!);
+      _order = order.copyWith(id: response.id!, synced: true, draft: false);
       await OrderRepository.instance.update(order);
 
       for (var item in items) {
-        item = item.copyWith(orderId: orderId);
+        item = item.copyWith(orderId: response.id!);
         await OrderItemRepository.instance.update(item);
       }
 
       await AlertDialogWidget.show(
-        context: context,
-        title: 'Pedido',
-        message: 'O pedido foi enviado com sucesso',
-        negativeActionLabel: 'Compartilhar',
-        negativeAction: () async {
-          await Share.share(orderService.getTextShare(
-            order,
-            items,
-            customer,
-            companyUnit,
-            priceList,
-            paymentTerm,
-          ));
-          Navigator.popUntil(context, ModalRoute.withName('/orders'));
-        },
-        positiveActionLabel: 'Fechar',
-        positiveAction: () =>
-            Navigator.popUntil(context, ModalRoute.withName('/orders')),
-      );
-    } catch (e) {
+          context: context,
+          title: 'Pedido',
+          message: 'Pedido enviado com sucesso',
+          negativeActionLabel: 'Compartilhar',
+          negativeAction: () async {
+            await Share.share(orderService.getTextShare(
+              order,
+              items,
+              customer,
+              companyUnit,
+              priceList,
+              paymentTerm,
+            ));
+            close(context);
+          },
+          positiveActionLabel: 'Ok',
+          positiveAction: () => Navigator.pop(context));
+    } else {
       await AlertDialogWidget.show(
-        context: context,
-        title: 'Oops',
-        message:
-            'Não conseguimos enviar o pedido agora, mas não se preocupe, seu pedido está salvo e você pode enviar a qualquer momento na tela de pedidos.',
-        positiveActionLabel: 'Ok',
-        positiveAction: () =>
-            Navigator.popUntil(context, ModalRoute.withName('/orders')),
-      );
+          context: context,
+          title: 'Oops',
+          message:
+              '${response.message}.\n${response.details}\n\nVocê pode salvar o pedido e enviar depois.',
+          negativeActionLabel: 'Salvar Rascunho',
+          negativeAction: () => close(context),
+          positiveActionLabel: 'Fechar',
+          positiveAction: () => Navigator.pop(context));
     }
   }
+
+  void close(BuildContext context) =>
+      Navigator.popUntil(context, ModalRoute.withName('/orders'));
 }

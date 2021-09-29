@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
 
 class PostOrder {
-  static Future<int> execute(AppApi api, Map data) async {
+  static Future<PostOrderResponse> execute(AppApi api, Map data) async {
     final settings = await api.settings;
     final user = await api.user;
 
@@ -12,19 +12,54 @@ class PostOrder {
     final url = '${settings.host}$port/bis_painel/api/pedidos';
     final uri = Uri.parse(url);
 
-    final response = await http
-        .post(uri, headers: {'token': user.token}, body: jsonEncode(data))
-        .timeout(api.timeout)
-        .catchError((e) {
-      throw e;
-    });
+    try {
+      final response = await http
+          .post(uri, headers: {'token': user.token}, body: jsonEncode(data))
+          .timeout(api.timeout)
+          .catchError((e) {
+        throw e;
+      });
 
-    if (response.statusCode != 200) {
-      throw Exception(
-          'POST /pedidos call failed (${response.statusCode}): ${response.body}');
+      if (![200, 400].contains(response.statusCode)) {
+        return PostOrderResponse(
+            statusCode: response.statusCode,
+            status: false,
+            message: 'A requisição falhou');
+      }
+
+      return PostOrderResponse.parse(
+          response.statusCode, jsonDecode(response.body));
+    } catch (e) {
+      return PostOrderResponse(
+          statusCode: 0,
+          status: false,
+          message: 'A requisição falhou',
+          details: e.toString());
     }
+  }
+}
 
-    final responseBody = jsonDecode(response.body);
-    return responseBody['id'];
+class PostOrderResponse {
+  final int statusCode;
+  final int? id;
+  final bool status;
+  final String? message;
+  final String? details;
+  PostOrderResponse({
+    required this.statusCode,
+    this.id,
+    this.status = false,
+    this.message,
+    this.details,
+  });
+
+  factory PostOrderResponse.parse(int statusCode, dynamic body) {
+    return PostOrderResponse(
+      statusCode: statusCode,
+      id: body['id'] as int?,
+      status: body['status'] as bool? ?? false,
+      message: body['message'] as String?,
+      details: body['details'] as String?,
+    );
   }
 }

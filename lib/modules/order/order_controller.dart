@@ -108,11 +108,14 @@ class OrderController {
     if (result == null) return;
 
     final product =
-        await ProductRepository.instance.findById(result['productId']);
+        await ProductRepository.instance.findByProductIdAndPriceListId(
+      result['productId'],
+      priceList.priceListId,
+    );
 
     final orderItem = OrderItem(
       orderId: order.id!,
-      productId: product!.id,
+      productId: product!.productId,
       productName: product.name,
       brandName: product.brandName,
       familyName: product.familyName,

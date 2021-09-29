@@ -22,6 +22,15 @@ class ProductRepository {
     return queryResult.isNotEmpty ? Product.fromMap(queryResult.single) : null;
   }
 
+  Future<Product?> findByProductIdAndPriceListId(
+      int productId, int priceListId) async {
+    final db = await DBProvider.instance.database;
+    var queryResult = await db.query(tableName,
+        where: 'productId = ? AND priceListId = ?',
+        whereArgs: [productId, priceListId]);
+    return queryResult.isNotEmpty ? Product.fromMap(queryResult.single) : null;
+  }
+
   Future<List<Product>> query({
     required int companyUnitId,
     required int priceListId,
@@ -75,43 +84,6 @@ class ProductRepository {
           'discountValue': product.discountValue,
           'discountPercentage': product.discountPercentage
         });
-      }
-      await batch.commit(noResult: true);
-    });
-  }
-
-  Future<void> batchUpdateData(
-      List<GetProductResponse> products, int companyUnitId) async {
-    final db = await DBProvider.instance.database;
-
-    await db.transaction((txn) async {
-      final batch = txn.batch();
-
-      batch.delete(tableName,
-          where: 'companyUnitId = ? '
-              'AND productId NOT IN (${products.map((e) => '\'${e.productId}\'').toSet().join(', ')}) '
-              'AND priceListId NOT IN (${products.map((e) => '\'${e.priceListId}\'').toSet().join(', ')})',
-          whereArgs: [companyUnitId]);
-
-      for (final p in products) {
-        batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, productId, priceListId, name, brandName, familyName, stock, tagPrice, discountValue, discountPercentage) '
-            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND productId = ? AND priceListId = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
-            [
-              p.companyUnitId,
-              p.productId,
-              p.productId,
-              p.companyUnitId,
-              p.productId,
-              p.priceListId,
-              p.name,
-              p.brandName,
-              p.familyName,
-              p.stock,
-              p.tagPrice,
-              p.discountValue,
-              p.discountPercentage,
-            ]);
       }
       await batch.commit(noResult: true);
     });

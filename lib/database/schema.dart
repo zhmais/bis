@@ -135,25 +135,12 @@ class Schema {
   ];
 
   static final List<String> migrations = [
-    '''
-    ALTER TABLE company_unit
-    ADD uf TEXT;
-    ''',
-    '''
-    ALTER TABLE company_unit
-    ADD city TEXT; 
-    ''',
-    '''
-    ALTER TABLE customer
-    ADD estateRegistration TEXT;
-    ''',
-    '''
-    ALTER TABLE customer
-    ADD phone TEXT;
-    ''',
-    '''
-    ALTER TABLE customer
-    ADD email TEXT;
-    ''',
+    'ALTER TABLE company_unit ADD uf TEXT;',
+    'ALTER TABLE company_unit ADD city TEXT;',
+    'ALTER TABLE customer ADD estateRegistration TEXT;',
+    'ALTER TABLE customer ADD phone TEXT;',
+    'ALTER TABLE customer ADD email TEXT;',
+    'ALTER TABLE \'order\' ADD type TEXT;',
+    'ALTER TABLE \'order\' ADD dateCreated NUMERIC;'
   ];
 }

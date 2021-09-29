@@ -48,6 +48,7 @@ class PaymentTermSearchController {
       discountPercentage: 0.0,
       itensCount: 0,
       total: 0.0,
+      type: 'V',
       draft: true,
       synced: false,
     );

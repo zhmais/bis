@@ -71,7 +71,7 @@ class ProductSearchController {
             as Map<String, dynamic>?;
 
     if (result != null) {
-      result['productId'] = select.id;
+      result['productId'] = select.productId;
       result['tagPrice'] = select.tagPrice;
       Navigator.pop(context, result);
     }
