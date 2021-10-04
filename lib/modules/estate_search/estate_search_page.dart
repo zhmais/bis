@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:bis/shared/bloc/estates_block.dart';
+import 'package:bis/shared/bloc/estates_bloc.dart';
 import 'package:bis/shared/models/estate.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';

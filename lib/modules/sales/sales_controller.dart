@@ -1,5 +1,5 @@
 import 'package:bis/apis/app/methods/get_orders.dart';
-import 'package:bis/modules/sales/sales_bloc.dart';
+import 'package:bis/shared/bloc/sales_bloc.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/order_type.dart';

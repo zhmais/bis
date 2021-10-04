@@ -22,7 +22,6 @@ class SalesBloc {
       initDate: initDate,
       finalDate: finalDate,
     );
-    print('>>> ${result.orders.length}');
     _blocController.sink.add(result.statusCode == 200 ? result.orders : []);
   }
 
