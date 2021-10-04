@@ -1,6 +1,7 @@
 import 'package:bis/apis/app/methods/get_cities.dart';
 import 'package:bis/apis/app/methods/get_company_units.dart';
 import 'package:bis/apis/app/methods/get_customers.dart';
+import 'package:bis/apis/app/methods/get_orders.dart';
 import 'package:bis/apis/app/methods/get_payment_terms.dart';
 import 'package:bis/apis/app/methods/get_price_lists.dart';
 import 'package:bis/apis/app/methods/get_product_brands.dart';
@@ -88,6 +89,22 @@ class AppApi {
   // Pedidos
   Future<PostOrderResponse> postOrder(Map data) async =>
       await PostOrder.execute(this, data);
+
+  Future<GetOrderResponse> getOrders({
+    required int? companyUnitId,
+    required int? customerId,
+    required String? type,
+    required DateTime? initDate,
+    required DateTime? finalDate,
+  }) async =>
+      await GetOrders.execute(
+        this,
+        companyUnitId,
+        customerId,
+        type,
+        initDate,
+        finalDate,
+      );
 
   Future<UserModel> get user async {
     final instance = await SharedPreferences.getInstance();

@@ -15,6 +15,19 @@ class EstateRepository {
         : [];
   }
 
+  Future<List<Estate>> query(String? query) async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db.query(
+      tableName,
+      where: 'uf LIKE ? OR name LIKE ?',
+      whereArgs: ['${query ?? ''}%', '${query ?? ''}%'],
+      orderBy: 'name',
+    );
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => Estate.fromMap(e)).toList()
+        : [];
+  }
+
   Future<Estate?> findByUf(String uf) async {
     final db = await DBProvider.instance.database;
     final queryResult =

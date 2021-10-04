@@ -22,6 +22,20 @@ class CityRepository {
         : [];
   }
 
+  Future<List<City>> query(String uf, String query) async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db.query(table,
+        where: 'uf LIKE ? AND name LIKE ?',
+        whereArgs: [
+          '$uf%',
+          '%$query%',
+        ],
+        orderBy: 'name');
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => City.fromMap(e)).toList()
+        : [];
+  }
+
   Future<void> batchUpdateData(List<GetCityResponse> cities) async {
     final db = await DBProvider.instance.database;
 

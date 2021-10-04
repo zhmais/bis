@@ -52,7 +52,7 @@ class _HomePageState extends State<HomePage> {
                     CardMenuItem(
                       icon: Icons.shopping_bag_rounded,
                       text: 'Vendas',
-                      onTap: () => Navigator.pushNamed(context, '/orders'),
+                      onTap: () => Navigator.pushNamed(context, '/sales'),
                     ),
                     CardMenuItem(
                       icon: Icons.attach_money_rounded,

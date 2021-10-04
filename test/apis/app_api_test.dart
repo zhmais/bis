@@ -8,19 +8,19 @@ void main() {
   mockSharedPreferences() {
     SharedPreferences.setMockInitialValues({
       'user': jsonEncode({
-        'representativeId': '825',
+        'representativeId': '5',
         'token':
-            'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI4MjUifQ.sWLaAd3jzkPWgQVimv73ZenVWSXT_Ji34qWqOgc6evM',
+            'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI1In0.VhmYuDWknA9neYqL9tddOzLW1pmwLo2Lok1G4c2yMY4',
       }),
     });
   }
 
   test('Login', () async {
-    var response = await AppApi.instance.login('825', '123456');
+    var response = await AppApi.instance.login('5', '5');
     expect(response.success, true);
     expect(response.token, isNotEmpty);
 
-    response = await AppApi.instance.login('825', 'whrong_password');
+    response = await AppApi.instance.login('5', 'whrong_password');
     expect(response.success, false);
     expect(response.message, isNotEmpty);
   });
