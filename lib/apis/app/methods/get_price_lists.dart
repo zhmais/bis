@@ -1,20 +1,16 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
+import 'package:http/http.dart' as http;
 
 class GetPriceLists {
   static Future<List<GetPriceListResponse>> execute(
       {required AppApi api, int? companyUnitId, int? customerId}) async {
-    final settings = await api.settings;
-    final user = await api.user;
-
-    final port = settings.port.isEmpty ? '' : ':${settings.port}';
     final url =
-        '${settings.host}$port/bis_painel/api/tabelas?id_rep=${user.representativeId}&unidade=${companyUnitId ?? ''}&id_cliente=${customerId ?? ''}';
+        '${api.host}${api.port}/bis_painel/api/tabelas?id_rep=${api.representativeId}&unidade=${companyUnitId ?? ''}&id_cliente=${customerId ?? ''}';
     final uri = Uri.parse(url);
 
     final response = await http
-        .get(uri, headers: {'token': user.token})
+        .get(uri, headers: {'token': api.token})
         .timeout(api.timeout)
         .catchError((e) {
           throw e;

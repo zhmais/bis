@@ -79,10 +79,63 @@ class TextStyles {
     color: AppColors.heading,
   );
 
+  // DASHBOARD
+  static final dashboardName = GoogleFonts.montserrat(
+    fontSize: 22,
+    fontWeight: FontWeight.w300,
+    color: Colors.white,
+  );
+  static final dashboardMonth = GoogleFonts.montserrat(
+    fontSize: 24,
+    fontWeight: FontWeight.w300,
+    color: Colors.white,
+  );
+  static final dashboardDay = GoogleFonts.montserrat(
+    fontSize: 22,
+    fontWeight: FontWeight.w200,
+    color: Colors.white,
+  );
+  static final dashboardValueLabel = GoogleFonts.montserrat(
+    fontSize: 12,
+    fontWeight: FontWeight.w200,
+    color: Colors.white,
+    letterSpacing: 1,
+  );
+  static final dashboardValue = GoogleFonts.montserrat(
+    fontSize: 20,
+    fontWeight: FontWeight.w300,
+    color: Colors.white,
+    letterSpacing: 1,
+  );
+  static final dashboardItem = GoogleFonts.montserrat(
+    fontSize: 26,
+    fontWeight: FontWeight.w300,
+    color: AppColors.heading,
+    letterSpacing: 1,
+  );
+
   // LIST
   static final listTitle = GoogleFonts.montserrat(
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
     color: AppColors.caribbeanGreen,
+  );
+  static final listLabel = GoogleFonts.montserrat(
+    fontSize: 12,
+    fontWeight: FontWeight.w300,
+    color: AppColors.caribbeanGreen,
+  );
+  static final listContent = GoogleFonts.montserrat(
+    fontSize: 12,
+    fontWeight: FontWeight.w300,
+  );
+  static final listContentLarge = GoogleFonts.montserrat(
+    fontSize: 14,
+    fontWeight: FontWeight.w300,
+  );
+  static final listContentBackground = GoogleFonts.montserrat(
+    fontSize: 12,
+    fontWeight: FontWeight.w300,
+    color: Colors.white,
   );
 }

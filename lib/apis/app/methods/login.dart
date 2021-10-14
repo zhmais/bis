@@ -1,14 +1,11 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
+import 'package:http/http.dart' as http;
 
 class Login {
   static Future<LoginResponse> execute(
       AppApi api, String user, String password) async {
-    final settings = await api.settings;
-
-    final port = settings.port.isEmpty ? '' : ':${settings.port}';
-    final url = '${settings.host}$port/bis_painel/api/login';
+    final url = '${api.host}${api.port}/bis_painel/api/login';
     final uri = Uri.parse(url);
 
     final data = {
@@ -34,19 +31,63 @@ class Login {
 
 class LoginResponse {
   final bool success;
+  final int? representativeId;
+  final String? representativeName;
   final String? token;
   final String? message;
+  final ParametersResponse? parameters;
   LoginResponse({
     required this.success,
+    this.representativeId,
+    this.representativeName,
     this.token,
     this.message,
+    this.parameters,
   });
 
   factory LoginResponse.fromJson(dynamic json) {
     return LoginResponse(
       success: json['success'],
+      representativeId:
+          json['id_rep'] == null ? null : int.parse(json['id_rep']),
+      representativeName: json['nome_rep'],
       token: json['token'] ?? null,
       message: json['mensagem'] ?? null,
+      parameters: ParametersResponse.fromJson(json['parametros']),
+    );
+  }
+}
+
+class ParametersResponse {
+  final double? orderMinimunValue;
+  final bool? rejectOutOfStockSale;
+  final String? orderShareOption;
+  final int? quantityDecimals;
+  final bool? orderNoteRequired;
+
+  ParametersResponse({
+    this.orderMinimunValue,
+    this.rejectOutOfStockSale,
+    this.orderShareOption,
+    this.quantityDecimals,
+    this.orderNoteRequired,
+  });
+
+  factory ParametersResponse.fromJson(dynamic json) {
+    return ParametersResponse(
+      orderMinimunValue: json['vr_pedido_minimo'] == null
+          ? null
+          : double.tryParse(json['vr_pedido_minimo']),
+      rejectOutOfStockSale: json['autoriza_item_sem_estoque'] == null
+          ? false
+          : json['autoriza_item_sem_estoque'] == 'N',
+      orderShareOption: json['exp_rel_ped_tipo'] as String?,
+      quantityDecimals: json['qtd_casas_decimais_ped'] == null
+          ? 0
+          : int.parse(json['qtd_casas_decimais_ped']),
+      orderNoteRequired: json['obrig_envio_obs_ped'] == null
+          ? false
+          : json['obrig_envio_obs_ped'] == 'S',
     );
   }
 }

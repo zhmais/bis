@@ -141,6 +141,25 @@ class Schema {
     'ALTER TABLE customer ADD phone TEXT;',
     'ALTER TABLE customer ADD email TEXT;',
     'ALTER TABLE \'order\' ADD type TEXT;',
-    'ALTER TABLE \'order\' ADD dateCreated NUMERIC;'
+    'ALTER TABLE \'order\' ADD dateCreated NUMERIC;',
+    '''
+    CREATE TABLE app_settings (
+      id TEXT PRIMARY KEY,
+      port TEXT,
+      host TEXT,
+      loggedIn NUMERIC,
+      token TEXT,
+      representativeId INTEGER,
+      representativeName TEXT,
+      orderMinimunValue REAL,
+      orderNoteRequired NUMERIC,
+      rejectOutOfStockSale NUMERIC,
+      orderShareOption TEXT,
+      quantityDecimals NUMERIC,
+      isSingleCompany NUMERIC);
+    ''',
+    'ALTER TABLE payment_term ADD maximumDiscountPercentage REAL;',
+    'ALTER TABLE product ADD maximumDiscountPercentage REAL;',
+    'ALTER TABLE product ADD minimumPrice REAL;',
   ];
 }

@@ -1,0 +1,269 @@
+import 'package:bis/database/repositories/company_unit_repository.dart';
+import 'package:bis/database/repositories/customer_repository.dart';
+import 'package:bis/database/repositories/order_item_repository.dart';
+import 'package:bis/database/repositories/order_repository.dart';
+import 'package:bis/database/repositories/payment_term_repository.dart';
+import 'package:bis/database/repositories/price_list_repository.dart';
+import 'package:bis/database/repositories/product_brand_repository.dart';
+import 'package:bis/database/repositories/product_family_repository.dart';
+import 'package:bis/database/repositories/product_repository.dart';
+import 'package:bis/extensions/numeric_text_editing_controller.dart';
+import 'package:bis/modules/order_register/order_arguments.dart';
+import 'package:bis/shared/models/company_unit.dart';
+import 'package:bis/shared/models/customer.dart';
+import 'package:bis/shared/models/order.dart';
+import 'package:bis/shared/models/order_item.dart';
+import 'package:bis/shared/models/payment_term.dart';
+import 'package:bis/shared/models/price_list.dart';
+import 'package:bis/shared/models/product.dart';
+import 'package:bis/shared/services/order_service.dart';
+import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:bis/extensions/double_extensions.dart';
+
+class OrderRegisterController {
+  final OrderService orderService = OrderService();
+  final OrderArguments arguments;
+
+  late NumericTextEditingController discountPercentageController;
+
+  Order? _order;
+  Order get order => _order!;
+
+  List<OrderItem>? _items;
+  List<OrderItem> get items => _items!;
+  set items(List<OrderItem> value) => _items = value;
+
+  CompanyUnit? _companyUnit;
+  CompanyUnit get companyUnit => _companyUnit!;
+
+  Customer? _customer;
+  Customer get customer => _customer!;
+
+  PriceList? _priceList;
+  PriceList get priceList => _priceList!;
+
+  PaymentTerm? _paymentTerm;
+  PaymentTerm get paymentTerm => _paymentTerm!;
+
+  late double discountPercentage;
+  late double totalTagPrice;
+  late double totalDiscount;
+  late double total;
+  late bool canEdit;
+  bool loaded = false;
+
+  OrderRegisterController(this.arguments) {
+    _order = arguments.order;
+    discountPercentage = arguments.discountPercentage ?? 0.0;
+    total = arguments.total ?? 0.0;
+    totalTagPrice = arguments.totalTagPrice ?? 0.0;
+    totalDiscount = arguments.totalDiscount ?? 0.0;
+    canEdit = arguments.canEdit ?? true;
+  }
+
+  Future<void> init() async {
+    if (loaded) return;
+
+    discountPercentageController = NumericTextEditingController(
+        text: Utils.currencyFormatTwoDigit(discountPercentage,
+            showSymbol: false));
+
+    _items = await OrderItemRepository.instance.findByOrderId(order.id!);
+    _companyUnit =
+        await CompanyUnitRepository.instance.findById(order.companyUnitId);
+    _customer =
+        await CustomerRepository.instance.findByCustomerId(order.customerId);
+    _priceList =
+        await PriceListRepository.instance.findByPriceListId(order.priceListId);
+
+    _paymentTerm = await PaymentTermRepository.instance
+        .findByPaymentTermId(order.paymentTermId);
+    discountPercentage = _paymentTerm!.discountPercentage;
+    discountPercentageController.text = Utils.decimalFormat(discountPercentage);
+
+    loaded = true;
+  }
+
+  Future<void> addItem(BuildContext context) async {
+    final brands = await ProductBrandRepository.instance
+        .findByCompanyUnitId(companyUnit.id);
+    final families = await ProductFamilyRepository.instance
+        .findByCompanyUnitId(companyUnit.id);
+
+    final arguments = {
+      'companyUnitId': companyUnit.id,
+      'priceListId': priceList.priceListId,
+      'totalOrder': orderService.totalItems(items),
+      'orderDiscountPercentage': discountPercentage,
+      'brands': brands,
+      'families': families
+    };
+
+    final result = await Navigator.pushNamed(context, '/product_search',
+        arguments: arguments) as Map<String, dynamic>?;
+
+    if (result == null) return;
+
+    final product =
+        await ProductRepository.instance.findByProductIdAndPriceListId(
+      result['productId'],
+      priceList.priceListId,
+    );
+
+    final orderItem = OrderItem(
+      orderId: order.id!,
+      productId: product!.productId,
+      productName: product.name,
+      brandName: product.brandName,
+      familyName: product.familyName,
+      quantity: result['quantity'],
+      tagPrice: result['tagPrice'],
+      discountValue: result['discountValue'],
+      salePrice: result['salePrice'],
+    );
+
+    await OrderItemRepository.instance.insert(orderItem);
+    await updateItems();
+    updateTotals();
+  }
+
+  Future<void> editItem(BuildContext context, OrderItem item) async {
+    final product = await ProductRepository.instance
+        .findByProductIdAndPriceListId(
+            item.productId, priceList.priceListId) as Product;
+
+    final arguments = {
+      'name': product.name,
+      'stock': product.stock,
+      'tagPrice': product.tagPrice,
+      'quantity': item.quantity,
+      'salePrice': item.salePrice,
+      'discountPercentage':
+          ((item.discountValue / product.tagPrice) * 100).roundDecimal(2),
+      'discountValue': item.discountValue,
+      'maximumDiscountPercentage': product.maximumDiscountPercentage,
+      'minimumPrice': product.minimumPrice,
+      'totalOrder': orderService.totalItems(items),
+      'orderDiscountPercentage': discountPercentage,
+      'totalItemOrigin': item.salePrice * item.quantity
+    };
+
+    final result =
+        await Navigator.pushNamed(context, '/order_item', arguments: arguments)
+            as Map<String, dynamic>?;
+
+    if (result == null) return;
+
+    item = item.copyWith(
+        quantity: result['quantity'],
+        discountValue: result['discountValue'],
+        salePrice: result['salePrice']);
+    await OrderItemRepository.instance.update(item);
+    await updateItems();
+    updateTotals();
+  }
+
+  Future<void> removeItem(OrderItem item) async {
+    await OrderItemRepository.instance.delete(item);
+    await updateItems();
+    updateTotals();
+  }
+
+  Future<void> updateItems() async {
+    items = await OrderItemRepository.instance.findByOrderId(order.id!);
+  }
+
+  Future<void> cancel(BuildContext context) async {
+    if (order.synced) {
+      Navigator.pop(context);
+      return;
+    }
+
+    AlertDialogWidget.show(
+      context: context,
+      title: 'Cancelar Pedido',
+      message:
+          'Confirma que deseja cancelar o pedido?\nAs informações inseridas até aqui não serão salvas.',
+      negativeActionLabel: 'Não',
+      negativeAction: () => Navigator.pop(context),
+      positiveActionLabel: 'Sim',
+      positiveAction: () async {
+        await OrderRepository.instance.delete(order);
+        for (final item in items)
+          await OrderItemRepository.instance.delete(item);
+        Navigator.popUntil(context, ModalRoute.withName('/orders'));
+      },
+    );
+  }
+
+  Future<void> finish(BuildContext context) async {
+    if (items.isEmpty) {
+      AlertDialogWidget.show(
+          context: context,
+          title: 'Oops',
+          message: 'Adicione produtos ao pedido para prosseguir',
+          positiveActionLabel: 'Ok',
+          positiveAction: () => Navigator.pop(context));
+      return;
+    }
+
+    _order = order.copyWith(
+      discountValue: (orderService.totalItems(items) - total).roundDecimal(2),
+      discountPercentage: discountPercentage.roundDecimal(2),
+      itensCount: items.length,
+      total: total,
+    );
+    await OrderRepository.instance.update(order);
+    await Navigator.pushNamed(context, '/finish_order', arguments: order.id);
+
+    // o pedido é recarregado para não perder a observação
+    _order = await OrderRepository.instance.findById(order.id!);
+  }
+
+  void discountPercentageChanged(BuildContext context, String value) async {
+    final dValue = Utils.parseDouble(value);
+    final maximumDiscountPercentage =
+        paymentTerm.maximumDiscountPercentage ?? 0;
+    if (dValue > maximumDiscountPercentage) {
+      await notifymaximumDiscountPercentageReached(context);
+      discountPercentageController.text =
+          Utils.decimalFormat(maximumDiscountPercentage);
+      return;
+    }
+
+    discountPercentage = dValue;
+    updateTotals();
+  }
+
+  void updateTotals() {
+    updateTotalTagPrice();
+    updateTotalDiscount();
+    updateTotal();
+  }
+
+  void updateTotal() => total = orderService.total(items, discountPercentage);
+
+  void updateTotalTagPrice() =>
+      totalTagPrice = orderService.totalTagPrice(items);
+
+  void updateTotalDiscount() =>
+      totalDiscount = orderService.totalDiscount(items, discountPercentage);
+
+  Future<void> share(BuildContext context, {String? shareType}) async =>
+      await orderService.share(
+          context, order, items, customer, companyUnit, priceList, paymentTerm);
+
+  Future<void> notifymaximumDiscountPercentageReached(
+      BuildContext context) async {
+    AlertDialogWidget.show(
+        context: context,
+        title: 'Desconto',
+        message:
+            'O desconto máximo permitido é de ${Utils.decimalFormat(paymentTerm.maximumDiscountPercentage)}%',
+        positiveActionLabel: 'Ok',
+        positiveAction: () => Navigator.pop(context));
+  }
+}

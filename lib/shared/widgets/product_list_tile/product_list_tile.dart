@@ -1,6 +1,7 @@
 import 'package:bis/shared/models/product.dart';
-import 'package:bis/shared/themes/app_colors.dart';
+import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/themes/app_symbols.dart';
+import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:flutter/material.dart';
 
@@ -16,129 +17,125 @@ class ProductListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 8),
-          child: ListTile(
-            title: Text(
-              '${product.id} ${AppSymbols.bullet} ${product.name}',
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${product.productId} ${AppSymbols.bullet} ${product.name}',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
+              style: TextStyles.listTitle,
             ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Column(
-                children: [
-                  Row(
+            SizedBox(height: 2),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Marca',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.paoloVeroneseGreen,
-                              ),
-                            ),
-                            Text(product.brandName),
-                          ],
-                        ),
+                      Text(
+                        'Marca',
+                        style: TextStyles.listLabel,
                       ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Família',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.paoloVeroneseGreen,
-                              ),
-                            ),
-                            Text(product.familyName)
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Estoque',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.paoloVeroneseGreen,
-                              ),
-                            ),
-                            Text('${product.stock}')
-                          ],
-                        ),
+                      Text(
+                        product.brandName,
+                        style: TextStyles.listContent,
                       ),
                     ],
                   ),
-                  SizedBox(height: 4),
-                  Row(
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Preço de Tabela',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.paoloVeroneseGreen,
-                              ),
-                            ),
-                            Text(Utils.currencyFormatTwoDigit(product.tagPrice))
-                          ],
-                        ),
+                      Text(
+                        'Família',
+                        style: TextStyles.listLabel,
                       ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Valor de Desconto',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.paoloVeroneseGreen,
-                              ),
-                            ),
-                            Text(Utils.currencyFormatTwoDigit(
-                                product.discountValue))
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Preço com Desconto',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.paoloVeroneseGreen,
-                              ),
-                            ),
-                            Text(Utils.currencyFormatTwoDigit(
-                                product.tagPrice - product.discountValue))
-                          ],
-                        ),
-                      ),
+                      Text(
+                        product.familyName,
+                        style: TextStyles.listContent,
+                      )
                     ],
                   ),
-                ],
-              ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Estoque',
+                        style: TextStyles.listLabel,
+                      ),
+                      Text(
+                        Utils.decimalFormat(product.stock,
+                            decimals: Settings.instance.quantityDecimals),
+                        style: TextStyles.listContent,
+                      )
+                    ],
+                  ),
+                ),
+              ],
             ),
-            onTap: onTap,
-          ),
+            SizedBox(height: 2),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Preço de Tabela',
+                        style: TextStyles.listLabel,
+                      ),
+                      Text(
+                        Utils.currencyFormatTwoDigit(product.tagPrice),
+                        style: TextStyles.listContent,
+                      )
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Desconto',
+                        style: TextStyles.listLabel,
+                      ),
+                      Text(
+                        Utils.currencyFormatTwoDigit(product.discountValue),
+                        style: TextStyles.listContent,
+                      )
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Preço Final',
+                        style: TextStyles.listLabel,
+                      ),
+                      Text(
+                        Utils.currencyFormatTwoDigit(
+                            product.tagPrice - product.discountValue),
+                        style: TextStyles.listContent,
+                      )
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

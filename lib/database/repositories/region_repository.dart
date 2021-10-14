@@ -15,6 +15,19 @@ class RegionRepository {
         : [];
   }
 
+  Future<List<Region>> query(String? query) async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db.query(
+      tableName,
+      where: 'name LIKE ?',
+      whereArgs: ['%${query ?? ''}%'],
+      orderBy: 'name',
+    );
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => Region.fromMap(e)).toList()
+        : [];
+  }
+
   Future<Region?> findById(int id) async {
     final db = await DBProvider.instance.database;
     final queryResult =

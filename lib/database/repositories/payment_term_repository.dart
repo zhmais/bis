@@ -63,8 +63,8 @@ class PaymentTermRepository {
 
       for (final pt in paymentTerms) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, paymentTermId, name, discountPercentage, mediumTerm) '
-            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND paymentTermId = ?), ?, ?, ?, ?, ?);',
+            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, paymentTermId, name, discountPercentage, maximumDiscountPercentage, mediumTerm) '
+            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND paymentTermId = ?), ?, ?, ?, ?, ?, ?);',
             [
               pt.companyUnitId,
               pt.paymentTermId,
@@ -72,6 +72,7 @@ class PaymentTermRepository {
               pt.paymentTermId,
               pt.name,
               pt.discountPercentage,
+              pt.maximumDiscountPercentage,
               pt.mediumTerm
             ]);
       }

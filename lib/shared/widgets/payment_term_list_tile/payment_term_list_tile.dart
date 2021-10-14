@@ -1,6 +1,5 @@
 import 'package:bis/shared/models/payment_term.dart';
-import 'package:bis/shared/themes/app_colors.dart';
-import 'package:bis/shared/themes/app_symbols.dart';
+import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
 class PaymentTermListTile extends StatelessWidget {
@@ -15,44 +14,55 @@ class PaymentTermListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-        isThreeLine: true,
-        title: Text(
-            '${paymentTerm.paymentTermId} ${AppSymbols.bullet} ${paymentTerm.name}'),
-        subtitle: Row(
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Prazo Médio',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.paoloVeroneseGreen,
-                    ),
-                  ),
-                  Text('${paymentTerm.mediumTerm} dias')
-                ],
-              ),
+            Text(
+              '${paymentTerm.paymentTermId} - ${paymentTerm.name}',
+              style: TextStyles.listTitle,
             ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Desconto ',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.paoloVeroneseGreen,
-                    ),
+            SizedBox(height: 2),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Prazo Médio',
+                        style: TextStyles.listLabel,
+                      ),
+                      Text(
+                        '${paymentTerm.mediumTerm} dias',
+                        style: TextStyles.listContent,
+                      )
+                    ],
                   ),
-                  Text('${paymentTerm.discountPercentage}%')
-                ],
-              ),
-            )
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Desconto ',
+                        style: TextStyles.listLabel,
+                      ),
+                      Text(
+                        '${paymentTerm.discountPercentage}%',
+                        style: TextStyles.listContent,
+                      )
+                    ],
+                  ),
+                )
+              ],
+            ),
           ],
         ),
-        onTap: onTap);
+      ),
+    );
   }
 }

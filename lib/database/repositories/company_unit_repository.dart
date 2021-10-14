@@ -5,20 +5,27 @@ import 'package:bis/shared/models/company_unit.dart';
 class CompanyUnitRepository {
   CompanyUnitRepository._();
   static final CompanyUnitRepository instance = CompanyUnitRepository._();
-  final String tableName = 'company_unit';
+  final String table = 'company_unit';
 
   Future<List<CompanyUnit>> all() async {
     final db = await DBProvider.instance.database;
-    var queryResult = await db.query(tableName, orderBy: 'fantasyName');
+    var queryResult = await db.query(table, orderBy: 'fantasyName');
     return queryResult.isNotEmpty
         ? queryResult.map((e) => CompanyUnit.fromMap(e)).toList()
         : [];
   }
 
+  Future<CompanyUnit?> getSingle() async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db.query(table);
+    return queryResult.isNotEmpty
+        ? CompanyUnit.fromMap(queryResult.single)
+        : null;
+  }
+
   Future<CompanyUnit?> findById(int id) async {
     final db = await DBProvider.instance.database;
-    final queryResult =
-        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    final queryResult = await db.query(table, where: 'id = ?', whereArgs: [id]);
     return queryResult.isNotEmpty
         ? CompanyUnit.fromMap(queryResult.single)
         : null;
@@ -27,7 +34,7 @@ class CompanyUnitRepository {
   Future<List<CompanyUnit>> query(
       {int? id, String? socialName, String? fantasyName}) async {
     final db = await DBProvider.instance.database;
-    final queryResult = await db.query(tableName,
+    final queryResult = await db.query(table,
         where: 'id = ? OR socialName LIKE ? OR fantasyName LIKE ?',
         whereArgs: [
           id ?? '',
@@ -48,14 +55,14 @@ class CompanyUnitRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
 
-      batch.delete(tableName,
+      batch.delete(table,
           where:
               'id NOT IN (${companyUnits.map((e) => '\'${e.id}\'').toSet().join(', ')})');
 
       for (final u in companyUnits) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, socialName, fantasyName, document) '
-            'VALUES ((SELECT id FROM $tableName WHERE id = ?), ?, ?, ?);',
+            'INSERT OR REPLACE INTO $table (id, socialName, fantasyName, document) '
+            'VALUES ((SELECT id FROM $table WHERE id = ?), ?, ?, ?);',
             [u.id, u.socialName, u.fantasyName, u.document]);
       }
       await batch.commit(noResult: true);

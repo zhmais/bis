@@ -19,7 +19,7 @@ class SaleListTile extends StatelessWidget {
             '${order.orderId} - ${order.partnerName}',
             style: TextStyles.listTitle,
           ),
-          SizedBox(height: 8),
+          SizedBox(height: 4),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart';
 import 'package:intl/intl.dart';
+import 'package:http/http.dart' as http;
 
 class GetOrders {
   static Future<GetOrderResponse> execute(
@@ -14,22 +14,23 @@ class GetOrders {
     DateTime? initDate,
     DateTime? finalDate,
   ) async {
-    final settings = await api.settings;
-    final user = await api.user;
+    final url = '${api.host}${api.port}/bis_painel/api/pedidos?'
+            'id_rep=${api.representativeId}' +
+        (companyUnitId == null ? '' : '&unidade=$companyUnitId') +
+        (customerId == null ? '' : '&id_cliente=$customerId') +
+        (type == null ? '' : '&tipo_movimento=$type') +
+        (initDate == null
+            ? ''
+            : '&dt_inicial=${DateFormat('dd-MM-yyyy').format(initDate)}') +
+        (finalDate == null
+            ? ''
+            : '&dt_final=${DateFormat('dd-MM-yyyy').format(finalDate)}');
 
-    final port = settings.port.isEmpty ? '' : ':${settings.port}';
-    final url = '${settings.host}$port/bis_painel/api/pedidos?'
-        'id_rep=${user.representativeId}&'
-        'unidade=${companyUnitId ?? ''}&'
-        'id_cliente=${customerId ?? ''}&'
-        'tipo_movimento=${type ?? ''}&'
-        'dt_inicial=${initDate == null ? '' : DateFormat('dd-MM-yyyy').format(initDate)}&'
-        'dt_final=${finalDate == null ? '' : DateFormat('dd-MM-yyyy').format(finalDate)}&';
     final uri = Uri.parse(url);
 
     try {
       final response = await http
-          .get(uri, headers: {'token': user.token})
+          .get(uri, headers: {'token': api.token})
           .timeout(api.timeout)
           .catchError((e) {
             throw e;

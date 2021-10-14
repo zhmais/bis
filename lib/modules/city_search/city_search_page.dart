@@ -1,9 +1,11 @@
 import 'dart:io';
 
-import 'package:bis/shared/bloc/cities_bloc.dart';
+import 'package:bis/modules/city_search/city_search_controller.dart';
 import 'package:bis/shared/models/city.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/city_list_tile/city_list_tile.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -17,51 +19,45 @@ class CitySearchPage extends StatefulWidget {
 }
 
 class _CitySearchPageState extends State<CitySearchPage> {
-  final citiesBloc = CitiesBloc();
-  final queryController = TextEditingController();
+  final controller = CitySearchController();
 
   @override
   void initState() {
-    citiesBloc.query(uf: widget.uf);
+    controller.query(uf: widget.uf);
     super.initState();
   }
 
   @override
   void dispose() {
-    citiesBloc.closeStream();
+    controller.closeStream();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Cidade'),
-      ),
+      appBar: AppBarWidget(title: 'Cidades'),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
             child: Stack(alignment: Alignment.bottomRight, children: [
               TextField(
-                controller: queryController,
+                controller: controller.queryController,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(hintText: 'Nome'),
                 onSubmitted: (value) =>
-                    citiesBloc.query(uf: widget.uf, query: value),
+                    controller.query(uf: widget.uf, query: value),
               ),
               IconButton(
-                onPressed: () {
-                  queryController.text = '';
-                  citiesBloc.query(uf: widget.uf);
-                },
+                onPressed: () => controller.clearSearch(widget.uf),
                 icon: AppIcons.clearSearch,
               )
             ]),
           ),
           Expanded(
             child: StreamBuilder<List<City>?>(
-              stream: citiesBloc.stream,
+              stream: controller.stream,
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
                   return snapshot.data?.isNotEmpty ?? true
@@ -69,9 +65,9 @@ class _CitySearchPageState extends State<CitySearchPage> {
                           itemCount: snapshot.data?.length ?? 0,
                           separatorBuilder: (_, __) => HorizontalDivider(),
                           itemBuilder: (context, index) {
-                            final e = snapshot.data?[index];
-                            return ListTile(
-                              title: Text(e?.name ?? ''),
+                            final e = snapshot.data?[index] as City;
+                            return CityListTile(
+                              city: e,
                               onTap: () => Navigator.pop(context, e),
                             );
                           })

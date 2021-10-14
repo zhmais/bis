@@ -1,0 +1,348 @@
+import 'dart:io';
+
+import 'package:bis/modules/customer_register/customer_register_controller.dart';
+import 'package:bis/shared/models/customer.dart';
+import 'package:bis/shared/themes/app_colors.dart';
+import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
+import 'package:easy_mask/easy_mask.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+class CustomerRegisterPage extends StatefulWidget {
+  final Customer? customer;
+  const CustomerRegisterPage({Key? key, this.customer}) : super(key: key);
+
+  @override
+  _CustomerRegisterPageState createState() =>
+      _CustomerRegisterPageState(customer);
+}
+
+class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
+  final Customer? customer;
+  final controller = CustomerRegisterController();
+
+  _CustomerRegisterPageState(this.customer);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBarWidget(title: 'Cadastro de Cliente'),
+      body: FutureBuilder(
+          future: controller.init(customer),
+          builder: (_, snapshot) {
+            if (snapshot.hasData) {
+              return SingleChildScrollView(
+                child: Form(
+                  key: controller.formKey,
+                  child: Container(
+                    margin: EdgeInsets.all(18),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextFormField(
+                          controller: controller.socialNameController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.text,
+                          textInputAction: TextInputAction.next,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'Razão social',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                          validator: (value) =>
+                              controller.socialNameValidator(value),
+                        ),
+                        TextFormField(
+                          controller: controller.fantasyNameController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.text,
+                          textInputAction: TextInputAction.next,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'Nome fantasia',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                          validator: (value) =>
+                              controller.fantasyNameValidator(value),
+                        ),
+                        TextFormField(
+                          controller: controller.documentController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.next,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'CNPJ / CPF',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                          inputFormatters: [
+                            TextInputMask(
+                                mask: ['999.999.999-99', '99.999.999/9999-99'])
+                          ],
+                          validator: (value) =>
+                              controller.documentValidator(value),
+                        ),
+                        TextFormField(
+                          controller: controller.estateRegistrationController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.visiblePassword,
+                          textInputAction: TextInputAction.next,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'Inscrição Estadual',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                        ),
+                        TextFormField(
+                          controller: controller.phoneNumberController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.next,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'Telefone',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                          inputFormatters: [
+                            TextInputMask(
+                                mask: ['(99) 9999-9999', '(99) 9 9999-9999'])
+                          ],
+                          validator: (value) =>
+                              controller.phoneNumberValidator(value),
+                        ),
+                        TextFormField(
+                          controller: controller.emailAddressController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'Email',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                        ),
+                        TextFormField(
+                          controller: controller.zipCodeController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.next,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'CEP',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                          inputFormatters: [TextInputMask(mask: '99999-999')],
+                          validator: (value) =>
+                              controller.zipCodeValidator(value),
+                        ),
+                        TextFormField(
+                          controller: controller.addressController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.text,
+                          textInputAction: TextInputAction.next,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'Logradouro',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                          validator: (value) =>
+                              controller.addressValidator(value),
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextFormField(
+                                controller: controller.addressNumberController,
+                                style: TextStyles.input,
+                                keyboardType: TextInputType.number,
+                                textInputAction: TextInputAction.next,
+                                enabled: controller.canEdit &&
+                                    !controller.addressNoNumber,
+                                decoration: InputDecoration(
+                                  labelText: 'Número',
+                                  floatingLabelBehavior:
+                                      FloatingLabelBehavior.always,
+                                ),
+                                validator: (value) =>
+                                    controller.addressNumberValidator(value),
+                              ),
+                            ),
+                            Expanded(
+                              child: CheckboxListTile(
+                                title: Text('Sem número'),
+                                value: controller.addressNoNumber,
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                onChanged: controller.canEdit
+                                    ? (value) {
+                                        controller
+                                            .toggleAddressNoNumber(value!);
+                                        setState(() {});
+                                      }
+                                    : null,
+                              ),
+                            )
+                          ],
+                        ),
+                        TextFormField(
+                          controller: controller.complementController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.text,
+                          textInputAction: TextInputAction.next,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'Complemento',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                          validator: (value) =>
+                              controller.complementValidator(value),
+                        ),
+                        TextFormField(
+                          controller: controller.neighbornhoodController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.text,
+                          textInputAction: TextInputAction.next,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'Bairro',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                          validator: (value) =>
+                              controller.neighborhoodValidator(value),
+                        ),
+                        GestureDetector(
+                          onTap: controller.canEdit
+                              ? () async {
+                                  await controller.searchEstate(context);
+                                  setState(() {});
+                                }
+                              : null,
+                          child: TextFormField(
+                            controller: controller.estateController,
+                            enabled: false,
+                            style: TextStyles.input,
+                            decoration: InputDecoration(
+                              labelText: 'Estado',
+                              floatingLabelBehavior:
+                                  FloatingLabelBehavior.always,
+                              errorStyle: TextStyle(
+                                  color: Theme.of(context).errorColor),
+                            ),
+                            validator: (_) =>
+                                controller.estateValidator(controller.estate),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: controller.canEdit
+                              ? () async {
+                                  await controller.searchCity(context);
+                                  setState(() {});
+                                }
+                              : null,
+                          child: TextFormField(
+                            controller: controller.cityController,
+                            enabled: false,
+                            style: TextStyles.input,
+                            decoration: InputDecoration(
+                              labelText: 'Cidade',
+                              floatingLabelBehavior:
+                                  FloatingLabelBehavior.always,
+                              errorStyle: TextStyle(
+                                  color: Theme.of(context).errorColor),
+                            ),
+                            validator: (_) =>
+                                controller.cityValidator(controller.city),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: controller.canEdit
+                              ? () async {
+                                  await controller.searchGroup(context);
+                                  setState(() {});
+                                }
+                              : null,
+                          child: TextFormField(
+                            controller: controller.groupController,
+                            enabled: false,
+                            style: TextStyles.input,
+                            decoration: InputDecoration(
+                              labelText: 'Grupo',
+                              floatingLabelBehavior:
+                                  FloatingLabelBehavior.always,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: controller.canEdit
+                              ? () async {
+                                  await controller.searchRegion(context);
+                                  setState(() {});
+                                }
+                              : null,
+                          child: TextFormField(
+                            controller: controller.regionController,
+                            enabled: false,
+                            style: TextStyles.input,
+                            decoration: InputDecoration(
+                              labelText: 'Região',
+                              floatingLabelBehavior:
+                                  FloatingLabelBehavior.always,
+                            ),
+                          ),
+                        ),
+                        TextFormField(
+                          controller: controller.noteController,
+                          style: TextStyles.input,
+                          keyboardType: TextInputType.multiline,
+                          textInputAction: TextInputAction.done,
+                          minLines: 1,
+                          maxLines: 10,
+                          enabled: controller.canEdit,
+                          decoration: InputDecoration(
+                            labelText: 'Observação',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            } else {
+              return Container(
+                child: Center(
+                  child: Platform.isIOS
+                      ? CupertinoActivityIndicator(radius: 22)
+                      : CircularProgressIndicator(),
+                ),
+              );
+            }
+          }),
+      bottomNavigationBar: Visibility(
+        visible: customer == null,
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: AppColors.stroke,
+              ),
+              SetLabelButtons(
+                enableSecondaryColor: true,
+                labelPrimary: "Cancelar",
+                onTapPrimary: () => Navigator.pop(context),
+                labelSecondary: "Salvar",
+                onTapSecondary: () async => controller.save(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

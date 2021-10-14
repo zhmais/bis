@@ -34,6 +34,7 @@ class ProductRepository {
   Future<List<Product>> query({
     required int companyUnitId,
     required int priceListId,
+    int? productId,
     String? name,
     String? brandName,
     String? familyName,
@@ -41,7 +42,8 @@ class ProductRepository {
     final db = await DBProvider.instance.database;
 
     var queryResult = await db.query(tableName,
-        where: 'companyUnitId = ? AND priceListId = ? AND name LIKE ? '
+        where:
+            '(companyUnitId = ? AND priceListId = ?) AND (productId = ? OR name LIKE ?) '
             'AND ((? = \'\''
             ') OR (brandname = ?)) '
             'AND ((? = \'\''
@@ -49,6 +51,7 @@ class ProductRepository {
         whereArgs: [
           companyUnitId,
           priceListId,
+          productId ?? '',
           '%$name%',
           brandName ?? '',
           brandName ?? '',
@@ -82,7 +85,9 @@ class ProductRepository {
           'stock': product.stock,
           'tagPrice': product.tagPrice,
           'discountValue': product.discountValue,
-          'discountPercentage': product.discountPercentage
+          'discountPercentage': product.discountPercentage,
+          'maximumDiscountPercentage': product.maximumDiscountPercentage,
+          'minimumPrice': product.minimumPrice,
         });
       }
       await batch.commit(noResult: true);

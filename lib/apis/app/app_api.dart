@@ -13,18 +13,13 @@ import 'package:bis/apis/app/methods/post_customer.dart';
 import 'package:bis/apis/app/methods/get_regions.dart';
 import 'package:bis/apis/app/methods/get_estates.dart';
 import 'package:bis/apis/app/methods/post_order.dart';
-import 'package:bis/database/repositories/settings_repository.dart';
-import 'package:bis/shared/models/settings.dart';
-import 'package:bis/shared/models/user_model.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:bis/shared/settings.dart';
 
 class AppApi {
   final timeout = Duration(seconds: 60);
 
   AppApi._();
   static final AppApi instance = AppApi._();
-
-  Settings? _settings;
 
   // Login
   Future<LoginResponse> login(String user, String password) async =>
@@ -106,16 +101,9 @@ class AppApi {
         finalDate,
       );
 
-  Future<UserModel> get user async {
-    final instance = await SharedPreferences.getInstance();
-    final json = instance.get('user') as String;
-    return UserModel.fromJson(json);
-  }
-
-  Future<Settings> get settings async {
-    if (_settings == null) _settings = await SettingsRepository.instance.get();
-    return _settings!;
-  }
-
-  void updateSettings(Settings settings) => _settings = settings;
+  int get representativeId => Settings.instance.representativeId!;
+  String get token => Settings.instance.token;
+  String get host => Settings.instance.host;
+  String get port =>
+      Settings.instance.port.isEmpty ? '' : ':${Settings.instance.port}';
 }

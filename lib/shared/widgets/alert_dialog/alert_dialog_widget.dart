@@ -52,7 +52,7 @@ class AlertDialogWidget extends StatelessWidget {
           child: Text(negativeActionLabel!,
               style: TextStyle(color: AppColors.heading))));
     }
-    actions.add(TextButton(
+    actions.add(ElevatedButton(
         onPressed: positiveAction, child: Text(positiveActionLabel)));
 
     return actions;

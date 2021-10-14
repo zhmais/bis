@@ -1,4 +1,5 @@
 import 'package:bis/shared/models/order_type.dart';
+import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:flutter/material.dart';
 
@@ -10,9 +11,7 @@ class OrderTypeSearchPage extends StatelessWidget {
     final types = OrderType.types();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Tipo de Moviumento'),
-      ),
+      appBar: AppBarWidget(title: 'Tipos de Movimento'),
       body: ListView.separated(
           itemCount: types.length,
           separatorBuilder: (_, __) => HorizontalDivider(),

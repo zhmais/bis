@@ -1,20 +1,16 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
+import 'package:http/http.dart' as http;
 
 class GetProducts {
   static Future<List<GetProductResponse>> execute(
       {required AppApi api, int? companyUnitId, int? priceListId}) async {
-    final settings = await api.settings;
-    final user = await api.user;
-
-    final port = settings.port.isEmpty ? '' : ':${settings.port}';
     final url =
-        '${settings.host}$port/bis_painel/api/produtos?unidade=${companyUnitId ?? ''}&id_table=${priceListId ?? ''}';
+        '${api.host}${api.port}/bis_painel/api/produtos?unidade=${companyUnitId ?? ''}&id_table=${priceListId ?? ''}';
     final uri = Uri.parse(url);
 
     final response = await http
-        .get(uri, headers: {'token': user.token})
+        .get(uri, headers: {'token': api.token})
         .timeout(api.timeout)
         .catchError((e) {
           throw e;
@@ -44,6 +40,9 @@ class GetProductResponse {
   final double tagPrice;
   final double discountValue;
   final double discountPercentage;
+  final double? maximumDiscountPercentage;
+  final double? minimumPrice;
+
   GetProductResponse({
     required this.companyUnitId,
     required this.productId,
@@ -57,6 +56,8 @@ class GetProductResponse {
     required this.tagPrice,
     required this.discountValue,
     required this.discountPercentage,
+    required this.minimumPrice,
+    required this.maximumDiscountPercentage,
   });
 
   factory GetProductResponse.fromJson(Map<String, dynamic> json) {
@@ -73,6 +74,12 @@ class GetProductResponse {
       tagPrice: double.parse(json['preco_tabela']),
       discountValue: double.parse(json['vlr_desc']),
       discountPercentage: double.parse(json['perc_desc']),
+      minimumPrice: json['preco_liquido'] == null
+          ? null
+          : double.tryParse(json['preco_liquido']),
+      maximumDiscountPercentage: json['perc_desc_max'] == null
+          ? null
+          : double.tryParse(json['perc_desc_max']),
     );
   }
 }

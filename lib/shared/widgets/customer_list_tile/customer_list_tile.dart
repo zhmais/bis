@@ -1,5 +1,5 @@
 import 'package:bis/shared/models/customer.dart';
-import 'package:bis/shared/themes/app_symbols.dart';
+import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
 class CustomerListTile extends StatelessWidget {
@@ -14,17 +14,30 @@ class CustomerListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-        isThreeLine: true,
-        title: Text(
-            '${customer.customerId ?? customer.id} ${AppSymbols.bullet} ${customer.fantasyName}'),
-        subtitle: Column(
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(customer.socialName),
-            Text('${customer.cityName} / ${customer.uf}'),
+            Text(
+              '${customer.customerId ?? customer.id} - ${customer.fantasyName}',
+              style: TextStyles.listTitle,
+            ),
+            SizedBox(height: 2),
+            Text(
+              customer.socialName,
+              style: TextStyles.listContent,
+            ),
+            SizedBox(height: 2),
+            Text(
+              '${customer.cityName} / ${customer.uf}',
+              style: TextStyles.listContent,
+            ),
           ],
         ),
-        onTap: onTap);
+      ),
+    );
   }
 }

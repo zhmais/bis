@@ -1,6 +1,16 @@
+import 'package:bis/shared/settings.dart';
 import 'package:intl/intl.dart';
 
 class Utils {
+  static String currencyFormat(dynamic value, {bool showSymbol = true}) {
+    return NumberFormat.currency(
+      locale: 'pt_BR',
+      name: '',
+      symbol: showSymbol ? 'R\$' : '',
+      decimalDigits: Settings.instance.currencyDecimals,
+    ).format(value);
+  }
+
   static String currencyFormatTwoDigit(dynamic value,
       {bool showSymbol = true}) {
     return NumberFormat.currency(
@@ -29,7 +39,7 @@ class Utils {
     ).format(value).trim();
   }
 
-  static double toDouble(String value) {
+  static double parseDouble(String value) {
     value = value.replaceAll('.', '');
     value = value.replaceAll(',', '.');
     return double.parse(value);

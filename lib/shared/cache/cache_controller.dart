@@ -1,5 +1,6 @@
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/get_products.dart';
+import 'package:bis/database/repositories/app_settings_repository.dart';
 import 'package:bis/database/repositories/city_repository.dart';
 import 'package:bis/database/repositories/company_unit_repository.dart';
 import 'package:bis/database/repositories/customer_repository.dart';
@@ -12,6 +13,7 @@ import 'package:bis/database/repositories/product_repository.dart';
 import 'package:bis/database/repositories/region_repository.dart';
 import 'package:bis/database/repositories/estate_repository.dart';
 import 'package:bis/shared/models/customer.dart';
+import 'package:bis/shared/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock/wakelock.dart';
 
@@ -56,10 +58,7 @@ class CacheController {
       Duration(hours: 12); // twice a day
 
   Future<void> updateCache() async {
-    final instance = await SharedPreferences.getInstance();
-    if (!instance.containsKey('user')) {
-      return;
-    }
+    if (!Settings.instance.loggedIn) return;
 
     final timeStarted = DateTime.now();
 
@@ -81,6 +80,10 @@ class CacheController {
     final difference = timeFinished.difference(timeStarted);
     print(
         'time to first load: ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
+  }
+
+  Future<void> clearData() async {
+    // TODO: limpar a base de dados, exceto app_settings. Método será invocado quando usuário sair da sessão
   }
 
   Future<void> _updateStates() async {
@@ -180,6 +183,11 @@ class CacheController {
       final companyUnits = await AppApi.instance.getCompanyUnits();
       await CompanyUnitRepository.instance.batchUpdateData(companyUnits);
       await _setLastUpdatedAt(_companyUnitsLastUpdatedAtKey);
+
+      var settings = await AppSettingsRepository.instance.get();
+      settings = settings!.copyWith(isSingleCompany: companyUnits.length == 1);
+      await AppSettingsRepository.instance.update(settings);
+      Settings.instance.replaceWithAppSettings(settings);
     } catch (e) {
       print('Não foi possível atualizar as unidades: $e');
     }

@@ -1,20 +1,16 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
+import 'package:http/http.dart' as http;
 
 class GetCities {
   static Future<List<GetCityResponse>> execute(
       {required AppApi api, String? uf}) async {
-    final settings = await api.settings;
-    final user = await api.user;
-
-    final port = settings.port.isEmpty ? '' : ':${settings.port}';
     final url =
-        '${settings.host}$port/bis_painel/api/municipios?uf=${uf ?? ''}';
+        '${api.host}${api.port}/bis_painel/api/municipios?uf=${uf ?? ''}';
     final uri = Uri.parse(url);
 
     final response = await http
-        .get(uri, headers: {'token': user.token})
+        .get(uri, headers: {'token': api.token})
         .timeout(api.timeout)
         .catchError((e) {
           throw e;

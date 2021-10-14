@@ -39,7 +39,8 @@ dependencies:
   sqflite: ^2.0.0+3
   sqflite_migration: ^0.3.0
   wakelock: ^0.5.3+3
-  bloc: ^7.2.1
+  uuid: ^3.0.5
+  pdf: ^3.6.0
   
   dropdown_search: ^0.6.3
   future_progress_dialog: ^0.2.0

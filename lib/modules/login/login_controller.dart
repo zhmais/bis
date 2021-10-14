@@ -1,7 +1,8 @@
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/login.dart';
-import 'package:bis/shared/auth/auth_controller.dart';
-import 'package:bis/shared/models/user_model.dart';
+import 'package:bis/database/repositories/app_settings_repository.dart';
+import 'package:bis/shared/models/app_settings.dart';
+import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:flutter/material.dart';
@@ -27,12 +28,12 @@ class LoginController {
     }
 
     try {
-      final response = await FutureProgressDialogWidget.show(
+      final result = await FutureProgressDialogWidget.show(
           context,
           AppApi.instance.login(
               userController.text, passwordController.text)) as LoginResponse;
 
-      if (!response.success) {
+      if (!result.success) {
         await AlertDialogWidget.show(
             context: context,
             title: 'Oops',
@@ -42,10 +43,21 @@ class LoginController {
         return;
       }
 
-      final user = UserModel(
-          representativeId: userController.text, token: response.token!);
-      final authController = AuthController();
-      await authController.saveUser(user);
+      var settings = await AppSettingsRepository.instance.get() as AppSettings;
+      settings = settings.copyWith(
+        representativeId: result.representativeId,
+        representativeName: result.representativeName,
+        token: result.token,
+        orderMinimunValue: result.parameters?.orderMinimunValue,
+        orderNoteRequired: result.parameters?.orderNoteRequired,
+        orderShareOption: result.parameters?.orderShareOption,
+        quantityDecimals: result.parameters?.quantityDecimals,
+        rejectOutOfStockSale: result.parameters?.rejectOutOfStockSale,
+        loggedIn: true,
+      );
+
+      await AppSettingsRepository.instance.update(settings);
+      Settings.instance.replaceWithAppSettings(settings);
 
       Navigator.pushReplacementNamed(context, '/home');
     } catch (e) {

@@ -1,10 +1,12 @@
 import 'dart:io';
 
-import 'package:bis/shared/bloc/estates_bloc.dart';
+import 'package:bis/modules/estate_search/estate_search_controller.dart';
 import 'package:bis/shared/models/estate.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
-import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
+import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/divider/list_divider.dart';
+import 'package:bis/shared/widgets/estate_list_tile/estate_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -16,60 +18,54 @@ class EstateSearchPage extends StatefulWidget {
 }
 
 class _EstateSearchPageState extends State<EstateSearchPage> {
-  final estateBloc = EstatesBloc();
-  final queryController = TextEditingController();
+  final controller = EstateSearchController();
 
   @override
   void initState() {
-    estateBloc.query();
+    controller.query();
     super.initState();
   }
 
   @override
   void dispose() {
-    estateBloc.closeStream();
+    controller.closeStream();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Estado'),
-      ),
+      appBar: AppBarWidget(title: 'Estados'),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
             child: Stack(alignment: Alignment.bottomRight, children: [
               TextField(
-                controller: queryController,
+                controller: controller.queryController,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(hintText: 'UF ou nome'),
-                onSubmitted: (value) => estateBloc.query(query: value),
+                onSubmitted: (value) => controller.query(query: value),
               ),
               IconButton(
-                onPressed: () {
-                  queryController.text = '';
-                  estateBloc.query();
-                },
+                onPressed: () => controller.clearSearch(),
                 icon: AppIcons.clearSearch,
               )
             ]),
           ),
           Expanded(
             child: StreamBuilder<List<Estate>?>(
-              stream: estateBloc.stream,
+              stream: controller.stream,
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
                   return snapshot.data?.isNotEmpty ?? true
                       ? ListView.separated(
                           itemCount: snapshot.data?.length ?? 0,
-                          separatorBuilder: (_, __) => HorizontalDivider(),
+                          separatorBuilder: (_, __) => ListSeparator(),
                           itemBuilder: (context, index) {
-                            final e = snapshot.data?[index];
-                            return ListTile(
-                              title: Text(e?.name ?? ''),
+                            final e = snapshot.data?[index] as Estate;
+                            return EstateListTile(
+                              estate: e,
                               onTap: () => Navigator.pop(context, e),
                             );
                           })

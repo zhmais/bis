@@ -12,6 +12,9 @@ class Product {
   final double tagPrice;
   final double discountValue;
   final double discountPercentage;
+  final double? maximumDiscountPercentage;
+  final double? minimumPrice;
+
   Product({
     required this.id,
     required this.companyUnitId,
@@ -24,6 +27,8 @@ class Product {
     required this.tagPrice,
     required this.discountValue,
     required this.discountPercentage,
+    required this.maximumDiscountPercentage,
+    required this.minimumPrice,
   });
 
   Product copyWith({
@@ -38,6 +43,8 @@ class Product {
     double? tagPrice,
     double? discountValue,
     double? discountPercentage,
+    double? maximumDiscountPercentage,
+    double? minimumPrice,
   }) {
     return Product(
       id: id ?? this.id,
@@ -51,6 +58,9 @@ class Product {
       tagPrice: tagPrice ?? this.tagPrice,
       discountValue: discountValue ?? this.discountValue,
       discountPercentage: discountPercentage ?? this.discountPercentage,
+      maximumDiscountPercentage:
+          maximumDiscountPercentage ?? this.maximumDiscountPercentage,
+      minimumPrice: minimumPrice ?? this.minimumPrice,
     );
   }
 
@@ -67,6 +77,8 @@ class Product {
       'tagPrice': tagPrice,
       'discountValue': discountValue,
       'discountPercentage': discountPercentage,
+      'maximumDiscountPercentage': maximumDiscountPercentage,
+      'minimumPrice': minimumPrice,
     };
   }
 
@@ -83,6 +95,8 @@ class Product {
       tagPrice: map['tagPrice'],
       discountValue: map['discountValue'],
       discountPercentage: map['discountPercentage'],
+      maximumDiscountPercentage: map['maximumDiscountPercentage'],
+      minimumPrice: map['minimumPrice'],
     );
   }
 
@@ -93,7 +107,7 @@ class Product {
 
   @override
   String toString() {
-    return 'Product(id: $id, companyUnitId: $companyUnitId, productId: $productId, priceListId: $priceListId, name: $name, brandName: $brandName, familyName: $familyName, stock: $stock, tagPrice: $tagPrice, discountValue: $discountValue, discountPercentage: $discountPercentage)';
+    return 'Product(id: $id, companyUnitId: $companyUnitId, productId: $productId, priceListId: $priceListId, name: $name, brandName: $brandName, familyName: $familyName, stock: $stock, tagPrice: $tagPrice, discountValue: $discountValue, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, minimumPrice: $minimumPrice)';
   }
 
   @override
@@ -111,7 +125,9 @@ class Product {
         other.stock == stock &&
         other.tagPrice == tagPrice &&
         other.discountValue == discountValue &&
-        other.discountPercentage == discountPercentage;
+        other.discountPercentage == discountPercentage &&
+        other.maximumDiscountPercentage == maximumDiscountPercentage &&
+        other.minimumPrice == minimumPrice;
   }
 
   @override
@@ -126,6 +142,8 @@ class Product {
         stock.hashCode ^
         tagPrice.hashCode ^
         discountValue.hashCode ^
-        discountPercentage.hashCode;
+        discountPercentage.hashCode ^
+        maximumDiscountPercentage.hashCode ^
+        minimumPrice.hashCode;
   }
 }

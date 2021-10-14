@@ -1,14 +1,20 @@
+import 'dart:async';
+
+import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/get_orders.dart';
-import 'package:bis/shared/bloc/sales_bloc.dart';
+import 'package:bis/database/repositories/company_unit_repository.dart';
+import 'package:bis/modules/customer_search/customer_search_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/order_type.dart';
+import 'package:bis/shared/settings.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class SalesController {
-  final salesBloc = SalesBloc();
+  final _streamController = StreamController<List<OrderResponse>?>();
+  Stream<List<OrderResponse>?> get stream => _streamController.stream;
 
   final customerController = TextEditingController();
   final companyUnitController = TextEditingController();
@@ -22,21 +28,47 @@ class SalesController {
   DateTime? initDate;
   DateTime? finalDate;
 
-  List<OrderResponse> orders = [];
+  int _results = 0;
+  int get results => _results;
 
-  void search() {
-    salesBloc.search(
+  double _totalGross = 0;
+  double get totalGross => _totalGross;
+
+  double _total = 0;
+  double get total => _total;
+
+  final myVars = Settings();
+
+  void init() async {
+    if (Settings.instance.isSingleCompany) {
+      companyUnit = await CompanyUnitRepository.instance.getSingle();
+      companyUnitController.text = companyUnit!.fantasyName;
+    }
+    search();
+  }
+
+  Future<void> search() async {
+    _streamController.sink.add(null);
+    final result = await AppApi.instance.getOrders(
       companyUnitId: companyUnit?.id,
       customerId: customer?.customerId,
       type: orderType?.value,
       initDate: initDate,
       finalDate: finalDate,
     );
+
+    _results = result.orders.length;
+    _totalGross = result.orders.fold(0,
+        (previousValue, element) => previousValue += element.grossValue ?? 0.0);
+    _total = result.orders.fold(
+        0, (previousValue, element) => previousValue += element.value ?? 0.0);
+
+    _streamController.sink.add(result.statusCode == 200 ? result.orders : []);
   }
 
   Future<void> searchCustomer(BuildContext context) async {
-    final result =
-        await Navigator.pushNamed(context, '/search_customer') as Customer?;
+    final result = await Navigator.pushNamed(context, '/search_customer',
+        arguments: CustomerSearchArguments(showAddButton: false)) as Customer?;
     if (result == null) return;
 
     customer = result;
@@ -125,4 +157,6 @@ class SalesController {
 
   DateTime get firstDate => DateTime(DateTime.now().year - 10, 1, 1);
   DateTime get lastDate => DateTime(DateTime.now().year + 2, 1, 1);
+
+  closeStream() => _streamController.close();
 }

@@ -20,6 +20,26 @@ class OrderRepository {
     return queryResult.isNotEmpty ? Order.fromMap(queryResult.single) : null;
   }
 
+  Future<int> todaySales() async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db.rawQuery('select COUNT(*) as count '
+        'from \'order\' '
+        'WHERE DATE(datetime(datecreated/1000, \'unixepoch\', \'localtime\')) = date(\'now\', \'localtime\')');
+    return queryResult.isNotEmpty
+        ? queryResult.single['count'] as int? ?? 0
+        : 0;
+  }
+
+  Future<double> todaySalesValue() async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db.rawQuery('select SUM(total) as sum '
+        'from \'order\' '
+        'WHERE DATE(datetime(datecreated/1000, \'unixepoch\', \'localtime\')) = date(\'now\', \'localtime\')');
+    return queryResult.isNotEmpty
+        ? queryResult.single['sum'] as double? ?? 0.0
+        : 0.0;
+  }
+
   Future<int> insert(Order order) async {
     final db = await DBProvider.instance.database;
     final id = await db.insert(table, order.toMap());

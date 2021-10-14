@@ -15,6 +15,19 @@ class GroupRepository {
         : [];
   }
 
+  Future<List<Group>> query(String? query) async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db.query(
+      tableName,
+      where: 'name LIKE ?',
+      whereArgs: ['%${query ?? ''}%'],
+      orderBy: 'name',
+    );
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => Group.fromMap(e)).toList()
+        : [];
+  }
+
   Future<Group?> findById(int id) async {
     final db = await DBProvider.instance.database;
     final queryResult =

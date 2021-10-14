@@ -9,6 +9,7 @@ import 'package:delayed_display/delayed_display.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({Key? key}) : super(key: key);
@@ -19,6 +20,7 @@ class SplashPage extends StatefulWidget {
 
 class _SplashPageState extends State<SplashPage> {
   bool showProgress = false;
+
   @override
   void initState() {
     super.initState();
@@ -27,23 +29,46 @@ class _SplashPageState extends State<SplashPage> {
     final authController = AuthController();
     SchedulerBinding.instance!.addPostFrameCallback((_) async {
       await cacheController.updateCache();
-      await authController.currentUser(context);
+      await authController.routerStartPage(context);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // SystemChrome.setEnabledSystemUIOverlays([]);
-
     return Scaffold(
-      backgroundColor: AppColors.caribbeanGreen,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
-          Center(
-            child: Image.asset(
-              AppImages.appIconSplash,
-              fit: BoxFit.fitHeight,
-            ),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Image.asset(
+                AppImages.appIconLight,
+                height: 225,
+                fit: BoxFit.fitHeight,
+              ),
+              Text(
+                'BIS',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.montserrat(
+                  color: AppColors.caribbeanGreen,
+                  fontSize: 48,
+                  fontWeight: FontWeight.w300,
+                  letterSpacing: 8,
+                ),
+              ),
+              Text(
+                'SISTEMAS',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.montserrat(
+                  color: AppColors.heading,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w200,
+                  letterSpacing: 3,
+                ),
+              ),
+            ],
           ),
           Positioned(
             left: 0,
@@ -65,7 +90,7 @@ class _SplashPageState extends State<SplashPage> {
               child: Text(
                 'Por favor aguarde...\nIsso pode demorar um pouco',
                 textAlign: TextAlign.center,
-                style: TextStyles.buttonBackground,
+                style: TextStyles.buttonHeading,
               ),
             ),
           ),

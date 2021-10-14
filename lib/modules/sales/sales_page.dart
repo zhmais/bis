@@ -2,8 +2,12 @@ import 'dart:io';
 
 import 'package:bis/apis/app/methods/get_orders.dart';
 import 'package:bis/modules/sales/sales_controller.dart';
+import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/sale_list_tile/sale_list_tile.dart';
 import 'package:flutter/cupertino.dart';
@@ -21,22 +25,20 @@ class _SalesPageState extends State<SalesPage> {
 
   @override
   void initState() {
-    controller.salesBloc.search();
+    controller.init();
     super.initState();
   }
 
   @override
   void dispose() {
-    controller.salesBloc.closeStream();
+    controller.closeStream();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Vendas'),
-      ),
+      appBar: AppBarWidget(title: 'Vendas'),
       body: Column(
         children: [
           Padding(
@@ -71,20 +73,24 @@ class _SalesPageState extends State<SalesPage> {
                         alignment: Alignment.bottomRight,
                         children: [
                           GestureDetector(
-                            onTap: () => controller.searchCompanyUnit(context),
+                            onTap: () => Settings.instance.isSingleCompany
+                                ? null
+                                : controller.searchCompanyUnit(context),
                             child: TextField(
                               controller: controller.companyUnitController,
                               enabled: false,
                               decoration: InputDecoration(
-                                labelText: 'Unidade',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
-                              ),
+                                  labelText: 'Unidade',
+                                  floatingLabelBehavior:
+                                      FloatingLabelBehavior.always),
                             ),
                           ),
-                          IconButton(
-                            onPressed: () => controller.clearCompanyUnit(),
-                            icon: AppIcons.clearSearch,
+                          Visibility(
+                            visible: !Settings.instance.isSingleCompany,
+                            child: IconButton(
+                              onPressed: () => controller.clearCompanyUnit(),
+                              icon: AppIcons.clearSearch,
+                            ),
                           )
                         ],
                       ),
@@ -170,40 +176,110 @@ class _SalesPageState extends State<SalesPage> {
             ),
           ),
           Expanded(
-              child: StreamBuilder<List<OrderResponse>?>(
-            stream: controller.salesBloc.stream,
-            builder: (context, snapshot) {
-              if (snapshot.hasData) {
-                return snapshot.data?.isNotEmpty ?? true
-                    ? ListView.separated(
-                        itemCount: snapshot.data?.length ?? 0,
-                        separatorBuilder: (_, __) => HorizontalDivider(),
-                        itemBuilder: (context, index) {
-                          final e = snapshot.data?[index];
-                          return SaleListTile(order: e!);
-                        })
-                    : Center(
-                        child: Text(
-                          'Nenhuma venda encontrada',
-                          style: TextStyles.emptyListText,
-                        ),
-                      );
-              } else {
-                return Center(
-                  child: Platform.isIOS
-                      ? CupertinoActivityIndicator(radius: 22)
-                      : CircularProgressIndicator(),
-                );
-              }
-            },
-          ))
-          // Expanded(
-          //   child: Center(
-          //     child: TextButton(
-          //         child: Text('Buscar Vendas'),
-          //         onPressed: () => controller.search()),
-          //   ),
-          // ),
+            child: StreamBuilder<List<OrderResponse>?>(
+              stream: controller.stream,
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  return snapshot.data?.isNotEmpty ?? true
+                      ? Column(
+                          children: [
+                            Expanded(
+                              child: ListView.separated(
+                                  itemCount: snapshot.data?.length ?? 0,
+                                  separatorBuilder: (_, __) =>
+                                      HorizontalDivider(),
+                                  itemBuilder: (context, index) {
+                                    final e = snapshot.data?[index];
+                                    return SaleListTile(order: e!);
+                                  }),
+                            ),
+                            Container(
+                              color: AppMaterialColors.paoloVeroneseGreen[50],
+                              padding: EdgeInsets.all(8),
+                              child: Row(
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'Resultados',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.heading,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${controller.results}',
+                                        style: TextStyles.inputTitle,
+                                      )
+                                    ],
+                                  ),
+                                  Expanded(
+                                    child: Center(
+                                      heightFactor: 0,
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'Total Bruto',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.heading,
+                                            ),
+                                          ),
+                                          Text(
+                                            Utils.currencyFormatTwoDigit(
+                                                controller.totalGross),
+                                            style: TextStyles.inputTitle,
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'Total Liquido',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.heading,
+                                        ),
+                                      ),
+                                      Text(
+                                        Utils.currencyFormatTwoDigit(
+                                            controller.total),
+                                        style: TextStyles.inputTitle,
+                                      )
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            )
+                          ],
+                        )
+                      : Center(
+                          child: Text(
+                            'Nenhuma venda encontrada',
+                            style: TextStyles.emptyListText,
+                          ),
+                        );
+                } else {
+                  return Center(
+                    child: Platform.isIOS
+                        ? CupertinoActivityIndicator(radius: 22)
+                        : CircularProgressIndicator(),
+                  );
+                }
+              },
+            ),
+          ),
         ],
       ),
     );

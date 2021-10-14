@@ -6,13 +6,16 @@ class PaymentTerm {
   final int paymentTermId;
   final String name;
   final double discountPercentage;
+  final double? maximumDiscountPercentage;
   final int mediumTerm;
+
   PaymentTerm({
     required this.id,
     required this.companyUnitId,
     required this.paymentTermId,
     required this.name,
     required this.discountPercentage,
+    required this.maximumDiscountPercentage,
     required this.mediumTerm,
   });
 
@@ -22,6 +25,7 @@ class PaymentTerm {
     int? paymentTermId,
     String? name,
     double? discountPercentage,
+    double? maximumDiscountPercentage,
     int? mediumTerm,
   }) {
     return PaymentTerm(
@@ -30,6 +34,8 @@ class PaymentTerm {
       paymentTermId: paymentTermId ?? this.paymentTermId,
       name: name ?? this.name,
       discountPercentage: discountPercentage ?? this.discountPercentage,
+      maximumDiscountPercentage:
+          maximumDiscountPercentage ?? this.maximumDiscountPercentage,
       mediumTerm: mediumTerm ?? this.mediumTerm,
     );
   }
@@ -41,6 +47,7 @@ class PaymentTerm {
       'paymentTermId': paymentTermId,
       'name': name,
       'discountPercentage': discountPercentage,
+      'maximumDiscountPercentage': maximumDiscountPercentage,
       'mediumTerm': mediumTerm,
     };
   }
@@ -52,6 +59,7 @@ class PaymentTerm {
       paymentTermId: map['paymentTermId'],
       name: map['name'],
       discountPercentage: map['discountPercentage'],
+      maximumDiscountPercentage: map['maximumDiscountPercentage'],
       mediumTerm: map['mediumTerm'],
     );
   }
@@ -63,7 +71,7 @@ class PaymentTerm {
 
   @override
   String toString() {
-    return 'PaymentTerm(id: $id, companyUnitId: $companyUnitId, paymentTermId: $paymentTermId, name: $name, discountPercentage: $discountPercentage, mediumTerm: $mediumTerm)';
+    return 'PaymentTerm(id: $id, companyUnitId: $companyUnitId, paymentTermId: $paymentTermId, name: $name, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, mediumTerm: $mediumTerm)';
   }
 
   @override
@@ -76,6 +84,7 @@ class PaymentTerm {
         other.paymentTermId == paymentTermId &&
         other.name == name &&
         other.discountPercentage == discountPercentage &&
+        other.maximumDiscountPercentage == maximumDiscountPercentage &&
         other.mediumTerm == mediumTerm;
   }
 
@@ -86,6 +95,7 @@ class PaymentTerm {
         paymentTermId.hashCode ^
         name.hashCode ^
         discountPercentage.hashCode ^
+        maximumDiscountPercentage.hashCode ^
         mediumTerm.hashCode;
   }
 }

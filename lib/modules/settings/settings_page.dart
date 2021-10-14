@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:bis/modules/settings/settings_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/keyboard_overlay/keyboard_overlay.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
 import 'package:flutter/material.dart';
@@ -42,9 +43,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text('Configurações'),
-      ),
+      appBar: AppBarWidget(title: 'Configurações'),
       body: FutureBuilder(
         future: controller.init(context),
         builder: (_, snapshot) {
