@@ -5,15 +5,13 @@ import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog
 import 'package:flutter/material.dart';
 
 class HomeController {
-  Future<bool> updateCache(BuildContext context) async {
+  Future<void> updateCache(BuildContext context) async {
     final cacheController = CacheController();
     if (await cacheController.shouldUpdateCache()) {
       await FutureProgressDialogWidget.show(
           context, cacheController.updateCache(),
           message: 'Por favor aguarde...\nIsso pode demorar um pouco.');
     }
-
-    return true;
   }
 
   Future<void> logout(BuildContext context) async {
