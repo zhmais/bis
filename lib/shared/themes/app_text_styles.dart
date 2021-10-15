@@ -81,28 +81,28 @@ class TextStyles {
 
   // DASHBOARD
   static final dashboardName = GoogleFonts.montserrat(
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: FontWeight.w300,
     color: Colors.white,
   );
   static final dashboardMonth = GoogleFonts.montserrat(
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: FontWeight.w300,
     color: Colors.white,
   );
   static final dashboardDay = GoogleFonts.montserrat(
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: FontWeight.w200,
     color: Colors.white,
   );
   static final dashboardValueLabel = GoogleFonts.montserrat(
-    fontSize: 12,
+    fontSize: 8,
     fontWeight: FontWeight.w200,
     color: Colors.white,
     letterSpacing: 1,
   );
   static final dashboardValue = GoogleFonts.montserrat(
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: FontWeight.w300,
     color: Colors.white,
     letterSpacing: 1,
