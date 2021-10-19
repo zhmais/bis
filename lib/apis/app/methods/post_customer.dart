@@ -51,7 +51,7 @@ class PostCustomerResponse {
   factory PostCustomerResponse.parse(int statusCode, dynamic body) {
     return PostCustomerResponse(
       statusCode: statusCode,
-      id: body['id'] as int?,
+      id: body['id'] == null ? null : int.tryParse(body['id']),
       status: body['status'] as bool? ?? false,
       message: body['message'] as String?,
       details: body['details'] as String?,
