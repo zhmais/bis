@@ -21,15 +21,19 @@ class Login {
     });
 
     if (response.statusCode != 200) {
-      throw Exception(
-          'Login call failed (${response.statusCode}): ${response.body}');
+      return LoginResponse.fail(
+          response.statusCode,
+          'Não conseguimos realizar o seu login\n'
+          'Se o erro persistir procure o suporte');
     }
 
-    return LoginResponse.fromJson(jsonDecode(response.body));
+    return LoginResponse.fromJson(
+        response.statusCode, jsonDecode(response.body));
   }
 }
 
 class LoginResponse {
+  final int statusCode;
   final bool success;
   final int? representativeId;
   final String? representativeName;
@@ -37,6 +41,7 @@ class LoginResponse {
   final String? message;
   final ParametersResponse? parameters;
   LoginResponse({
+    required this.statusCode,
     required this.success,
     this.representativeId,
     this.representativeName,
@@ -45,16 +50,25 @@ class LoginResponse {
     this.parameters,
   });
 
-  factory LoginResponse.fromJson(dynamic json) {
+  factory LoginResponse.fromJson(int statusCode, dynamic json) {
+    print(json);
     return LoginResponse(
+      statusCode: statusCode,
       success: json['success'],
       representativeId:
           json['id_rep'] == null ? null : int.parse(json['id_rep']),
       representativeName: json['nome_rep'],
-      token: json['token'] ?? null,
-      message: json['mensagem'] ?? null,
-      parameters: ParametersResponse.fromJson(json['parametros']),
+      token: json['token'],
+      message: json['mensagem'],
+      parameters: json['parametros'] == null
+          ? null
+          : ParametersResponse.fromJson(json['parametros']),
     );
+  }
+
+  factory LoginResponse.fail(int statusCode, String message) {
+    return LoginResponse(
+        statusCode: statusCode, success: false, message: message);
   }
 }
 

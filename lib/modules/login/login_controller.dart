@@ -37,7 +37,7 @@ class LoginController {
         await AlertDialogWidget.show(
             context: context,
             title: 'Oops',
-            message: 'Usuário e/ou senha inválidos',
+            message: result.message!,
             positiveActionLabel: 'Ok',
             positiveAction: () => Navigator.pop(context));
         return;
