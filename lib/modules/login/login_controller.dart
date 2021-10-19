@@ -53,6 +53,7 @@ class LoginController {
         orderShareOption: result.parameters?.orderShareOption,
         quantityDecimals: result.parameters?.quantityDecimals,
         rejectOutOfStockSale: result.parameters?.rejectOutOfStockSale,
+        paymentTermDiscountType: result.parameters?.paymentTermDiscountType,
         loggedIn: true,
       );
 

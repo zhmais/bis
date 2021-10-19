@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bis/database/repositories/order_repository.dart';
+import 'package:bis/modules/home/home_controller.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
@@ -15,6 +16,7 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = HomeController();
     final double statusbarHeight = MediaQuery.of(context).padding.top;
     final double elevation = Theme.of(context).appBarTheme.elevation ?? 4.0;
 
@@ -74,7 +76,7 @@ class HomeHeader extends StatelessWidget {
                             itemBuilder: (context) => [
                                   PopupMenuItem(
                                     child: Text('Sair'),
-                                    onTap: () {},
+                                    onTap: () => controller.logout(context),
                                   )
                                 ])
                       ]),

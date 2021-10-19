@@ -40,6 +40,9 @@ class OrderItemController {
   double get discountValue => _discountValue!;
   set discountValue(double value) => _discountValue = value;
 
+  bool get applyPaymentTermDiscount =>
+      Settings.instance.paymentTermDiscountType == 'I';
+
   double get totalOrder {
     var value = (_totalOrder + total) - _totalItemOrigin;
     return _orderDiscountPercentage == 0
@@ -75,6 +78,16 @@ class OrderItemController {
     _orderDiscountPercentage =
         arguments['orderDiscountPercentage'] as double? ?? 0.0;
     _totalItemOrigin = arguments['totalItemOrigin'] as double? ?? 0.0;
+
+    if (applyPaymentTermDiscount) {
+      double paymentTermDiscount = arguments['paymentTermDiscount'];
+      if (paymentTermDiscount != 0) {
+        discountPercentage = paymentTermDiscount;
+        discountValue = (tagPrice * (discountPercentage / 100))
+            .roundDecimal(Settings.instance.currencyDecimals);
+        salePrice = tagPrice - discountValue;
+      }
+    }
 
     stockController = NumericTextEditingController(
         text: Utils.decimalFormat(this.stock,

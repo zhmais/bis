@@ -82,7 +82,8 @@ class ProductSearchController {
       'maximumDiscountPercentage': selection.maximumDiscountPercentage,
       'minimumPrice': selection.minimumPrice,
       'totalOrder': this.arguments['totalOrder'],
-      'orderDiscountPercentage': this.arguments['orderDiscountPercentage']
+      'orderDiscountPercentage': this.arguments['orderDiscountPercentage'],
+      'paymentTermDiscount': this.arguments['paymentTermDiscount'],
     };
 
     if (Settings.instance.rejectOutOfStockSale && selection.stock <= 0) {

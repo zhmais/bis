@@ -64,6 +64,7 @@ class ParametersResponse {
   final String? orderShareOption;
   final int? quantityDecimals;
   final bool? orderNoteRequired;
+  final String? paymentTermDiscountType;
 
   ParametersResponse({
     this.orderMinimunValue,
@@ -71,6 +72,7 @@ class ParametersResponse {
     this.orderShareOption,
     this.quantityDecimals,
     this.orderNoteRequired,
+    this.paymentTermDiscountType,
   });
 
   factory ParametersResponse.fromJson(dynamic json) {
@@ -88,6 +90,7 @@ class ParametersResponse {
       orderNoteRequired: json['obrig_envio_obs_ped'] == null
           ? false
           : json['obrig_envio_obs_ped'] == 'S',
+      paymentTermDiscountType: json['acatar_desc_cond_pagto'] ?? 'C',
     );
   }
 }

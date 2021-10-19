@@ -1,9 +1,9 @@
 import 'package:bis/modules/customer_search/customer_search_arguments.dart';
 import 'package:bis/modules/home/home_controller.dart';
+import 'package:bis/modules/home/home_header.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_images.dart';
 import 'package:bis/shared/widgets/dashboard_item/dashboard_item.dart';
-import 'package:bis/shared/widgets/home_header/home_header.dart';
 import 'package:dotted_line/dotted_line.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

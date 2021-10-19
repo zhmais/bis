@@ -161,5 +161,6 @@ class Schema {
     'ALTER TABLE payment_term ADD maximumDiscountPercentage REAL;',
     'ALTER TABLE product ADD maximumDiscountPercentage REAL;',
     'ALTER TABLE product ADD minimumPrice REAL;',
+    'ALTER TABLE app_settings ADD paymentTermDiscountType TEXT;'
   ];
 }

@@ -14,6 +14,7 @@ class AppSettings {
   final String? orderShareOption;
   final int? quantityDecimals;
   final bool? isSingleCompany;
+  final String? paymentTermDiscountType;
 
   AppSettings({
     this.id,
@@ -29,6 +30,7 @@ class AppSettings {
     this.orderShareOption,
     this.quantityDecimals,
     this.isSingleCompany,
+    this.paymentTermDiscountType,
   });
 
   AppSettings copyWith({
@@ -45,6 +47,7 @@ class AppSettings {
     String? orderShareOption,
     int? quantityDecimals,
     bool? isSingleCompany,
+    String? paymentTermDiscountType,
   }) {
     return AppSettings(
       id: id ?? this.id,
@@ -60,6 +63,8 @@ class AppSettings {
       orderShareOption: orderShareOption ?? this.orderShareOption,
       quantityDecimals: quantityDecimals ?? this.quantityDecimals,
       isSingleCompany: isSingleCompany ?? this.isSingleCompany,
+      paymentTermDiscountType:
+          paymentTermDiscountType ?? this.paymentTermDiscountType,
     );
   }
 
@@ -78,6 +83,7 @@ class AppSettings {
       'orderShareOption': orderShareOption,
       'quantityDecimals': quantityDecimals,
       'isSingleCompany': isSingleCompany ?? false ? 1 : 0,
+      'paymentTermDiscountType': paymentTermDiscountType,
     };
   }
 
@@ -96,6 +102,7 @@ class AppSettings {
       orderShareOption: map['orderShareOption'],
       quantityDecimals: map['quantityDecimals'],
       isSingleCompany: map['isSingleCompany'] == 1,
+      paymentTermDiscountType: map['paymentTermDiscountType'],
     );
   }
 
@@ -106,7 +113,7 @@ class AppSettings {
 
   @override
   String toString() {
-    return 'AppSettings(id: $id, host: $host, port: $port, loggedIn: $loggedIn, token: $token, representativeId: $representativeId, representativeName: $representativeName, orderMinimunValue: $orderMinimunValue, orderNoteRequired: $orderNoteRequired, rejectOutOfStockSale: $rejectOutOfStockSale, orderShareOption: $orderShareOption, quantityDecimals: $quantityDecimals, isSingleCompany: $isSingleCompany)';
+    return 'AppSettings(id: $id, host: $host, port: $port, loggedIn: $loggedIn, token: $token, representativeId: $representativeId, representativeName: $representativeName, orderMinimunValue: $orderMinimunValue, orderNoteRequired: $orderNoteRequired, rejectOutOfStockSale: $rejectOutOfStockSale, orderShareOption: $orderShareOption, quantityDecimals: $quantityDecimals, isSingleCompany: $isSingleCompany, paymentTermDiscountType: $paymentTermDiscountType)';
   }
 
   @override
@@ -126,7 +133,8 @@ class AppSettings {
         other.rejectOutOfStockSale == rejectOutOfStockSale &&
         other.orderShareOption == orderShareOption &&
         other.quantityDecimals == quantityDecimals &&
-        other.isSingleCompany == isSingleCompany;
+        other.isSingleCompany == isSingleCompany &&
+        other.paymentTermDiscountType == paymentTermDiscountType;
   }
 
   @override
@@ -143,6 +151,7 @@ class AppSettings {
         rejectOutOfStockSale.hashCode ^
         orderShareOption.hashCode ^
         quantityDecimals.hashCode ^
-        isSingleCompany.hashCode;
+        isSingleCompany.hashCode ^
+        paymentTermDiscountType.hashCode;
   }
 }

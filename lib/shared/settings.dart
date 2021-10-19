@@ -50,6 +50,9 @@ class Settings {
   bool? _isSingleCompany;
   bool get isSingleCompany => _isSingleCompany ?? false;
 
+  String? _paymentTermDiscountType;
+  String get paymentTermDiscountType => _paymentTermDiscountType ?? 'C';
+
   void init(AppSettings settings) => replaceWithAppSettings(settings);
 
   void replaceWithAppSettings(AppSettings settings) {
@@ -65,6 +68,7 @@ class Settings {
     _orderShareOption = settings.orderShareOption;
     _quantityDecimals = settings.quantityDecimals;
     _isSingleCompany = settings.isSingleCompany;
+    _paymentTermDiscountType = settings.paymentTermDiscountType;
   }
 
   void updateWith({
@@ -80,6 +84,7 @@ class Settings {
     String? orderShareOption,
     int? quantityDecimals,
     bool? isSingleCompany,
+    String? paymentTermDiscountType,
   }) {
     _host = host ?? _host;
     _port = port ?? _port;
@@ -93,5 +98,7 @@ class Settings {
     _orderShareOption = orderShareOption ?? _orderShareOption;
     _quantityDecimals = quantityDecimals ?? _quantityDecimals;
     _isSingleCompany = isSingleCompany ?? _isSingleCompany;
+    _paymentTermDiscountType =
+        paymentTermDiscountType ?? _paymentTermDiscountType;
   }
 }

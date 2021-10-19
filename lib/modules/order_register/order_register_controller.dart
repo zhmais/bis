@@ -9,6 +9,7 @@ import 'package:bis/database/repositories/product_family_repository.dart';
 import 'package:bis/database/repositories/product_repository.dart';
 import 'package:bis/extensions/numeric_text_editing_controller.dart';
 import 'package:bis/modules/order_register/order_arguments.dart';
+import 'package:bis/modules/payment_term_search/payment_term_search_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/order.dart';
@@ -17,8 +18,10 @@ import 'package:bis/shared/models/payment_term.dart';
 import 'package:bis/shared/models/price_list.dart';
 import 'package:bis/shared/models/product.dart';
 import 'package:bis/shared/services/order_service.dart';
+import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
+import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:bis/extensions/double_extensions.dart';
@@ -47,6 +50,9 @@ class OrderRegisterController {
 
   PaymentTerm? _paymentTerm;
   PaymentTerm get paymentTerm => _paymentTerm!;
+
+  bool get applyPaymentTermDiscount =>
+      Settings.instance.paymentTermDiscountType == 'C';
 
   late double discountPercentage;
   late double totalTagPrice;
@@ -81,10 +87,60 @@ class OrderRegisterController {
 
     _paymentTerm = await PaymentTermRepository.instance
         .findByPaymentTermId(order.paymentTermId);
-    discountPercentage = _paymentTerm!.discountPercentage;
+    discountPercentage =
+        applyPaymentTermDiscount ? _paymentTerm!.discountPercentage : 0.0;
     discountPercentageController.text = Utils.decimalFormat(discountPercentage);
 
     loaded = true;
+  }
+
+  Future<void> changePaymentTerm(BuildContext context) async {
+    final selectedPaymentTerm =
+        await Navigator.pushNamed(context, '/payment_term_search',
+            arguments: PaymentTermSearchArguments(
+              companyUnit: companyUnit,
+              customer: customer,
+              priceList: priceList,
+            )) as PaymentTerm?;
+    if (selectedPaymentTerm == null) return;
+
+    await FutureProgressDialogWidget.show(
+        context, _paymentTermChanged(selectedPaymentTerm));
+  }
+
+  Future<void> _paymentTermChanged(PaymentTerm newPaymentTerm) async {
+    _order = _order!.copyWith(
+        paymentTermId: newPaymentTerm.paymentTermId,
+        paymentTermName: newPaymentTerm.name,
+        discountPercentage: paymentTerm.discountPercentage);
+    await OrderRepository.instance.update(_order!);
+    _paymentTerm = newPaymentTerm;
+
+    if (applyPaymentTermDiscount) {
+      discountPercentage = newPaymentTerm.discountPercentage;
+      discountPercentageController.text =
+          Utils.decimalFormat(discountPercentage);
+      updateTotals();
+    } else {
+      for (var orderItem in items) {
+        if (paymentTerm.discountPercentage == 0) {
+          orderItem = orderItem.copyWith(
+              discountValue: 0, salePrice: orderItem.tagPrice);
+        } else {
+          final discountValue =
+              (orderItem.tagPrice * (paymentTerm.discountPercentage / 100))
+                  .roundDecimal(Settings.instance.currencyDecimals);
+          final salePrice = orderItem.tagPrice - discountValue;
+          orderItem = orderItem.copyWith(
+              discountValue: discountValue, salePrice: salePrice);
+        }
+
+        await OrderItemRepository.instance.update(orderItem);
+      }
+    }
+
+    await updateItems();
+    updateTotals();
   }
 
   Future<void> addItem(BuildContext context) async {
@@ -99,7 +155,8 @@ class OrderRegisterController {
       'totalOrder': orderService.totalItems(items),
       'orderDiscountPercentage': discountPercentage,
       'brands': brands,
-      'families': families
+      'families': families,
+      'paymentTermDiscount': paymentTerm.discountPercentage,
     };
 
     final result = await Navigator.pushNamed(context, '/product_search',
@@ -148,7 +205,8 @@ class OrderRegisterController {
       'minimumPrice': product.minimumPrice,
       'totalOrder': orderService.totalItems(items),
       'orderDiscountPercentage': discountPercentage,
-      'totalItemOrigin': item.salePrice * item.quantity
+      'totalItemOrigin': item.salePrice * item.quantity,
+      'paymentTermDiscount': paymentTerm.discountPercentage,
     };
 
     final result =
