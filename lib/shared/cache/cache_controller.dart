@@ -1,5 +1,6 @@
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/get_products.dart';
+import 'package:bis/database/db_provider.dart';
 import 'package:bis/database/repositories/app_settings_repository.dart';
 import 'package:bis/database/repositories/city_repository.dart';
 import 'package:bis/database/repositories/company_unit_repository.dart';
@@ -83,7 +84,10 @@ class CacheController {
   }
 
   Future<void> clearData() async {
-    // TODO: limpar a base de dados, exceto app_settings. Método será invocado quando usuário sair da sessão
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.clear();
+    await AppSettingsRepository.instance.clear();
+    await DBProvider.instance.clearData();
   }
 
   Future<void> _updateStates() async {

@@ -31,8 +31,13 @@ class SettingsController {
       settings = settings!.copyWith(host: host, port: port);
 
   Future<void> save() async {
-    settings = settings!.copyWith(id: Uuid().v1());
-    await AppSettingsRepository.instance.insert(settings!);
+    if (settings?.id == null) {
+      settings = settings!.copyWith(id: Uuid().v1());
+      await AppSettingsRepository.instance.insert(settings!);
+    } else {
+      await AppSettingsRepository.instance.update(settings!);
+    }
+
     Settings.instance.replaceWithAppSettings(settings!);
   }
 

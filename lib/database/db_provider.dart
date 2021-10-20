@@ -31,4 +31,21 @@ class DBProvider {
 
     return await openDatabaseWithMigration(path, config);
   }
+
+  Future<void> clearData() async {
+    final db = await instance.database;
+    db.delete('company_unit');
+    db.delete('price_list');
+    db.delete('payment_term');
+    db.delete('product_family');
+    db.delete('product_brand');
+    db.delete('product');
+    db.delete('estate');
+    db.delete('city');
+    db.delete('\'group\'');
+    db.delete('region');
+    db.delete('customer');
+    db.delete('\'order\'');
+    db.delete('order_item');
+  }
 }

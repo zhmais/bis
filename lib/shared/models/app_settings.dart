@@ -68,6 +68,14 @@ class AppSettings {
     );
   }
 
+  factory AppSettings.clearFrom(AppSettings appSettings) {
+    return AppSettings(
+        id: appSettings.id,
+        host: appSettings.host,
+        port: appSettings.port,
+        loggedIn: false);
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,

@@ -25,8 +25,9 @@ class AppSettingsRepository {
         where: 'id = ?', whereArgs: [settings.id]);
   }
 
-  Future<void> remove() async {
-    final db = await DBProvider.instance.database;
-    await db.delete(table);
+  Future<void> clear() async {
+    var appSettings = await get() as AppSettings;
+    var clearAppSettings = AppSettings.clearFrom(appSettings);
+    await update(clearAppSettings);
   }
 }
