@@ -49,9 +49,6 @@ class AppWidget extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: AppMaterialColors.paoloVeroneseGreen,
         primaryColor: AppColors.paoloVeroneseGreen,
-        // appBarTheme: AppBarTheme(
-        //     backwardsCompatibility: false,
-        //     systemOverlayStyle: SystemUiOverlayStyle.light),
       ),
       initialRoute: '/splash',
       routes: {
