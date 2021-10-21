@@ -161,6 +161,16 @@ class Schema {
     'ALTER TABLE payment_term ADD maximumDiscountPercentage REAL;',
     'ALTER TABLE product ADD maximumDiscountPercentage REAL;',
     'ALTER TABLE product ADD minimumPrice REAL;',
-    'ALTER TABLE app_settings ADD paymentTermDiscountType TEXT;'
+    'ALTER TABLE app_settings ADD paymentTermDiscountType TEXT;',
+    'ALTER TABLE customer ADD priceListId INTEGER;',
+    'ALTER TABLE app_settings ADD defaultPriceListId INTEGER;',
+    '''
+    CREATE TABLE customer_price_list (
+      companyUnitId INTEGER,
+      representativeId INTEGER,
+      customerId INTEGER,
+      priceListId INTEGER);
+    ''',
+    'ALTER TABLE price_list ADD code INTEGER;'
   ];
 }

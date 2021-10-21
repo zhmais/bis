@@ -32,11 +32,13 @@ class GetPriceListResponse {
   final int priceListId;
   final int representativeId;
   final String name;
+  final int? code;
   GetPriceListResponse({
     required this.companyUnitId,
     required this.priceListId,
     required this.representativeId,
     required this.name,
+    this.code,
   });
 
   factory GetPriceListResponse.fromJson(Map<String, dynamic> json) {
@@ -45,6 +47,7 @@ class GetPriceListResponse {
       priceListId: int.parse(json['id_tabela_preco']),
       representativeId: int.parse(json['id_rep']),
       name: json['nome_tabela_preco'].toString().trim(),
+      code: int.tryParse(json['codtab'] ?? ''),
     );
   }
 }

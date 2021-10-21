@@ -91,8 +91,8 @@ class CustomerRepository {
 
       for (final c in customers) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, customerId, representativeId, cityId, groupId, regionId, socialName, fantasyName, document, estateRegistration, phone, email, cityName, uf, zipCode, address, addressNumber, addressComplement, neighborhood, note, synced) '
-            'VALUES ((SELECT id FROM $tableName WHERE customerId = ? AND representativeId = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+            'INSERT OR REPLACE INTO $tableName (id, customerId, representativeId, cityId, groupId, regionId, socialName, fantasyName, document, estateRegistration, phone, email, cityName, uf, zipCode, address, addressNumber, addressComplement, neighborhood, note, priceListId, synced) '
+            'VALUES ((SELECT id FROM $tableName WHERE customerId = ? AND representativeId = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
             [
               c.customerId,
               c.representativeId,
@@ -115,6 +115,7 @@ class CustomerRepository {
               c.addressComplement,
               c.neighborhood,
               c.note,
+              c.priceListId,
               true
             ]);
       }
@@ -122,21 +123,3 @@ class CustomerRepository {
     });
   }
 }
-
-
-// batch.update(
-//     tableName,
-//     {
-//       'cityId': customer.cityId,
-//       'groupId': customer.groupId,
-//       'regionId': customer.regionId,
-//       'fantasyName': customer.fantasyName,
-//       'zipCode': customer.zipCode,
-//       'address': customer.address,
-//       'addressNumber': customer.addressNumber,
-//       'addressComplement': customer.addressComplement,
-//       'neighborhood': customer.neighborhood,
-//       'note': customer.note
-//     },
-//     where: 'customerId = ?',
-//     whereArgs: [customer.id]);

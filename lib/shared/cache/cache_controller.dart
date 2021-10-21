@@ -4,6 +4,7 @@ import 'package:bis/database/db_provider.dart';
 import 'package:bis/database/repositories/app_settings_repository.dart';
 import 'package:bis/database/repositories/city_repository.dart';
 import 'package:bis/database/repositories/company_unit_repository.dart';
+import 'package:bis/database/repositories/customer_price_list_repository.dart';
 import 'package:bis/database/repositories/customer_repository.dart';
 import 'package:bis/database/repositories/group_repository.dart';
 import 'package:bis/database/repositories/payment_term_repository.dart';
@@ -39,6 +40,11 @@ class CacheController {
   final String _priceListLastUpdatedAtKey = 'price_list_last_updated_at';
   final Duration _priceListUpdateCacheDuration = Duration(hours: 24); // daily
 
+  final String _customerPriceListLastUpdatedAtKey =
+      'customer_price_list_last_updated_at';
+  final Duration _customerPriceListUpdateCacheDuration =
+      Duration(hours: 24); // daily
+
   final String _paymentTermLastUpdatedAtKey = 'payment_term_last_updated_at';
   final Duration _paymentTermUpdateCacheDuration = Duration(hours: 24); // daily
 
@@ -71,6 +77,7 @@ class CacheController {
     await _updateCustomers();
     await _updateCompanyUnits();
     await _updatePriceLists();
+    await _updateCustomerPriceLists();
     await _updatePaymentTerms();
     await _updateProductFamilies();
     await _updateProductBrands();
@@ -210,6 +217,23 @@ class CacheController {
       await _setLastUpdatedAt(_priceListLastUpdatedAtKey);
     } catch (e) {
       print('Não foi possível atualizar as tabelas de preços: $e');
+    }
+  }
+
+  Future<void> _updateCustomerPriceLists() async {
+    if (!await _shouldUpdateCache(
+        key: _customerPriceListLastUpdatedAtKey,
+        duration: _customerPriceListUpdateCacheDuration)) {
+      return;
+    }
+
+    try {
+      final customerPriceList = await AppApi.instance.getCustomerPriceList();
+      await CustomerPriceListRepository.instance
+          .batchUpdateData(customerPriceList.items);
+      await _setLastUpdatedAt(_customerPriceListLastUpdatedAtKey);
+    } catch (e) {
+      print('Não foi possível atualizar as tabelas de preços dos clientes: $e');
     }
   }
 

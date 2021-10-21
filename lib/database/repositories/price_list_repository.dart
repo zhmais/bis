@@ -64,8 +64,8 @@ class PriceListRepository {
 
       for (final pl in priceLists) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, priceListId, representativeId, name) '
-            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND priceListId = ? AND representativeId = ?), ?, ?, ?, ?);',
+            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, priceListId, representativeId, name, code) '
+            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND priceListId = ? AND representativeId = ?), ?, ?, ?, ?, ?);',
             [
               pl.companyUnitId,
               pl.priceListId,
@@ -73,7 +73,8 @@ class PriceListRepository {
               pl.companyUnitId,
               pl.priceListId,
               pl.representativeId,
-              pl.name
+              pl.name,
+              pl.code,
             ]);
       }
       await batch.commit(noResult: true);

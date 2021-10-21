@@ -1,99 +1,104 @@
-import 'dart:convert';
-
 import 'package:bis/apis/app/app_api.dart';
+import 'package:bis/shared/settings.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  mockSharedPreferences() {
-    SharedPreferences.setMockInitialValues({
-      'user': jsonEncode({
-        'representativeId': '5',
-        'token':
-            'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI1In0.VhmYuDWknA9neYqL9tddOzLW1pmwLo2Lok1G4c2yMY4',
-      }),
-    });
+  mockSettings() {
+    Settings.instance.updateWith(
+      host: 'http://natuflores.minhaempresa.tv',
+      port: '8082',
+      representativeId: 5,
+      token:
+          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI0MyJ9.a3XC6pFlgUjIbn1DQ9D5FMXvj8Xw6otPidn8285jaoo',
+    );
   }
 
   test('Login', () async {
-    var response = await AppApi.instance.login('5', '5');
+    mockSettings();
+    var response = await AppApi.instance.login('43', '30059');
     expect(response.success, true);
     expect(response.token, isNotEmpty);
 
-    response = await AppApi.instance.login('5', 'whrong_password');
+    response = await AppApi.instance.login('43', 'whrong_password');
     expect(response.success, false);
     expect(response.message, isNotEmpty);
   });
 
   test('GET Regiões', () async {
-    mockSharedPreferences();
+    mockSettings();
     var response = await AppApi.instance.getRegions();
     expect(response, isNotEmpty);
   });
 
   test('GET Grupos', () async {
-    mockSharedPreferences();
+    mockSettings();
     var response = await AppApi.instance.getGroups();
     expect(response, isNotEmpty);
   });
 
   test('GET Estados', () async {
-    mockSharedPreferences();
+    mockSettings();
     var response = await AppApi.instance.getEstates();
     expect(response, isNotEmpty);
   });
 
   test('GET Cidades', () async {
-    mockSharedPreferences();
+    mockSettings();
 
     var response = await AppApi.instance.getCities();
     expect(response, isNotEmpty);
   });
 
   test('GET Clientes', () async {
-    mockSharedPreferences();
+    mockSettings();
     var response = await AppApi.instance.getCustomers();
     expect(response, isNotEmpty);
   });
 
   test('GET Famílias Produtos', () async {
-    mockSharedPreferences();
+    mockSettings();
     var response = await AppApi.instance.getProductFamilies();
     expect(response, isNotEmpty);
   });
 
   test('GET Produtos', () async {
-    mockSharedPreferences();
+    mockSettings();
     var response = await AppApi.instance.getProducts(companyUnitId: 1);
     expect(response, isNotEmpty);
   });
 
   test('GET Marcas Produtos', () async {
-    mockSharedPreferences();
+    mockSettings();
     var response = await AppApi.instance.getProductBrands();
     expect(response, isNotEmpty);
   });
 
   test('GET Tabela de Preços', () async {
-    mockSharedPreferences();
+    mockSettings();
     var response = await AppApi.instance.getPriceLists();
     expect(response, isNotEmpty);
   });
 
+  test('GET Tabela de Preços Clientes', () async {
+    mockSettings();
+    var response = await AppApi.instance.getCustomerPriceList();
+    expect(response.statusCode, 200);
+  });
+
   test('GET Condições de Pagamento', () async {
-    mockSharedPreferences();
+    mockSettings();
     var response = await AppApi.instance.getPaymentTerms();
     expect(response, isNotEmpty);
   });
 
   test('GET Unidades', () async {
-    mockSharedPreferences();
+    mockSettings();
     var response = await AppApi.instance.getCompanyUnits();
     expect(response, isNotEmpty);
   });
 
   test('POST Cliente', () async {
-    mockSharedPreferences();
+    mockSettings();
     final data = {
       "nome": "teste Marcos",
       "nome_fantasia": "teste Marcos",

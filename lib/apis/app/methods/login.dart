@@ -79,6 +79,7 @@ class ParametersResponse {
   final int? quantityDecimals;
   final bool? orderNoteRequired;
   final String? paymentTermDiscountType;
+  final int? defaultPriceListId;
 
   ParametersResponse({
     this.orderMinimunValue,
@@ -87,6 +88,7 @@ class ParametersResponse {
     this.quantityDecimals,
     this.orderNoteRequired,
     this.paymentTermDiscountType,
+    this.defaultPriceListId,
   });
 
   factory ParametersResponse.fromJson(dynamic json) {
@@ -105,6 +107,9 @@ class ParametersResponse {
           ? false
           : json['obrig_envio_obs_ped'] == 'S',
       paymentTermDiscountType: json['acatar_desc_cond_pagto'] ?? 'C',
+      defaultPriceListId: json['id_tabela_padrao'] == null
+          ? 0
+          : int.tryParse(json['id_tabela_padrao']) ?? 0,
     );
   }
 }

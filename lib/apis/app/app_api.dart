@@ -1,5 +1,6 @@
 import 'package:bis/apis/app/methods/get_cities.dart';
 import 'package:bis/apis/app/methods/get_company_units.dart';
+import 'package:bis/apis/app/methods/get_customer_price_list.dart';
 import 'package:bis/apis/app/methods/get_customers.dart';
 import 'package:bis/apis/app/methods/get_orders.dart';
 import 'package:bis/apis/app/methods/get_payment_terms.dart';
@@ -61,6 +62,11 @@ class AppApi {
           {int? companyUnitId, int? customerId}) async =>
       await GetPriceLists.execute(
           api: this, companyUnitId: companyUnitId, customerId: customerId);
+
+  Future<GetCustomerPriceListResponse> getCustomerPriceList(
+          {int? companyUnitId}) async =>
+      await GetCustomerPriceList.execute(
+          api: this, companyUnitId: companyUnitId);
 
   // Condições de pagamento
   Future<List<GetPaymentTermResponse>> getPaymentTerms(

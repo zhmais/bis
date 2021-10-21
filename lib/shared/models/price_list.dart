@@ -6,12 +6,14 @@ class PriceList {
   final int priceListId;
   final int representativeId;
   final String name;
+  final int? code;
   PriceList({
     required this.id,
     required this.companyUnitId,
     required this.priceListId,
     required this.representativeId,
     required this.name,
+    this.code,
   });
 
   PriceList copyWith({
@@ -20,6 +22,7 @@ class PriceList {
     int? priceListId,
     int? representativeId,
     String? name,
+    int? code,
   }) {
     return PriceList(
       id: id ?? this.id,
@@ -27,6 +30,7 @@ class PriceList {
       priceListId: priceListId ?? this.priceListId,
       representativeId: representativeId ?? this.representativeId,
       name: name ?? this.name,
+      code: code ?? this.code,
     );
   }
 
@@ -37,6 +41,7 @@ class PriceList {
       'priceListId': priceListId,
       'representativeId': representativeId,
       'name': name,
+      'code': code,
     };
   }
 
@@ -47,6 +52,7 @@ class PriceList {
       priceListId: map['priceListId'],
       representativeId: map['representativeId'],
       name: map['name'],
+      code: map['code'],
     );
   }
 
@@ -57,7 +63,7 @@ class PriceList {
 
   @override
   String toString() {
-    return 'PriceList(id: $id, companyUnitId: $companyUnitId, priceListId: $priceListId, representativeId: $representativeId, name: $name)';
+    return 'PriceList(id: $id, companyUnitId: $companyUnitId, priceListId: $priceListId, representativeId: $representativeId, name: $name, code: $code)';
   }
 
   @override
@@ -69,7 +75,8 @@ class PriceList {
         other.companyUnitId == companyUnitId &&
         other.priceListId == priceListId &&
         other.representativeId == representativeId &&
-        other.name == name;
+        other.name == name &&
+        other.code == code;
   }
 
   @override
@@ -78,6 +85,7 @@ class PriceList {
         companyUnitId.hashCode ^
         priceListId.hashCode ^
         representativeId.hashCode ^
-        name.hashCode;
+        name.hashCode ^
+        code.hashCode;
   }
 }
