@@ -21,7 +21,7 @@ class Customer {
   final String? addressComplement;
   final String neighborhood;
   final String? note;
-  final int? priceListId;
+  final int? priceListCode;
   final bool synced;
 
   Customer({
@@ -45,7 +45,7 @@ class Customer {
     required this.addressComplement,
     required this.neighborhood,
     required this.note,
-    required this.priceListId,
+    required this.priceListCode,
     required this.synced,
   });
 
@@ -94,7 +94,7 @@ class Customer {
       addressComplement: addressComplement ?? this.addressComplement,
       neighborhood: neighborhood ?? this.neighborhood,
       note: note ?? this.note,
-      priceListId: priceListId ?? this.priceListId,
+      priceListCode: priceListCode ?? this.priceListCode,
       synced: synced ?? this.synced,
     );
   }
@@ -121,7 +121,7 @@ class Customer {
       'addressComplement': addressComplement,
       'neighborhood': neighborhood,
       'note': note,
-      'priceListId': priceListId,
+      'priceListCode': priceListCode,
       'synced': synced ? 1 : 0,
     };
   }
@@ -148,7 +148,7 @@ class Customer {
       addressComplement: map['addressComplement'],
       neighborhood: map['neighborhood'],
       note: map['note'],
-      priceListId: map['priceListId'],
+      priceListCode: map['priceListCode'],
       synced: map['synced'] == 1,
     );
   }
@@ -160,7 +160,7 @@ class Customer {
 
   @override
   String toString() {
-    return 'Customer(id: $id, customerId: $customerId, representativeId: $representativeId, cityId: $cityId, groupId: $groupId, regionId: $regionId, socialName: $socialName, fantasyName: $fantasyName, document: $document, estateRegistration: $estateRegistration, phone: $phone, email: $email, cityName: $cityName, uf: $uf, zipCode: $zipCode, address: $address, addressNumber: $addressNumber, addressComplement: $addressComplement, neighborhood: $neighborhood, note: $note, priceListId: $priceListId, synced: $synced)';
+    return 'Customer(id: $id, customerId: $customerId, representativeId: $representativeId, cityId: $cityId, groupId: $groupId, regionId: $regionId, socialName: $socialName, fantasyName: $fantasyName, document: $document, estateRegistration: $estateRegistration, phone: $phone, email: $email, cityName: $cityName, uf: $uf, zipCode: $zipCode, address: $address, addressNumber: $addressNumber, addressComplement: $addressComplement, neighborhood: $neighborhood, note: $note, priceListCode: $priceListCode, synced: $synced)';
   }
 
   @override
@@ -188,7 +188,7 @@ class Customer {
         other.addressComplement == addressComplement &&
         other.neighborhood == neighborhood &&
         other.note == note &&
-        other.priceListId == priceListId &&
+        other.priceListCode == priceListCode &&
         other.synced == synced;
   }
 
@@ -214,7 +214,7 @@ class Customer {
         addressComplement.hashCode ^
         neighborhood.hashCode ^
         note.hashCode ^
-        priceListId.hashCode ^
+        priceListCode.hashCode ^
         synced.hashCode;
   }
 }

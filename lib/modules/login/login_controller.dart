@@ -54,7 +54,7 @@ class LoginController {
         quantityDecimals: result.parameters?.quantityDecimals,
         rejectOutOfStockSale: result.parameters?.rejectOutOfStockSale,
         paymentTermDiscountType: result.parameters?.paymentTermDiscountType,
-        defaultPriceListId: result.parameters?.defaultPriceListId,
+        defaultPriceListCode: result.parameters?.defaultPriceListCode,
         loggedIn: true,
       );
 

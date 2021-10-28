@@ -22,12 +22,13 @@ class PriceListSearchPage extends StatefulWidget {
 }
 
 class _PriceListSearchPageState extends State<PriceListSearchPage> {
-  final controller = PriceListSearchController();
+  late PriceListSearchController controller;
   late PriceListSearchArguments arguments;
 
   @override
   void initState() {
     arguments = widget.arguments;
+    controller = PriceListSearchController(arguments);
     super.initState();
   }
 

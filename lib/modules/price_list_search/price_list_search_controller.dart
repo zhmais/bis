@@ -1,21 +1,37 @@
+import 'package:bis/database/repositories/customer_price_list_repository.dart';
 import 'package:bis/database/repositories/price_list_repository.dart';
 import 'package:bis/modules/payment_term_search/payment_term_search_arguments.dart';
+import 'package:bis/modules/price_list_search/price_list_search_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/price_list.dart';
+import 'package:bis/shared/settings.dart';
 import 'package:flutter/material.dart';
 
 class PriceListSearchController {
   final queryController = TextEditingController();
 
+  late Customer _customer;
+
   List<PriceList> _priceLists = [];
   List<PriceList> get priceLists => _priceLists;
 
+  PriceListSearchController(PriceListSearchArguments arguments) {
+    _customer = arguments.customer!;
+  }
+
   Future<void> query(int companyUnitId) async {
+    final customerPriceLists = await CustomerPriceListRepository.instance
+        .findByCustomerId(_customer.customerId!);
+    final validPriceListCodes = customerPriceLists.isEmpty
+        ? [Settings.instance.defaultPriceListCode]
+        : customerPriceLists.map((e) => e.code).toList();
+
     final query = queryController.text;
     _priceLists = await PriceListRepository.instance.query(
       companyUnitId: companyUnitId,
-      priceListId: int.tryParse(query),
+      validCodes: validPriceListCodes,
+      code: int.tryParse(query),
       name: query,
     );
   }

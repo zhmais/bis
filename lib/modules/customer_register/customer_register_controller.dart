@@ -245,7 +245,7 @@ class CustomerRegisterController {
       addressComplement: complementController.text,
       neighborhood: neighbornhoodController.text,
       note: noteController.text,
-      priceListId: 0,
+      priceListCode: 0,
       synced: false,
     );
 

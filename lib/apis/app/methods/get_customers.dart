@@ -47,7 +47,7 @@ class GetCustomerResponse {
   final String? addressComplement;
   final String neighborhood;
   final String? note;
-  final int? priceListId;
+  final int? priceListCode;
 
   GetCustomerResponse({
     required this.customerId,
@@ -69,7 +69,7 @@ class GetCustomerResponse {
     required this.addressComplement,
     required this.neighborhood,
     required this.note,
-    required this.priceListId,
+    required this.priceListCode,
   });
 
   factory GetCustomerResponse.fromJson(dynamic json) {
@@ -93,7 +93,7 @@ class GetCustomerResponse {
       addressComplement: json['complemento'] as String?,
       neighborhood: json['bairro'].toString().trim(),
       note: json['observacao'] as String?,
-      priceListId:
+      priceListCode:
           json['id_tabela'] == null ? 0 : int.tryParse(json['id_tabela']) ?? 0,
     );
   }

@@ -19,9 +19,14 @@ class PriceListRepository {
     final db = await DBProvider.instance.database;
     final queryResult =
         await db.query(tableName, where: 'id = ?', whereArgs: [id]);
-    return queryResult.isNotEmpty
-        ? PriceList.fromMap(queryResult.single)
-        : null;
+    return queryResult.isEmpty ? null : PriceList.fromMap(queryResult.single);
+  }
+
+  Future<PriceList?> findByCode(int code) async {
+    final db = await DBProvider.instance.database;
+    final queryResult =
+        await db.query(tableName, where: 'code = ?', whereArgs: [code]);
+    return queryResult.isEmpty ? null : PriceList.fromMap(queryResult.single);
   }
 
   Future<PriceList?> findByPriceListId(int priceListId) async {
@@ -33,14 +38,20 @@ class PriceListRepository {
         : null;
   }
 
-  Future<List<PriceList>> query(
-      {required int companyUnitId, int? priceListId, String? name}) async {
+  Future<List<PriceList>> query({
+    required int companyUnitId,
+    required List<int> validCodes,
+    int? code,
+    String? name,
+  }) async {
     final db = await DBProvider.instance.database;
     var queryResult = await db.query(tableName,
-        where: 'companyUnitId = ? AND (priceListId = ? OR name LIKE ?)',
+        where:
+            'companyUnitId = ? AND code IN (?) AND (code = ? OR name LIKE ?)',
         whereArgs: [
           companyUnitId,
-          priceListId ?? '',
+          validCodes.map((e) => e).join(', '),
+          code ?? '',
           '%${name ?? ''}%',
         ],
         orderBy: 'name');

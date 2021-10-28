@@ -22,7 +22,7 @@ class PriceListListTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${priceList.priceListId} - ${priceList.name}',
+              '${priceList.code} - ${priceList.name}',
               style: TextStyles.listTitle,
             ),
           ],

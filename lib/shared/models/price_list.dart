@@ -1,14 +1,14 @@
 import 'dart:convert';
 
 class PriceList {
-  final int id;
-  final int companyUnitId;
-  final int priceListId;
-  final int representativeId;
-  final String name;
-  final int? code;
+  int? id;
+  int companyUnitId;
+  int priceListId;
+  int representativeId;
+  String name;
+  int? code;
   PriceList({
-    required this.id,
+    this.id,
     required this.companyUnitId,
     required this.priceListId,
     required this.representativeId,

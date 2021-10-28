@@ -53,8 +53,8 @@ class Settings {
   String? _paymentTermDiscountType;
   String get paymentTermDiscountType => _paymentTermDiscountType ?? 'C';
 
-  int? _defaultPriceListId;
-  int get defaultPriceListId => _defaultPriceListId ?? 0;
+  int? _defaultPriceListCode;
+  int get defaultPriceListCode => _defaultPriceListCode ?? 0;
 
   void init(AppSettings settings) => replaceWithAppSettings(settings);
 
@@ -72,7 +72,7 @@ class Settings {
     _quantityDecimals = settings.quantityDecimals;
     _isSingleCompany = settings.isSingleCompany;
     _paymentTermDiscountType = settings.paymentTermDiscountType;
-    _defaultPriceListId = settings.defaultPriceListId;
+    _defaultPriceListCode = settings.defaultPriceListCode;
   }
 
   void updateWith({
@@ -89,7 +89,7 @@ class Settings {
     int? quantityDecimals,
     bool? isSingleCompany,
     String? paymentTermDiscountType,
-    int? defaultPriceListId,
+    int? defaultPriceListCode,
   }) {
     _host = host ?? _host;
     _port = port ?? _port;
@@ -105,6 +105,6 @@ class Settings {
     _isSingleCompany = isSingleCompany ?? _isSingleCompany;
     _paymentTermDiscountType =
         paymentTermDiscountType ?? _paymentTermDiscountType;
-    _defaultPriceListId = defaultPriceListId ?? _defaultPriceListId;
+    _defaultPriceListCode = defaultPriceListCode ?? _defaultPriceListCode;
   }
 }

@@ -47,13 +47,13 @@ class PriceListResponseItem {
   final int? companyUnitId;
   final int? representativeId;
   final int? customerId;
-  final int? priceListId;
+  final int? code;
 
   PriceListResponseItem({
     this.companyUnitId,
     this.representativeId,
     this.customerId,
-    this.priceListId,
+    this.code,
   });
 
   factory PriceListResponseItem.parse(Map<String, dynamic> json) {
@@ -61,7 +61,7 @@ class PriceListResponseItem {
       companyUnitId: int.parse(json['id_empresa']),
       representativeId: int.parse(json['id_rep']),
       customerId: int.parse(json['id_cliente']),
-      priceListId: int.parse(json['id_tabela']),
+      code: int.parse(json['id_tabela']),
     );
   }
 
@@ -70,7 +70,7 @@ class PriceListResponseItem {
       'companyUnitId': companyUnitId,
       'representativeId': representativeId,
       'customerId': customerId,
-      'priceListId': priceListId,
+      'code': code,
     };
   }
 }

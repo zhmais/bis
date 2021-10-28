@@ -4,25 +4,25 @@ class CustomerPriceList {
   int companyUnitId;
   int representativeId;
   int customerId;
-  int priceListId;
+  int code;
   CustomerPriceList({
     required this.companyUnitId,
     required this.representativeId,
     required this.customerId,
-    required this.priceListId,
+    required this.code,
   });
 
   CustomerPriceList copyWith({
     int? companyUnitId,
     int? representativeId,
     int? customerId,
-    int? priceListId,
+    int? code,
   }) {
     return CustomerPriceList(
       companyUnitId: companyUnitId ?? this.companyUnitId,
       representativeId: representativeId ?? this.representativeId,
       customerId: customerId ?? this.customerId,
-      priceListId: priceListId ?? this.priceListId,
+      code: code ?? this.code,
     );
   }
 
@@ -31,7 +31,7 @@ class CustomerPriceList {
       'companyUnitId': companyUnitId,
       'representativeId': representativeId,
       'customerId': customerId,
-      'priceListId': priceListId,
+      'code': code,
     };
   }
 
@@ -40,7 +40,7 @@ class CustomerPriceList {
       companyUnitId: map['companyUnitId'],
       representativeId: map['representativeId'],
       customerId: map['customerId'],
-      priceListId: map['priceListId'],
+      code: map['code'],
     );
   }
 
@@ -51,7 +51,7 @@ class CustomerPriceList {
 
   @override
   String toString() {
-    return 'CustomerPriceList(companyUnitId: $companyUnitId, representativeId: $representativeId, customerId: $customerId, priceListId: $priceListId)';
+    return 'CustomerPriceList(companyUnitId: $companyUnitId, representativeId: $representativeId, customerId: $customerId, code: $code)';
   }
 
   @override
@@ -62,7 +62,7 @@ class CustomerPriceList {
         other.companyUnitId == companyUnitId &&
         other.representativeId == representativeId &&
         other.customerId == customerId &&
-        other.priceListId == priceListId;
+        other.code == code;
   }
 
   @override
@@ -70,6 +70,6 @@ class CustomerPriceList {
     return companyUnitId.hashCode ^
         representativeId.hashCode ^
         customerId.hashCode ^
-        priceListId.hashCode;
+        code.hashCode;
   }
 }
