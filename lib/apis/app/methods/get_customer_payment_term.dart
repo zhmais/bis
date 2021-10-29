@@ -32,7 +32,6 @@ class GetCustomerPaymentTermResponse {
     final json = response.statusCode == 200
         ? jsonDecode(response.body) as List<dynamic>
         : [];
-    print(json);
     return GetCustomerPaymentTermResponse(
         statusCode: response.statusCode,
         response: response.body,
@@ -56,7 +55,6 @@ class CustomerPaymentTermItemResponse {
   });
 
   factory CustomerPaymentTermItemResponse.parse(Map<String, dynamic> json) {
-    print(json);
     return CustomerPaymentTermItemResponse(
       representativeId: int.parse(json['id_rep']),
       customerId: int.parse(json['id_cliente']),

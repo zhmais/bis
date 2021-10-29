@@ -51,7 +51,6 @@ class LoginResponse {
   });
 
   factory LoginResponse.fromJson(int statusCode, dynamic json) {
-    print(json);
     return LoginResponse(
       statusCode: statusCode,
       success: json['success'],
