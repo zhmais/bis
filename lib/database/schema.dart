@@ -171,6 +171,12 @@ class Schema {
       customerId INTEGER,
       code INTEGER);
     ''',
-    'ALTER TABLE price_list ADD code INTEGER;'
+    'ALTER TABLE price_list ADD code INTEGER;',
+    '''
+     CREATE TABLE customer_payment_term (
+       representativeId INTEGER,
+       customerId INTEGER,
+       paymentTermId INTEGER);
+     '''
   ];
 }

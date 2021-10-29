@@ -22,12 +22,13 @@ class PaymentTermSearchPage extends StatefulWidget {
 }
 
 class _PaymentTermSearchPageState extends State<PaymentTermSearchPage> {
-  final controller = PaymentTermSearchController();
+  late PaymentTermSearchController controller;
   late PaymentTermSearchArguments arguments;
 
   @override
   void initState() {
     arguments = widget.arguments;
+    controller = PaymentTermSearchController(widget.arguments);
     super.initState();
   }
 

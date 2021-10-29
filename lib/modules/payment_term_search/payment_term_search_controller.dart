@@ -1,6 +1,8 @@
+import 'package:bis/database/repositories/customer_payment_term_repository.dart';
 import 'package:bis/database/repositories/order_repository.dart';
 import 'package:bis/database/repositories/payment_term_repository.dart';
 import 'package:bis/modules/order_register/order_arguments.dart';
+import 'package:bis/modules/payment_term_search/payment_term_search_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/order.dart';
@@ -12,16 +14,37 @@ import 'package:flutter/material.dart';
 class PaymentTermSearchController {
   final queryController = TextEditingController();
 
+  late Customer _customer;
+
   List<PaymentTerm> _paymentTerms = [];
   List<PaymentTerm> get paymentTerms => _paymentTerms;
 
+  PaymentTermSearchController(PaymentTermSearchArguments arguments) {
+    _customer = arguments.customer!;
+  }
+
   Future<void> query(int companyUnitId) async {
+    final customerPaymentTerms = await CustomerPaymentTermRepository.instance
+        .findByCustomerId(_customer.customerId!);
+    final List<int> permittedIds = customerPaymentTerms.isEmpty
+        ? []
+        : customerPaymentTerms.map((e) => e.paymentTermId).toList();
+
     final query = queryController.text;
-    _paymentTerms = await PaymentTermRepository.instance.query(
-      companyUnitId: companyUnitId,
-      paymentTermId: int.tryParse(query),
-      name: query,
-    );
+    if (permittedIds.isEmpty) {
+      _paymentTerms = await PaymentTermRepository.instance.query(
+        companyUnitId: companyUnitId,
+        paymentTermId: int.tryParse(query),
+        name: query,
+      );
+    } else {
+      _paymentTerms = await PaymentTermRepository.instance.queryPermitted(
+        companyUnitId: companyUnitId,
+        permittedIds: permittedIds,
+        paymentTermId: int.tryParse(query),
+        name: query,
+      );
+    }
   }
 
   Future<void> select(

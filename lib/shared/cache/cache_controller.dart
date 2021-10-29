@@ -4,6 +4,7 @@ import 'package:bis/database/db_provider.dart';
 import 'package:bis/database/repositories/app_settings_repository.dart';
 import 'package:bis/database/repositories/city_repository.dart';
 import 'package:bis/database/repositories/company_unit_repository.dart';
+import 'package:bis/database/repositories/customer_payment_term_repository.dart';
 import 'package:bis/database/repositories/customer_price_list_repository.dart';
 import 'package:bis/database/repositories/customer_repository.dart';
 import 'package:bis/database/repositories/group_repository.dart';
@@ -48,6 +49,11 @@ class CacheController {
   final String _paymentTermLastUpdatedAtKey = 'payment_term_last_updated_at';
   final Duration _paymentTermUpdateCacheDuration = Duration(hours: 24); // daily
 
+  final String _customerPaymentTermLastUpdatedAtKey =
+      'customer_payment_term_last_updated_at';
+  final Duration _customerPaymentTermUpdateCacheDuration =
+      Duration(hours: 24); // daily
+
   final String _productFamilyLastUpdatedAtKey =
       'product_family_last_updated_at';
   final Duration _productFamilyUpdateCacheDuration =
@@ -79,6 +85,7 @@ class CacheController {
     await _updatePriceLists();
     await _updateCustomerPriceLists();
     await _updatePaymentTerms();
+    await _updateCustomerPaymentTerm();
     await _updateProductFamilies();
     await _updateProductBrands();
     await _updateProducts();
@@ -250,6 +257,25 @@ class CacheController {
       await _setLastUpdatedAt(_paymentTermLastUpdatedAtKey);
     } catch (e) {
       print('Não foi possível atualizar as condições de pagamento: $e');
+    }
+  }
+
+  Future<void> _updateCustomerPaymentTerm() async {
+    if (!await _shouldUpdateCache(
+        key: _customerPaymentTermLastUpdatedAtKey,
+        duration: _customerPaymentTermUpdateCacheDuration)) {
+      return;
+    }
+
+    try {
+      final customerPaymentTerms =
+          await AppApi.instance.getCustomerPaymentTerms();
+      await CustomerPaymentTermRepository.instance
+          .batchUpdateData(customerPaymentTerms.items);
+      await _setLastUpdatedAt(_customerPaymentTermLastUpdatedAtKey);
+    } catch (e) {
+      print(
+          'Não foi possível atualizar as condições de pagamento dos clientes: $e');
     }
   }
 

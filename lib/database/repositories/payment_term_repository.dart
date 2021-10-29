@@ -33,17 +33,46 @@ class PaymentTermRepository {
         : null;
   }
 
-  Future<List<PaymentTerm>> query(
-      {required int companyUnitId, int? paymentTermId, String? name}) async {
+  Future<List<PaymentTerm>> query({
+    required int companyUnitId,
+    int? paymentTermId,
+    String? name,
+  }) async {
     final db = await DBProvider.instance.database;
-    var queryResult = await db.query(tableName,
-        where: 'companyUnitId = ? AND (paymentTermId = ? OR name LIKE ?)',
-        whereArgs: [
-          companyUnitId,
-          paymentTermId ?? '',
-          '%${name ?? ''}%',
-        ],
-        orderBy: 'name');
+    final where = 'companyUnitId = ? AND (paymentTermId = ? OR name LIKE ?)';
+    final whereArgs = [
+      companyUnitId,
+      paymentTermId ?? '',
+      '%${name ?? ''}%',
+    ];
+
+    var queryResult =
+        await db.query(tableName, where: where, whereArgs: whereArgs);
+
+    return queryResult.isNotEmpty
+        ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList()
+        : [];
+  }
+
+  Future<List<PaymentTerm>> queryPermitted({
+    required List<int> permittedIds,
+    required int companyUnitId,
+    int? paymentTermId,
+    String? name,
+  }) async {
+    final db = await DBProvider.instance.database;
+    final where =
+        'paymentTermId IN (${List.filled(permittedIds.length, '?').join(',')}) AND companyUnitId = ? AND (paymentTermId = ? OR name LIKE ?)';
+    final whereArgs = [
+      companyUnitId,
+      paymentTermId ?? '',
+      '%${name ?? ''}%',
+    ];
+    permittedIds.forEach((e) => whereArgs.insert(0, e));
+
+    var queryResult =
+        await db.query(tableName, where: where, whereArgs: whereArgs);
+
     return queryResult.isNotEmpty
         ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList()
         : [];

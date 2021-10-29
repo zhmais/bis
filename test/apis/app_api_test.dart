@@ -7,9 +7,9 @@ void main() {
     Settings.instance.updateWith(
       host: 'http://natuflores.minhaempresa.tv',
       port: '8082',
-      representativeId: 5,
+      representativeId: 25,
       token:
-          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiI0MyJ9.a3XC6pFlgUjIbn1DQ9D5FMXvj8Xw6otPidn8285jaoo',
+          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiIyNSJ9.-fusLToYqwEW6zMU_3iMTThY3vLz6mqfws2QxKPIG3A',
     );
   }
 
@@ -89,6 +89,13 @@ void main() {
     mockSettings();
     var response = await AppApi.instance.getPaymentTerms();
     expect(response, isNotEmpty);
+  });
+
+  test('GET Condições de Pagamento Clientes', () async {
+    mockSettings();
+    var response = await AppApi.instance.getCustomerPaymentTerms();
+    expect(response.statusCode, 200);
+    expect(response.items, isNotEmpty);
   });
 
   test('GET Unidades', () async {
