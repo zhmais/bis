@@ -1,10 +1,15 @@
+import 'dart:io';
+
 import 'package:bis/modules/login/login_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_images.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/input_text/input_text.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:package_info/package_info.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({Key? key}) : super(key: key);
@@ -23,15 +28,16 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SingleChildScrollView(
-            child: Container(
-              width: size.width,
-              height: size.height,
+        child: SingleChildScrollView(
+          child: Container(
+            width: size.width,
+            height: size.height,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Form(
                 key: controller.formKey,
                 child: Stack(
+                  alignment: Alignment.topCenter,
                   children: [
                     Positioned(
                       top: 0,
@@ -118,6 +124,41 @@ class _LoginPageState extends State<LoginPage> {
                         ],
                       ),
                     ),
+                    Positioned(
+                        bottom: 40,
+                        child: FutureBuilder<PackageInfo>(
+                            future: controller.loadPackageInfo(),
+                            builder: (_, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.done) {
+                                return Column(
+                                  children: [
+                                    Text(
+                                      'versão: ${snapshot.data!.version}',
+                                      style: GoogleFonts.montserrat(
+                                        color: AppColors.heading,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w300,
+                                        letterSpacing: 2,
+                                      ),
+                                    ),
+                                    Text(
+                                      'compilação: ${snapshot.data!.buildNumber}',
+                                      style: GoogleFonts.montserrat(
+                                        color: AppColors.heading,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w300,
+                                        letterSpacing: 2,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              } else {
+                                return Platform.isIOS
+                                    ? CupertinoActivityIndicator(radius: 16)
+                                    : CircularProgressIndicator();
+                              }
+                            }))
                   ],
                 ),
               ),

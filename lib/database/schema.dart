@@ -1,5 +1,5 @@
 class Schema {
-  static final List<String> initialScript = [
+  static final List<String> initializationScript = [
     '''
     CREATE TABLE settings (
       host TEXT,
@@ -134,7 +134,7 @@ class Schema {
     '''
   ];
 
-  static final List<String> migrations = [
+  static final List<String> migrationScripts = [
     'ALTER TABLE company_unit ADD uf TEXT;',
     'ALTER TABLE company_unit ADD city TEXT;',
     'ALTER TABLE customer ADD estateRegistration TEXT;',

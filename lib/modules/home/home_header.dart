@@ -12,7 +12,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 class HomeHeader extends StatelessWidget {
-  const HomeHeader({Key? key}) : super(key: key);
+  final BuildContext context;
+  const HomeHeader({Key? key, required this.context}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -71,14 +72,24 @@ class HomeHeader extends StatelessWidget {
                             ),
                           ],
                         ),
-                        PopupMenuButton(
-                            icon: Icon(Icons.more_vert, color: Colors.white),
-                            itemBuilder: (context) => [
-                                  PopupMenuItem(
-                                    child: Text('Sair'),
-                                    onTap: () => controller.logout(context),
-                                  )
-                                ])
+                        Row(
+                          children: [
+                            IconButton(
+                              onPressed: () => controller.info(this.context),
+                              icon: Icon(
+                                Icons.info_rounded,
+                                color: Colors.white,
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => controller.logout(this.context),
+                              icon: Icon(
+                                Icons.logout_rounded,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
                       ]),
                 ),
                 Padding(

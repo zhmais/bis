@@ -6,6 +6,7 @@ import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info/package_info.dart';
 
 class LoginController {
   final formKey = GlobalKey<FormState>();
@@ -73,4 +74,7 @@ class LoginController {
       );
     }
   }
+
+  Future<PackageInfo> loadPackageInfo() async =>
+      await PackageInfo.fromPlatform();
 }

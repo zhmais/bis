@@ -11,8 +11,8 @@ class AuthController {
       return;
     }
 
+    Settings.instance.init(settings);
     if (settings.loggedIn ?? false) {
-      Settings.instance.init(settings);
       Navigator.pushReplacementNamed(context, '/home');
     } else {
       Navigator.pushReplacementNamed(context, '/login');

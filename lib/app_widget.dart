@@ -7,6 +7,7 @@ import 'package:bis/modules/customer_search/customer_search_page.dart';
 import 'package:bis/modules/estate_search/estate_search_page.dart';
 import 'package:bis/modules/group_search/group_search_page.dart';
 import 'package:bis/modules/home/home_page.dart';
+import 'package:bis/modules/info/info_page.dart';
 import 'package:bis/modules/login/login_page.dart';
 import 'package:bis/modules/order_register/finish_order/finish_order_page.dart';
 import 'package:bis/modules/order_register/order_arguments.dart';
@@ -55,6 +56,7 @@ class AppWidget extends StatelessWidget {
         '/splash': (context) => SplashPage(),
         '/login': (context) => LoginPage(),
         '/settings': (context) => SettingsPage(),
+        '/info': (context) => InfoPage(),
         '/home': (context) => HomePage(),
         '/price_list_search': (context) => PriceListSearchPage(
             arguments: ModalRoute.of(context)!.settings.arguments

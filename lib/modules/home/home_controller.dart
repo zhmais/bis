@@ -14,6 +14,11 @@ class HomeController {
     }
   }
 
+  Future<void> info(BuildContext context) async {
+    print('open info page');
+    Navigator.of(context).pushNamed('/info');
+  }
+
   Future<void> logout(BuildContext context) async {
     await FutureProgressDialogWidget.show(context, finishUserSession());
     Navigator.pushReplacementNamed(context, '/login');

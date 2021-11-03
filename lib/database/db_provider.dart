@@ -12,8 +12,8 @@ class DBProvider {
   final String databaseName = 'bis.db';
 
   final config = MigrationConfig(
-    initializationScript: Schema.initialScript,
-    migrationScripts: Schema.migrations,
+    initializationScript: Schema.initializationScript,
+    migrationScripts: Schema.migrationScripts,
   );
 
   Future<Database> get database async {

@@ -31,7 +31,7 @@ class _HomePageState extends State<HomePage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HomeHeader(),
+          HomeHeader(context: context),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(0),
@@ -88,8 +88,9 @@ class _HomePageState extends State<HomePage> {
                 DashboardItem(
                   imageAssetPath: AppImages.analytics,
                   label: 'Análise',
-                  onTap: () => ScaffoldMessenger.of(context)
-                      .showSnackBar(workingSnackbar),
+                  onTap: () => Navigator.pushNamed(context, '/info'),
+                  // onTap: () => ScaffoldMessenger.of(context)
+                  //     .showSnackBar(workingSnackbar),
                 ),
               ],
             ),
