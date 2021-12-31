@@ -16,8 +16,7 @@ import 'package:flutter/material.dart';
 
 class OrderRegisterPage extends StatefulWidget {
   final OrderArguments arguments;
-  const OrderRegisterPage({Key? key, required this.arguments})
-      : super(key: key);
+  const OrderRegisterPage({Key? key, required this.arguments}) : super(key: key);
 
   @override
   _OrderRegisterPageState createState() => _OrderRegisterPageState();
@@ -36,14 +35,28 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        await controller.cancel(context);
+        if (controller.canEdit) {
+          await controller.cancel(context);
+        }
+
         return true;
       },
       child: Scaffold(
         appBar: AppBarWidget(
           title: 'Pedido',
-          showBackButton: !controller.canEdit,
+          //showBackButton: !controller.canEdit,
+          onWillPop: true,
           actions: [
+            Visibility(
+              visible: !controller.canEdit,
+              child: IconButton(
+                icon: Icon(
+                  Icons.copy_sharp,
+                  color: Colors.white,
+                ),
+                onPressed: () async => await controller.copy(context),
+              ),
+            ),
             Visibility(
               visible: !controller.canEdit,
               child: IconButton(
@@ -53,7 +66,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                 ),
                 onPressed: () async => await controller.share(context),
               ),
-            )
+            ),
           ],
         ),
         body: FutureBuilder(
@@ -63,40 +76,84 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Unidade',
-                              style: TextStyles.listLabel,
-                            ),
-                            Text(
-                              '${controller.companyUnit.id} - ${controller.companyUnit.fantasyName}',
-                              style: TextStyles.listContentLarge,
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 8),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Cliente',
-                              style: TextStyles.listLabel,
-                            ),
-                            Text(
-                              '${controller.customer.customerId} - ${controller.customer.fantasyName}',
-                              style: TextStyles.listContentLarge,
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 8),
-                        Row(
+                  Container(
+                    color: AppMaterialColors.paoloVeroneseGreen[50],
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 4, top: 8, left: 8, right: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Unidade',
+                                style: TextStyles.listLabel,
+                              ),
+                              Text(
+                                '${controller.companyUnit.id} - ${controller.companyUnit.fantasyName}',
+                                style: TextStyles.listContentLarge,
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 4),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Cliente',
+                                style: TextStyles.listLabel,
+                              ),
+                              Text(
+                                '${controller.customer.customerId} - ${controller.customer.fantasyName}',
+                                style: TextStyles.listContentLarge,
+                              ),
+                            ],
+                          ),
+                          //SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 8,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Tipo de Movimento',
+                                      style: TextStyles.listLabel,
+                                    ),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            '${controller.orderType.value} - ${controller.orderType.label}',
+                                            style: TextStyles.listContentLarge,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Visibility(
+                                  visible: controller.canEdit && controller.orderType.value != 'B',
+                                  child: IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    color: AppColors.caribbeanGreen,
+                                    icon: Icon(Icons.change_circle_outlined, size: 28.0),
+                                    onPressed: () async {
+                                      await controller.changeTypeOrder(context);
+                                      setState(() {});
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          //SizedBox(height: 4),
+                          Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
@@ -108,109 +165,103 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                       style: TextStyles.listLabel,
                                     ),
                                     Text(
-                                      '${controller.priceList.priceListId} - ${controller.priceList.name}',
+                                      '${controller.priceList.code} - ${controller.priceList.name}',
                                       style: TextStyles.listContentLarge,
                                     ),
                                   ],
                                 ),
                               ),
-                              Expanded(
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Condição de Pagamento',
-                                            style: TextStyles.listLabel,
-                                          ),
-                                          Text(
-                                            '${controller.paymentTerm.paymentTermId} - ${controller.paymentTerm.name}',
-                                            style: TextStyles.listContentLarge,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 8),
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                            color: controller.canEdit
-                                                ? AppColors.caribbeanGreen
-                                                : AppColors.stroke,
-                                            borderRadius:
-                                                BorderRadius.circular(4)),
-                                        child: IconButton(
-                                          visualDensity: VisualDensity.compact,
-                                          color: Colors.white,
-                                          icon: Icon(
-                                              Icons.change_circle_outlined),
-                                          onPressed: controller.canEdit
-                                              ? () async {
-                                                  await controller
-                                                      .changePaymentTerm(
-                                                          context);
-                                                  setState(() {});
-                                                }
-                                              : null,
-                                        ),
-                                      ),
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ]),
-                        Visibility(
-                          visible: controller.applyPaymentTermDiscount,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: TextFormField(
-                                  controller:
-                                      controller.discountPercentageController,
-                                  textAlign: TextAlign.end,
-                                  keyboardType: TextInputType.number,
-                                  inputFormatters: [
-                                    CurrencyTextInputFormatter(
-                                      locale: 'pt_BR',
-                                      name: '',
-                                      decimalDigits: 2,
-                                    )
-                                  ],
-                                  decoration: InputDecoration(
-                                    label: Text('Desconto (%)'),
-                                    enabled: controller.canEdit,
-                                    filled: !controller.canEdit,
-                                    isDense: true,
-                                    floatingLabelBehavior:
-                                        FloatingLabelBehavior.always,
-                                  ),
-                                  onFieldSubmitted: (value) {
-                                    controller.discountPercentageChanged(
-                                        context, value);
-                                    setState(() {});
-                                  },
-                                  onChanged: (value) {
-                                    if (value.isEmpty)
-                                      controller.discountPercentageController
-                                          .text = '0';
-                                  },
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Expanded(child: Container()),
                             ],
                           ),
-                        ),
-                      ],
+                          //SizedBox(height: 4),
+                          Visibility(
+                            visible: controller.paymentTerm.paymentTermId != 0,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 8,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Condição de Pagamento',
+                                        style: TextStyles.listLabel,
+                                      ),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              '${controller.paymentTerm.paymentTermId} - ${controller.paymentTerm.name}',
+                                              style: TextStyles.listContentLarge,
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 2,
+                                  child: Visibility(
+                                    visible: controller.canEdit,
+                                    child: IconButton(
+                                      visualDensity: VisualDensity.compact,
+                                      color: AppColors.caribbeanGreen,
+                                      icon: Icon(Icons.change_circle_outlined, size: 28.0),
+                                      onPressed: () async {
+                                        await controller.changePaymentTerm(context);
+                                        setState(() {});
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Visibility(
+                            visible: controller.applyPaymentTermDiscount,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: TextFormField(
+                                    controller: controller.discountPercentageController,
+                                    textAlign: TextAlign.end,
+                                    keyboardType: TextInputType.number,
+                                    inputFormatters: [
+                                      CurrencyTextInputFormatter(
+                                        locale: 'pt_BR',
+                                        name: '',
+                                        decimalDigits: 2,
+                                      )
+                                    ],
+                                    decoration: InputDecoration(
+                                      label: Text('Desconto (%)'),
+                                      enabled: controller.canEdit,
+                                      filled: !controller.canEdit,
+                                      isDense: true,
+                                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                                    ),
+                                    onFieldSubmitted: (value) {
+                                      controller.discountPercentageChanged(context, value);
+                                      setState(() {});
+                                    },
+                                    onChanged: (value) {
+                                      if (value.isEmpty) controller.discountPercentageController.text = '0';
+                                    },
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                Expanded(child: Container()),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 0),
                     child: HorizontalDivider(),
                   ),
                   Expanded(
@@ -245,7 +296,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                   ),
                   Container(
                     color: AppMaterialColors.paoloVeroneseGreen[50],
-                    padding: EdgeInsets.all(8),
+                    padding: EdgeInsets.only(top: 4, bottom: 4, left: 8, right: 8),
                     child: Row(
                       children: [
                         Column(
@@ -260,8 +311,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                               ),
                             ),
                             Text(
-                              Utils.currencyFormatTwoDigit(
-                                  controller.totalTagPrice),
+                              Utils.currencyFormatTwoDigit(controller.totalTagPrice),
                               style: TextStyles.inputTitle,
                             )
                           ],
@@ -281,8 +331,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                   ),
                                 ),
                                 Text(
-                                  Utils.currencyFormatTwoDigit(
-                                      controller.totalDiscount),
+                                  Utils.currencyFormatTwoDigit(controller.totalDiscount),
                                   style: TextStyles.inputTitle,
                                 )
                               ],
@@ -313,9 +362,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
               );
             } else {
               return Center(
-                child: Platform.isIOS
-                    ? CupertinoActivityIndicator()
-                    : CircularProgressIndicator(),
+                child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
               );
             }
           },
@@ -350,9 +397,9 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                 ),
                 SetLabelButtons(
                   enableSecondaryColor: true,
-                  labelPrimary: "Cancelar",
+                  labelPrimary: "❌ Cancelar",
                   onTapPrimary: () => controller.cancel(context),
-                  labelSecondary: "Finalizar",
+                  labelSecondary: "✅ Finalizar",
                   onTapSecondary: () async => await controller.finish(context),
                 ),
               ],

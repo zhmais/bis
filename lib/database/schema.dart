@@ -177,6 +177,10 @@ class Schema {
        representativeId INTEGER,
        customerId INTEGER,
        paymentTermId INTEGER);
-     '''
+     ''',
+    'ALTER TABLE \'order\' ADD typeName TEXT;',
+    'ALTER TABLE \'order\' ADD companyUnitName TEXT;',
+    'ALTER TABLE \'order\' ADD priceListCode TEXT;',
+    'ALTER TABLE \'order\' ADD priceListName TEXT;',
   ];
 }

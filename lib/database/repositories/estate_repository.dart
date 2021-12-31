@@ -10,9 +10,7 @@ class EstateRepository {
   Future<List<Estate>> all() async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(tableName, orderBy: 'name');
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => Estate.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => Estate.fromMap(e)).toList() : [];
   }
 
   Future<List<Estate>> query(String? query) async {
@@ -20,18 +18,15 @@ class EstateRepository {
     final queryResult = await db.query(
       tableName,
       where: 'uf LIKE ? OR name LIKE ?',
-      whereArgs: ['${query ?? ''}%', '${query ?? ''}%'],
+      whereArgs: ['%${query ?? ''}%', '%${query ?? ''}%'],
       orderBy: 'name',
     );
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => Estate.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => Estate.fromMap(e)).toList() : [];
   }
 
   Future<Estate?> findByUf(String uf) async {
     final db = await DBProvider.instance.database;
-    final queryResult =
-        await db.query(tableName, where: 'uf = ?', whereArgs: [uf]);
+    final queryResult = await db.query(tableName, where: 'uf = ?', whereArgs: [uf]);
     return queryResult.isNotEmpty ? Estate.fromMap(queryResult.first) : null;
   }
 

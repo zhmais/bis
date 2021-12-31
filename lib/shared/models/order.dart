@@ -3,12 +3,15 @@ import 'dart:convert';
 class Order {
   final int? id;
   final int companyUnitId;
+  final String? companyUnitName;
   final int representativeId;
   final int representativeOrderId;
   final int customerId;
   final String customerFantasyName;
   final int userId;
   final int priceListId;
+  final String? priceListCode;
+  final String? priceListName;
   final int paymentTermId;
   final String paymentTermName;
   final double discountValue;
@@ -17,18 +20,22 @@ class Order {
   final int itensCount;
   final double total;
   final String? type;
+  final String? typeName;
   final bool draft;
   final bool synced;
   final DateTime? dateCreated;
   Order({
     this.id,
     required this.companyUnitId,
+    this.companyUnitName,
     required this.representativeId,
     required this.representativeOrderId,
     required this.customerId,
     required this.customerFantasyName,
     required this.userId,
     required this.priceListId,
+    this.priceListCode,
+    this.priceListName,
     required this.paymentTermId,
     required this.paymentTermName,
     required this.discountValue,
@@ -37,6 +44,7 @@ class Order {
     required this.itensCount,
     required this.total,
     required this.type,
+    required this.typeName,
     required this.draft,
     required this.synced,
     this.dateCreated,
@@ -45,12 +53,15 @@ class Order {
   Order copyWith({
     int? id,
     int? companyUnitId,
+    String? companyUnitName,
     int? representativeId,
     int? representativeOrderId,
     int? customerId,
     String? customerFantasyName,
     int? userId,
     int? priceListId,
+    String? priceListCode,
+    String? priceListName,
     int? paymentTermId,
     String? paymentTermName,
     double? discountValue,
@@ -59,6 +70,7 @@ class Order {
     int? itensCount,
     double? total,
     String? type,
+    String? typeName,
     bool? draft,
     bool? synced,
     DateTime? dateCreated,
@@ -66,13 +78,15 @@ class Order {
     return Order(
       id: id ?? this.id,
       companyUnitId: companyUnitId ?? this.companyUnitId,
+      companyUnitName: companyUnitName ?? this.companyUnitName,
       representativeId: representativeId ?? this.representativeId,
-      representativeOrderId:
-          representativeOrderId ?? this.representativeOrderId,
+      representativeOrderId: representativeOrderId ?? this.representativeOrderId,
       customerId: customerId ?? this.customerId,
       customerFantasyName: customerFantasyName ?? this.customerFantasyName,
       userId: userId ?? this.userId,
       priceListId: priceListId ?? this.priceListId,
+      priceListCode: priceListCode ?? this.priceListCode,
+      priceListName: priceListName ?? this.priceListName,
       paymentTermId: paymentTermId ?? this.paymentTermId,
       paymentTermName: paymentTermName ?? this.paymentTermName,
       discountValue: discountValue ?? this.discountValue,
@@ -81,6 +95,7 @@ class Order {
       itensCount: itensCount ?? this.itensCount,
       total: total ?? this.total,
       type: type ?? this.type,
+      typeName: typeName ?? this.typeName,
       draft: draft ?? this.draft,
       synced: synced ?? this.synced,
       dateCreated: dateCreated ?? this.dateCreated,
@@ -91,12 +106,15 @@ class Order {
     return {
       'id': id,
       'companyUnitId': companyUnitId,
+      'companyUnitName': companyUnitName,
       'representativeId': representativeId,
       'representativeOrderId': representativeOrderId,
       'customerId': customerId,
       'customerFantasyName': customerFantasyName,
       'userId': userId,
       'priceListId': priceListId,
+      'priceListCode': priceListCode,
+      'priceListName': priceListName,
       'paymentTermId': paymentTermId,
       'paymentTermName': paymentTermName,
       'discountValue': discountValue,
@@ -105,6 +123,7 @@ class Order {
       'itensCount': itensCount,
       'total': total,
       'type': type,
+      'typeName': typeName,
       'draft': draft ? 1 : 0,
       'synced': synced ? 1 : 0,
       'dateCreated': dateCreated?.millisecondsSinceEpoch,
@@ -115,12 +134,15 @@ class Order {
     return Order(
       id: map['id'],
       companyUnitId: map['companyUnitId'],
+      companyUnitName: map['companyUnitName'],
       representativeId: map['representativeId'],
       representativeOrderId: map['representativeOrderId'],
       customerId: map['customerId'],
       customerFantasyName: map['customerFantasyName'],
       userId: map['userId'],
       priceListId: map['priceListId'],
+      priceListCode: map['priceListCode'],
+      priceListName: map['priceListName'],
       paymentTermId: map['paymentTermId'],
       paymentTermName: map['paymentTermName'],
       discountValue: map['discountValue'],
@@ -129,11 +151,10 @@ class Order {
       itensCount: map['itensCount'],
       total: map['total'],
       type: map['type'],
+      typeName: map['typeName'],
       draft: map['draft'] == 1,
       synced: map['synced'] == 1,
-      dateCreated: map['dateCreated'] == null
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(map['dateCreated']),
+      dateCreated: map['dateCreated'] == null ? null : DateTime.fromMillisecondsSinceEpoch(map['dateCreated']),
     );
   }
 
@@ -143,55 +164,18 @@ class Order {
 
   @override
   String toString() {
-    return 'Order(id: $id, companyUnitId: $companyUnitId, representativeId: $representativeId, representativeOrderId: $representativeOrderId, customerId: $customerId, customerFantasyName: $customerFantasyName, userId: $userId, priceListId: $priceListId, paymentTermId: $paymentTermId, paymentTermName: $paymentTermName, discountValue: $discountValue, discountPercentage: $discountPercentage, note: $note, itensCount: $itensCount, total: $total, type: $type, draft: $draft, synced: $synced, dateCreated: $dateCreated)';
+    return 'Order(id: $id, companyUnitId: $companyUnitId, companyUnitName: $companyUnitName, representativeId: $representativeId, representativeOrderId: $representativeOrderId, customerId: $customerId, customerFantasyName: $customerFantasyName, userId: $userId, priceListId: $priceListId, priceListCode: $priceListCode, priceListName: $priceListName, paymentTermId: $paymentTermId, paymentTermName: $paymentTermName, discountValue: $discountValue, discountPercentage: $discountPercentage, note: $note, itensCount: $itensCount, total: $total, type: $type, typeName: $typeName, draft: $draft, synced: $synced, dateCreated: $dateCreated)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Order &&
-        other.id == id &&
-        other.companyUnitId == companyUnitId &&
-        other.representativeId == representativeId &&
-        other.representativeOrderId == representativeOrderId &&
-        other.customerId == customerId &&
-        other.customerFantasyName == customerFantasyName &&
-        other.userId == userId &&
-        other.priceListId == priceListId &&
-        other.paymentTermId == paymentTermId &&
-        other.paymentTermName == paymentTermName &&
-        other.discountValue == discountValue &&
-        other.discountPercentage == discountPercentage &&
-        other.note == note &&
-        other.itensCount == itensCount &&
-        other.total == total &&
-        other.type == type &&
-        other.draft == draft &&
-        other.synced == synced &&
-        other.dateCreated == dateCreated;
+    return other is Order && other.id == id && other.companyUnitId == companyUnitId && other.companyUnitName == companyUnitName && other.representativeId == representativeId && other.representativeOrderId == representativeOrderId && other.customerId == customerId && other.customerFantasyName == customerFantasyName && other.userId == userId && other.priceListId == priceListId && other.priceListCode == priceListCode && other.priceListName == priceListName && other.paymentTermId == paymentTermId && other.paymentTermName == paymentTermName && other.discountValue == discountValue && other.discountPercentage == discountPercentage && other.note == note && other.itensCount == itensCount && other.total == total && other.type == type && other.typeName == typeName && other.draft == draft && other.synced == synced && other.dateCreated == dateCreated;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^
-        companyUnitId.hashCode ^
-        representativeId.hashCode ^
-        representativeOrderId.hashCode ^
-        customerId.hashCode ^
-        customerFantasyName.hashCode ^
-        userId.hashCode ^
-        priceListId.hashCode ^
-        paymentTermId.hashCode ^
-        paymentTermName.hashCode ^
-        discountValue.hashCode ^
-        discountPercentage.hashCode ^
-        note.hashCode ^
-        itensCount.hashCode ^
-        total.hashCode ^
-        type.hashCode ^
-        draft.hashCode ^
-        synced.hashCode ^
-        dateCreated.hashCode;
+    return id.hashCode ^ companyUnitId.hashCode ^ companyUnitName.hashCode ^ representativeId.hashCode ^ representativeOrderId.hashCode ^ customerId.hashCode ^ customerFantasyName.hashCode ^ userId.hashCode ^ priceListId.hashCode ^ priceListCode.hashCode ^ priceListName.hashCode ^ paymentTermId.hashCode ^ paymentTermName.hashCode ^ discountValue.hashCode ^ discountPercentage.hashCode ^ note.hashCode ^ itensCount.hashCode ^ total.hashCode ^ type.hashCode ^ typeName.hashCode ^ draft.hashCode ^ synced.hashCode ^ dateCreated.hashCode;
   }
 }

@@ -49,9 +49,8 @@ class _OrderItemPageState extends State<OrderItemPage> {
                   Padding(
                     padding: const EdgeInsets.only(top: 8, bottom: 26),
                     child: Text(
-                      controller.name,
-                      style: GoogleFonts.montserrat(
-                          fontSize: 16, color: AppColors.caribbeanGreen),
+                      '${controller.productId} - ${controller.name}',
+                      style: GoogleFonts.montserrat(fontSize: 16, color: AppColors.caribbeanGreen),
                     ),
                   ),
                   Row(
@@ -71,8 +70,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           controller: controller.quantityController,
                           labelText: 'Quantidade',
                           decimals: Settings.instance.quantityDecimals,
-                          validator: (value) =>
-                              controller.quantityValidator(value),
+                          validator: (value) => controller.quantityValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.quantityChanged(value);
@@ -109,8 +107,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           labelText: 'Preço de Venda',
                           decimals: 4,
                           prefixText: 'R\$',
-                          validator: (value) =>
-                              controller.salePriceValidator(value),
+                          validator: (value) => controller.salePriceValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.salePriceChanged(context, value);
@@ -130,12 +127,10 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           enabled: controller.isDiscountAllowed,
                           labelText: 'Desconto (%)',
                           decimals: 2,
-                          validator: (value) =>
-                              controller.discountPercentageValidator(value),
+                          validator: (value) => controller.discountPercentageValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
-                              controller.discountPercentageChanged(
-                                  context, value);
+                              controller.discountPercentageChanged(context, value);
                             });
                           },
                         ),
@@ -147,8 +142,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           enabled: controller.isDiscountAllowed,
                           labelText: 'Desconto (R\$)',
                           decimals: 2,
-                          validator: (value) =>
-                              controller.discountValueValidator(value),
+                          validator: (value) => controller.discountValueValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.discountValueChanged(context, value);
@@ -213,9 +207,9 @@ class _OrderItemPageState extends State<OrderItemPage> {
             ),
             SetLabelButtons(
               enableSecondaryColor: true,
-              labelPrimary: "Cancelar",
+              labelPrimary: "❌Cancelar",
               onTapPrimary: () => Navigator.pop(context),
-              labelSecondary: "Confirmar",
+              labelSecondary: "✅ Confirmar",
               onTapSecondary: () => controller.confirmItem(context),
             ),
           ],

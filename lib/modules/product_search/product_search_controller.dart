@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:bis/database/repositories/order_item_repository.dart';
 import 'package:bis/database/repositories/product_repository.dart';
 import 'package:bis/modules/product_brand_search/product_brand_search_arguments.dart';
 import 'package:bis/modules/product_family_search/product_family_search_arguments.dart';
+import 'package:bis/shared/models/order_item.dart';
 import 'package:bis/shared/models/product.dart';
 import 'package:bis/shared/models/product_brand.dart';
 import 'package:bis/shared/models/product_family.dart';
@@ -30,20 +32,12 @@ class ProductSearchController {
   Future<void> query() async {
     _streamController.sink.add(null);
     String query = queryController.text;
-    final result = await ProductRepository.instance.query(
-        companyUnitId: arguments['companyUnitId']!,
-        priceListId: arguments['priceListId']!,
-        productId: int.tryParse(query),
-        name: query,
-        brandName: brand?.name ?? '',
-        familyName: family?.name ?? '');
+    final result = await ProductRepository.instance.query(companyUnitId: arguments['companyUnitId']!, priceListId: arguments['priceListId']!, productId: int.tryParse(query), name: query, brandName: brand?.name ?? '', familyName: family?.name ?? '');
     _streamController.sink.add(result);
   }
 
   Future<void> searchBrand(BuildContext context) async {
-    final result = await Navigator.pushNamed(context, '/search_product_brand',
-        arguments: ProductBrandSearchArguments(
-            companyUnitId: arguments['companyUnitId']!)) as ProductBrand?;
+    final result = await Navigator.pushNamed(context, '/search_product_brand', arguments: ProductBrandSearchArguments(companyUnitId: arguments['companyUnitId']!)) as ProductBrand?;
     if (result == null) return;
 
     brand = result;
@@ -58,9 +52,7 @@ class ProductSearchController {
   }
 
   Future<void> searchFamily(BuildContext context) async {
-    final result = await Navigator.pushNamed(context, '/search_product_family',
-        arguments: ProductFamilySearchArguments(
-            companyUnitId: arguments['companyUnitId']!)) as ProductFamily?;
+    final result = await Navigator.pushNamed(context, '/search_product_family', arguments: ProductFamilySearchArguments(companyUnitId: arguments['companyUnitId']!)) as ProductFamily?;
     if (result == null) return;
 
     family = result;
@@ -76,6 +68,8 @@ class ProductSearchController {
 
   Future<void> select(BuildContext context, Product selection) async {
     final arguments = {
+      'orderId': this.arguments['orderId'],
+      'productId': selection.productId,
       'name': selection.name,
       'stock': selection.stock,
       'tagPrice': selection.tagPrice,
@@ -87,13 +81,20 @@ class ProductSearchController {
     };
 
     if (Settings.instance.rejectOutOfStockSale && selection.stock <= 0) {
-      await notifyProductOutOfStock(context);
+      await notifyProduct(context, '📦 Sem estoque', 'Este produto está com estoque indisponível no momento.');
       return;
     }
 
-    var result =
-        await Navigator.pushNamed(context, '/order_item', arguments: arguments)
-            as Map<String, dynamic>?;
+    //Verifica se o item já foi adicionado
+    List<OrderItem> _items = await OrderItemRepository.instance.findByOrderId(arguments['orderId']);
+    final product = _items.where((e) => e.productId == selection.productId);
+
+    if (product.isNotEmpty) {
+      await notifyProduct(context, '🚫 Oops', 'Este produto já foi adicionado ao pedido.');
+      return;
+    }
+
+    var result = await Navigator.pushNamed(context, '/order_item', arguments: arguments) as Map<String, dynamic>?;
 
     if (result != null) {
       result['productId'] = selection.productId;
@@ -103,17 +104,11 @@ class ProductSearchController {
   }
 
   String formatFourDigit(dynamic value) {
-    return NumberFormat.currency(locale: 'pt_BR', name: '', decimalDigits: 4)
-        .format(value);
+    return NumberFormat.currency(locale: 'pt_BR', name: '', decimalDigits: 4).format(value);
   }
 
-  Future<void> notifyProductOutOfStock(BuildContext context) async {
-    AlertDialogWidget.show(
-        context: context,
-        title: 'Sem estoque 📦',
-        message: 'Este produto está com estoque indisponível no momento.',
-        positiveActionLabel: 'Ok',
-        positiveAction: () => Navigator.pop(context));
+  Future<void> notifyProduct(BuildContext context, String title, String message) async {
+    AlertDialogWidget.show(context: context, title: title, message: message, positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
   }
 
   closeStream() => _streamController.close();

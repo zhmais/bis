@@ -10,28 +10,23 @@ class RegionRepository {
   Future<List<Region>> all() async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(tableName, orderBy: 'name');
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => Region.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => Region.fromMap(e)).toList() : [];
   }
 
   Future<List<Region>> query(String? query) async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(
       tableName,
-      where: 'name LIKE ?',
-      whereArgs: ['%${query ?? ''}%'],
+      where: 'id LIKE ? OR name LIKE ?',
+      whereArgs: ['%${query ?? ''}%', '%${query ?? ''}%'],
       orderBy: 'name',
     );
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => Region.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => Region.fromMap(e)).toList() : [];
   }
 
   Future<Region?> findById(int id) async {
     final db = await DBProvider.instance.database;
-    final queryResult =
-        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    final queryResult = await db.query(tableName, where: 'id = ?', whereArgs: [id]);
     return queryResult.isNotEmpty ? Region.fromMap(queryResult.first) : null;
   }
 
@@ -43,8 +38,7 @@ class RegionRepository {
 
       batch.delete(tableName);
 
-      for (final r in regions)
-        batch.insert(tableName, {'id': r.id, 'name': r.name});
+      for (final r in regions) batch.insert(tableName, {'id': r.id, 'name': r.name});
       await batch.commit(noResult: true);
     });
   }

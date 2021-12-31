@@ -3,16 +3,13 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class OrderListTile extends StatelessWidget {
   final Order order;
   final VoidCallback onTap;
 
-  const OrderListTile({
-    Key? key,
-    required this.order,
-    required this.onTap,
-  }) : super(key: key);
+  const OrderListTile({Key? key, required this.order, required this.onTap}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -24,45 +21,72 @@ class OrderListTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              order.customerFantasyName,
+              '${order.customerId} - ${order.customerFantasyName}',
               style: TextStyles.listTitle,
             ),
             SizedBox(height: 2),
             Text(
-              order.paymentTermName,
+              '${order.companyUnitId} - ${order.companyUnitName}',
               style: TextStyles.listContent,
             ),
             SizedBox(height: 2),
+            Text(
+              '${order.type} - ${order.typeName}',
+              style: TextStyles.listLabelBold,
+            ),
+            SizedBox(height: 2),
+            Text(
+              '${order.priceListCode} - ${order.priceListName}',
+              style: TextStyles.listContent,
+            ),
+            Visibility(
+              visible: order.type != 'B',
+              child: SizedBox(height: 2),
+            ),
+            Visibility(
+              visible: order.type != 'B',
+              child: Text(
+                '${order.paymentTermId} - ${order.paymentTermName}',
+                style: TextStyles.listContent,
+              ),
+            ),
+            SizedBox(height: 2),
+            Visibility(
+              visible: order.dateCreated != null,
+              child: Text(
+                order.dateCreated != null ? '${DateFormat('dd-MM-yyyy HH:mm:ss').format(order.dateCreated!)}' : '',
+                style: TextStyles.listContent,
+              ),
+            ),
+            SizedBox(height: 4),
             Row(
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
                   child: Row(
                     children: [
                       Icon(
-                        order.synced
-                            ? Icons.sync_rounded
-                            : Icons.sync_problem_rounded,
+                        //order.synced ? Icons.sync_rounded : Icons.sync_problem_rounded,
+                        order.synced ? Icons.sync_rounded : (order.type == 'O' ? Icons.add_shopping_cart_sharp : Icons.sync_problem_rounded),
                         color: AppColors.background,
                         size: 14,
                       ),
                       SizedBox(width: 8),
                       Text(
-                        order.synced ? 'Enviado' : 'Envio pendente',
+                        order.synced ? 'Enviado - Pedido: ${order.id}' : (order.type == 'O' ? 'Orçamento' : 'Envio pendente'),
                         style: TextStyles.listContentBackground,
                       ),
                     ],
                   ),
                   decoration: BoxDecoration(
-                    color: order.synced ? Colors.green : Colors.red,
+                    color: order.synced ? Colors.green : (order.type == 'O' ? Colors.amber[700] : Colors.red),
                     borderRadius: BorderRadius.all(Radius.circular(4)),
                   ),
                 ),
                 Expanded(
                   child: Text(
                     Utils.currencyFormatTwoDigit(order.total, showSymbol: true),
-                    style: TextStyles.listContentLarge,
+                    style: TextStyles.listTitle,
                     textAlign: TextAlign.end,
                   ),
                 ),

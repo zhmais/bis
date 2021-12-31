@@ -4,6 +4,7 @@ import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/get_orders.dart';
 import 'package:bis/database/repositories/company_unit_repository.dart';
 import 'package:bis/modules/customer_search/customer_search_arguments.dart';
+import 'package:bis/modules/sales_items/sales_items_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/order_type.dart';
@@ -44,31 +45,33 @@ class SalesController {
       companyUnit = await CompanyUnitRepository.instance.getSingle();
       companyUnitController.text = companyUnit!.fantasyName;
     }
+
+    //Get date now
+    DateTime now = DateTime.now();
+    String date = DateFormat('yyyy-MM-dd').format(now);
+
+    initDate = DateTime.parse(date);
+    initDateController.text = DateFormat('dd/MM/yyyy').format(DateTime.now());
+
+    finalDate = DateTime.parse(date);
+    finalDateController.text = DateFormat('dd/MM/yyyy').format(DateTime.now());
+
     search();
   }
 
   Future<void> search() async {
     _streamController.sink.add(null);
-    final result = await AppApi.instance.getOrders(
-      companyUnitId: companyUnit?.id,
-      customerId: customer?.customerId,
-      type: orderType?.value,
-      initDate: initDate,
-      finalDate: finalDate,
-    );
+    final result = await AppApi.instance.getOrders(companyUnitId: companyUnit?.id, customerId: customer?.customerId, type: orderType?.value, initDate: initDate, finalDate: finalDate);
 
     _results = result.orders.length;
-    _totalGross = result.orders.fold(0,
-        (previousValue, element) => previousValue += element.grossValue ?? 0.0);
-    _total = result.orders.fold(
-        0, (previousValue, element) => previousValue += element.value ?? 0.0);
+    _totalGross = result.orders.fold(0, (previousValue, element) => previousValue += element.grossValue ?? 0.0);
+    _total = result.orders.fold(0, (previousValue, element) => previousValue += element.value ?? 0.0);
 
     _streamController.sink.add(result.statusCode == 200 ? result.orders : []);
   }
 
   Future<void> searchCustomer(BuildContext context) async {
-    final result = await Navigator.pushNamed(context, '/search_customer',
-        arguments: CustomerSearchArguments(showAddButton: false)) as Customer?;
+    final result = await Navigator.pushNamed(context, '/search_customer', arguments: CustomerSearchArguments(showAddButton: false)) as Customer?;
     if (result == null) return;
 
     customer = result;
@@ -83,8 +86,7 @@ class SalesController {
   }
 
   Future<void> searchCompanyUnit(BuildContext context) async {
-    final result = await Navigator.pushNamed(context, '/search_company_unit')
-        as CompanyUnit?;
+    final result = await Navigator.pushNamed(context, '/search_company_unit') as CompanyUnit?;
     if (result == null) return;
 
     companyUnit = result;
@@ -99,8 +101,7 @@ class SalesController {
   }
 
   Future<void> searchOrderType(BuildContext context) async {
-    final result =
-        await Navigator.pushNamed(context, '/search_order_type') as OrderType?;
+    final result = await Navigator.pushNamed(context, '/search_order_type') as OrderType?;
     if (result == null) return;
 
     orderType = result;
@@ -144,15 +145,20 @@ class SalesController {
     search();
   }
 
-  Future<DateTime?> pickDate(
-      BuildContext context, DateTime? initialDate) async {
+  Future<DateTime?> pickDate(BuildContext context, DateTime? initialDate) async {
     return await showDatePicker(
       context: context,
       initialDate: initialDate ?? DateTime.now(),
       firstDate: firstDate,
+      cancelText: '❌ CANCELAR',
+      confirmText: '✅ OK',
       lastDate: lastDate,
       locale: const Locale('pt', 'BR'),
     );
+  }
+
+  Future<void> openSale(BuildContext context, OrderResponse order) async {
+    await Navigator.pushNamed(context, '/sales_items', arguments: SalesItemsArguments(order: order));
   }
 
   DateTime get firstDate => DateTime(DateTime.now().year - 10, 1, 1);

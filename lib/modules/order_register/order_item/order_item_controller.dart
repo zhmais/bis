@@ -8,6 +8,9 @@ import 'package:bis/extensions/double_extensions.dart';
 class OrderItemController {
   final formKey = GlobalKey<FormState>();
 
+  late String _productId;
+  String get productId => _productId;
+
   late String _name;
   String get name => _name;
 
@@ -40,14 +43,11 @@ class OrderItemController {
   double get discountValue => _discountValue!;
   set discountValue(double value) => _discountValue = value;
 
-  bool get applyPaymentTermDiscount =>
-      Settings.instance.paymentTermDiscountType == 'I';
+  bool get applyPaymentTermDiscount => Settings.instance.paymentTermDiscountType == 'I';
 
   double get totalOrder {
     var value = (_totalOrder + total) - _totalItemOrigin;
-    return _orderDiscountPercentage == 0
-        ? value
-        : value - ((value * _orderDiscountPercentage) / 100);
+    return _orderDiscountPercentage == 0 ? value : value - ((value * _orderDiscountPercentage) / 100);
   }
 
   double total = 0.0;
@@ -64,47 +64,35 @@ class OrderItemController {
   late TextEditingController totalController;
 
   OrderItemController(Map<String, dynamic> arguments) {
+    _productId = arguments['productId'].toString();
     _name = arguments['name'];
     _stock = arguments['stock'] as double;
     _tagPrice = arguments['tagPrice'] as double;
     _quantity = arguments['quantity'] as double? ?? 0.0;
     _salePrice = arguments['salePrice'] as double? ?? tagPrice;
     _discountPercentage = arguments['discountPercentage'] as double? ?? 0;
-    _maximumDiscountPercentage =
-        arguments['maximumDiscountPercentage'] as double? ?? 10;
+    _maximumDiscountPercentage = arguments['maximumDiscountPercentage'] as double? ?? 10;
     _minimumPrice = arguments['minimumPrice'] as double? ?? 7.35;
     _discountValue = arguments['discountValue'] as double? ?? 0;
     _totalOrder = arguments['totalOrder'] as double? ?? 0.0;
-    _orderDiscountPercentage =
-        arguments['orderDiscountPercentage'] as double? ?? 0.0;
+    _orderDiscountPercentage = arguments['orderDiscountPercentage'] as double? ?? 0.0;
     _totalItemOrigin = arguments['totalItemOrigin'] as double? ?? 0.0;
 
     if (applyPaymentTermDiscount) {
       double paymentTermDiscount = arguments['paymentTermDiscount'];
       if (paymentTermDiscount != 0) {
         discountPercentage = paymentTermDiscount;
-        discountValue = (tagPrice * (discountPercentage / 100))
-            .roundDecimal(Settings.instance.currencyDecimals);
+        discountValue = (tagPrice * (discountPercentage / 100)).roundDecimal(Settings.instance.currencyDecimals);
         salePrice = tagPrice - discountValue;
       }
     }
 
-    stockController = NumericTextEditingController(
-        text: Utils.decimalFormat(this.stock,
-            decimals: Settings.instance.quantityDecimals));
-    quantityController = NumericTextEditingController(
-        text: Utils.decimalFormat(this.quantity,
-            decimals: Settings.instance.quantityDecimals));
-    tagPriceController = NumericTextEditingController(
-        text: Utils.currencyFormatFourDigit(this.tagPrice, showSymbol: false));
-    salePriceController = NumericTextEditingController(
-        text: Utils.currencyFormatFourDigit(this.salePrice, showSymbol: false));
-    discountPercentageController = NumericTextEditingController(
-        text: Utils.currencyFormatTwoDigit(this.discountPercentage,
-            showSymbol: false));
-    discountValueController = NumericTextEditingController(
-        text: Utils.currencyFormatFourDigit(this.discountValue,
-            showSymbol: false));
+    stockController = NumericTextEditingController(text: Utils.decimalFormat(this.stock, decimals: Settings.instance.quantityDecimals));
+    quantityController = NumericTextEditingController(text: Utils.decimalFormat(this.quantity, decimals: Settings.instance.quantityDecimals));
+    tagPriceController = NumericTextEditingController(text: Utils.currencyFormatFourDigit(this.tagPrice, showSymbol: false));
+    salePriceController = NumericTextEditingController(text: Utils.currencyFormatFourDigit(this.salePrice, showSymbol: false));
+    discountPercentageController = NumericTextEditingController(text: Utils.currencyFormatTwoDigit(this.discountPercentage, showSymbol: false));
+    discountValueController = NumericTextEditingController(text: Utils.currencyFormatFourDigit(this.discountValue, showSymbol: false));
   }
 
   String? quantityValidator(String? value) {
@@ -119,11 +107,9 @@ class OrderItemController {
     return null;
   }
 
-  String? discountPercentageValidator(String? value) =>
-      value?.isEmpty ?? true ? 'Deve ser preenchido' : null;
+  String? discountPercentageValidator(String? value) => value?.isEmpty ?? true ? 'Deve ser preenchido' : null;
 
-  String? discountValueValidator(String? value) =>
-      value?.isEmpty ?? true ? 'Informe o valor de desconto' : null;
+  String? discountValueValidator(String? value) => value?.isEmpty ?? true ? 'Informe o valor de desconto' : null;
 
   void quantityChanged(String value) {
     quantity = Utils.parseDouble(value);
@@ -131,19 +117,15 @@ class OrderItemController {
   }
 
   void salePriceChanged(BuildContext context, String value) async {
-    double newSalePrice = Utils.parseDouble(value)
-        .roundDecimal(Settings.instance.currencyDecimals);
+    double newSalePrice = Utils.parseDouble(value).roundDecimal(Settings.instance.currencyDecimals);
     if (newSalePrice < minimumPrice) {
-      await notifyInvalidCondition(context,
-          'O preço de venda mínimo é ${Utils.currencyFormat(minimumPrice)}');
-      salePriceController.text =
-          Utils.currencyFormat(salePrice, showSymbol: false);
+      await notifyInvalidCondition(context, 'O preço de venda mínimo é ${Utils.currencyFormat(minimumPrice)}');
+      salePriceController.text = Utils.currencyFormat(salePrice, showSymbol: false);
       return;
     }
 
     salePrice = newSalePrice;
-    discountValue =
-        (tagPrice - salePrice).roundDecimal(Settings.instance.currencyDecimals);
+    discountValue = (tagPrice - salePrice).roundDecimal(Settings.instance.currencyDecimals);
     if (discountValue < 0) {
       discountPercentage = 0;
       discountValue = 0;
@@ -157,10 +139,8 @@ class OrderItemController {
   void discountPercentageChanged(BuildContext context, String value) async {
     double newDiscountPercentage = Utils.parseDouble(value).roundDecimal(2);
     if (newDiscountPercentage > maximumDiscountPercentage) {
-      await notifyInvalidCondition(context,
-          'A porcentagem de desconto máxima é ${Utils.decimalFormat(maximumDiscountPercentage)}%');
-      discountPercentageController.text =
-          Utils.decimalFormat(discountPercentage);
+      await notifyInvalidCondition(context, 'A porcentagem de desconto máxima é ${Utils.decimalFormat(maximumDiscountPercentage)}%');
+      discountPercentageController.text = Utils.decimalFormat(discountPercentage);
       return;
     }
 
@@ -169,25 +149,19 @@ class OrderItemController {
       salePrice = tagPrice;
       discountValue = 0;
     } else {
-      discountValue = (tagPrice * (discountPercentage / 100))
-          .roundDecimal(Settings.instance.currencyDecimals);
-      salePrice = (tagPrice - discountValue)
-          .roundDecimal(Settings.instance.currencyDecimals);
+      discountValue = (tagPrice * (discountPercentage / 100)).roundDecimal(Settings.instance.currencyDecimals);
+      salePrice = (tagPrice - discountValue).roundDecimal(Settings.instance.currencyDecimals);
     }
 
     updateValues();
   }
 
   void discountValueChanged(BuildContext context, String value) async {
-    final newDiscountValue = Utils.parseDouble(value)
-        .roundDecimal(Settings.instance.currencyDecimals);
-    final discountValueMax = (tagPrice - minimumPrice)
-        .roundDecimal(Settings.instance.currencyDecimals);
+    final newDiscountValue = Utils.parseDouble(value).roundDecimal(Settings.instance.currencyDecimals);
+    final discountValueMax = (tagPrice - minimumPrice).roundDecimal(Settings.instance.currencyDecimals);
     if (newDiscountValue > discountValueMax) {
-      await notifyInvalidCondition(context,
-          'O valor máximo de desconto é ${Utils.currencyFormat(discountValueMax)}');
-      discountValueController.text =
-          Utils.currencyFormat(discountValue, showSymbol: false);
+      await notifyInvalidCondition(context, 'O valor máximo de desconto é ${Utils.currencyFormat(discountValueMax)}');
+      discountValueController.text = Utils.currencyFormat(discountValue, showSymbol: false);
       return;
     }
 
@@ -204,14 +178,10 @@ class OrderItemController {
   }
 
   void updateValues() {
-    quantityController.text = Utils.decimalFormat(quantity,
-        decimals: Settings.instance.quantityDecimals);
-    salePriceController.text =
-        Utils.currencyFormatFourDigit(salePrice, showSymbol: false);
-    discountPercentageController.text =
-        Utils.currencyFormatTwoDigit(discountPercentage, showSymbol: false);
-    discountValueController.text =
-        Utils.currencyFormatFourDigit(discountValue, showSymbol: false);
+    quantityController.text = Utils.decimalFormat(quantity, decimals: Settings.instance.quantityDecimals);
+    salePriceController.text = Utils.currencyFormatFourDigit(salePrice, showSymbol: false);
+    discountPercentageController.text = Utils.currencyFormatTwoDigit(discountPercentage, showSymbol: false);
+    discountValueController.text = Utils.currencyFormatFourDigit(discountValue, showSymbol: false);
     updateTotal();
   }
 
@@ -222,22 +192,12 @@ class OrderItemController {
   void confirmItem(BuildContext context) {
     if (!formKey.currentState!.validate()) return;
 
-    Map<String, dynamic> result = {
-      'quantity': quantity,
-      'discountValue': discountValue,
-      'salePrice': salePrice
-    };
+    Map<String, dynamic> result = {'quantity': quantity, 'discountValue': discountValue, 'salePrice': salePrice};
 
     Navigator.pop(context, result);
   }
 
-  Future<void> notifyInvalidCondition(
-      BuildContext context, String message) async {
-    await AlertDialogWidget.show(
-        context: context,
-        title: 'Condição não permitida',
-        message: message,
-        positiveActionLabel: 'Ok',
-        positiveAction: () => Navigator.pop(context));
+  Future<void> notifyInvalidCondition(BuildContext context, String message) async {
+    await AlertDialogWidget.show(context: context, title: '🚫 Condição não permitida', message: message, positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
   }
 }

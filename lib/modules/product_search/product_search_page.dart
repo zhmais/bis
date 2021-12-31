@@ -6,15 +6,13 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
-import 'package:bis/shared/widgets/divider/list_divider.dart';
 import 'package:bis/shared/widgets/product_list_tile/product_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class ProductSearchPage extends StatefulWidget {
   final Map<String, dynamic> arguments;
-  const ProductSearchPage({Key? key, required this.arguments})
-      : super(key: key);
+  const ProductSearchPage({Key? key, required this.arguments}) : super(key: key);
 
   @override
   _ProductSearchPageState createState() => _ProductSearchPageState();
@@ -75,8 +73,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                             enabled: false,
                             decoration: InputDecoration(
                               labelText: 'Marca',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
                           ),
                         ),
@@ -102,8 +99,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                             enabled: false,
                             decoration: InputDecoration(
                               labelText: 'Família',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
                           ),
                         ),
@@ -126,7 +122,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                       child: snapshot.data?.isNotEmpty ?? false
                           ? ListView.separated(
                               itemCount: snapshot.data?.length ?? 0,
-                              separatorBuilder: (_, __) => ListSeparator(),
+                              separatorBuilder: (_, __) => Divider(),
                               itemBuilder: (context, index) {
                                 final e = snapshot.data?[index] as Product;
                                 return ProductListTile(
@@ -137,7 +133,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                             )
                           : Center(
                               child: Text(
-                                'Nenhuma produto encontrado',
+                                'Nenhum produto encontrado',
                                 style: TextStyles.emptyListText,
                               ),
                             ),
@@ -145,9 +141,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                   } else {
                     return Expanded(
                       child: Center(
-                        child: Platform.isIOS
-                            ? CupertinoActivityIndicator()
-                            : CircularProgressIndicator(),
+                        child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
                       ),
                     );
                   }

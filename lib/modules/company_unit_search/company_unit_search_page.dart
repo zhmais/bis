@@ -49,8 +49,7 @@ class _CompanyUnitSearchPageState extends State<CompanyUnitSearchPage> {
               TextField(
                 controller: controller.queryController,
                 textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                    hintText: 'Id, razão social ou nome fantasia'),
+                decoration: InputDecoration(hintText: 'Id, razão social ou nome fantasia'),
                 onSubmitted: (value) => controller.query(query: value),
               ),
               IconButton(
@@ -72,21 +71,15 @@ class _CompanyUnitSearchPageState extends State<CompanyUnitSearchPage> {
                             final e = snapshot.data?[index] as CompanyUnit;
                             return CompanyUnitListTile(
                               companyUnit: e,
-                              onTap: () => controller.select(context, e,
-                                  route: widget.arguments?.onSelectPushToRoute),
+                              onTap: () => controller.select(context, e, items: widget.arguments?.items, route: widget.arguments?.onSelectPushToRoute),
                             );
                           })
                       : Center(
-                          child: Text(
-                            'Nenhuma unidade encontrada',
-                            style: TextStyles.emptyListText,
-                          ),
+                          child: Text('Nenhuma unidade encontrada', style: TextStyles.emptyListText),
                         );
                 } else {
                   return Center(
-                    child: Platform.isIOS
-                        ? CupertinoActivityIndicator(radius: 22)
-                        : CircularProgressIndicator(),
+                    child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                   );
                 }
               },

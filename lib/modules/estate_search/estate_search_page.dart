@@ -5,7 +5,6 @@ import 'package:bis/shared/models/estate.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
-import 'package:bis/shared/widgets/divider/list_divider.dart';
 import 'package:bis/shared/widgets/estate_list_tile/estate_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -61,7 +60,7 @@ class _EstateSearchPageState extends State<EstateSearchPage> {
                   return snapshot.data?.isNotEmpty ?? true
                       ? ListView.separated(
                           itemCount: snapshot.data?.length ?? 0,
-                          separatorBuilder: (_, __) => ListSeparator(),
+                          separatorBuilder: (_, __) => Divider(),
                           itemBuilder: (context, index) {
                             final e = snapshot.data?[index] as Estate;
                             return EstateListTile(
@@ -77,9 +76,7 @@ class _EstateSearchPageState extends State<EstateSearchPage> {
                         );
                 } else {
                   return Center(
-                    child: Platform.isIOS
-                        ? CupertinoActivityIndicator(radius: 22)
-                        : CircularProgressIndicator(),
+                    child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                   );
                 }
               },

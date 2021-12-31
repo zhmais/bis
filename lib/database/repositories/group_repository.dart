@@ -10,28 +10,23 @@ class GroupRepository {
   Future<List<Group>> all() async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(tableName, orderBy: 'name');
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => Group.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => Group.fromMap(e)).toList() : [];
   }
 
   Future<List<Group>> query(String? query) async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(
       tableName,
-      where: 'name LIKE ?',
-      whereArgs: ['%${query ?? ''}%'],
+      where: 'id LIKE ? OR name LIKE ?',
+      whereArgs: ['%${query ?? ''}%', '%${query ?? ''}%'],
       orderBy: 'name',
     );
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => Group.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => Group.fromMap(e)).toList() : [];
   }
 
   Future<Group?> findById(int id) async {
     final db = await DBProvider.instance.database;
-    final queryResult =
-        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    final queryResult = await db.query(tableName, where: 'id = ?', whereArgs: [id]);
     return queryResult.isNotEmpty ? Group.fromMap(queryResult.first) : null;
   }
 
@@ -43,8 +38,7 @@ class GroupRepository {
 
       batch.delete(tableName);
 
-      for (final g in groups)
-        batch.insert(tableName, {'id': g.id, 'name': g.name});
+      for (final g in groups) batch.insert(tableName, {'id': g.id, 'name': g.name});
       await batch.commit(noResult: true);
     });
   }

@@ -8,16 +8,12 @@ import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/customer_list_tile/customer_list_tile.dart';
-import 'package:bis/shared/widgets/divider/list_divider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class CustomerSearchPage extends StatefulWidget {
   final CustomerSearchArguments? arguments;
-  const CustomerSearchPage({
-    Key? key,
-    this.arguments,
-  }) : super(key: key);
+  const CustomerSearchPage({Key? key, this.arguments}) : super(key: key);
 
   @override
   _CustomerSearchPageState createState() => _CustomerSearchPageState();
@@ -53,8 +49,7 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                   TextField(
                     controller: controller.queryController,
                     textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(
-                        hintText: 'Id, razão social ou nome fantasia'),
+                    decoration: InputDecoration(hintText: 'Id, razão social ou nome fantasia'),
                     onSubmitted: (value) => controller.query(query: value),
                   ),
                   IconButton(
@@ -78,8 +73,7 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                               enabled: false,
                               decoration: InputDecoration(
                                 labelText: 'Estado',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
+                                floatingLabelBehavior: FloatingLabelBehavior.always,
                               ),
                             ),
                           ),
@@ -105,8 +99,7 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                               enabled: false,
                               decoration: InputDecoration(
                                 labelText: 'Cidade',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
+                                floatingLabelBehavior: FloatingLabelBehavior.always,
                               ),
                             ),
                           ),
@@ -130,7 +123,7 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                   return snapshot.data?.isNotEmpty ?? true
                       ? ListView.separated(
                           itemCount: snapshot.data?.length ?? 0,
-                          separatorBuilder: (_, __) => ListSeparator(),
+                          separatorBuilder: (_, __) => Divider(),
                           itemBuilder: (context, index) {
                             final e = snapshot.data?[index] as Customer;
                             return CustomerListTile(
@@ -138,25 +131,15 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                                 onTap: () async => controller.select(
                                       context,
                                       e,
-                                      route:
-                                          widget.arguments?.onSelectPushToRoute,
-                                      companyUnit:
-                                          widget.arguments?.companyUnit,
+                                      route: widget.arguments?.onSelectPushToRoute,
+                                      companyUnit: widget.arguments?.companyUnit,
+                                      items: widget.arguments?.items,
                                     ));
                           },
                         )
-                      : Center(
-                          child: Text(
-                            'Nenhum cliente encontrado para a busca',
-                            style: TextStyles.emptyListText,
-                          ),
-                        );
+                      : Center(child: Text('Nenhum cliente encontrado para a busca', style: TextStyles.emptyListText));
                 } else {
-                  return Center(
-                    child: Platform.isIOS
-                        ? CupertinoActivityIndicator(radius: 22)
-                        : CircularProgressIndicator(),
-                  );
+                  return Center(child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
                 }
               },
             ),

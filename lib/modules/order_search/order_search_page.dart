@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:bis/modules/order_search/order_search_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
-import 'package:bis/shared/widgets/divider/list_divider.dart';
 import 'package:bis/shared/widgets/order_list_tile/order_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +30,7 @@ class _OrderSearchPageState extends State<OrderSearchPage> {
               padding: EdgeInsets.only(top: 16),
               child: ListView.separated(
                 itemCount: controller.orders.length,
-                separatorBuilder: (_, __) => ListSeparator(),
+                separatorBuilder: (_, __) => Divider(),
                 itemBuilder: (_, index) {
                   final e = controller.orders[index];
                   return OrderListTile(
@@ -47,9 +46,7 @@ class _OrderSearchPageState extends State<OrderSearchPage> {
           } else {
             return Container(
               child: Center(
-                child: Platform.isIOS
-                    ? CupertinoActivityIndicator()
-                    : CircularProgressIndicator(),
+                child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
               ),
             );
           }

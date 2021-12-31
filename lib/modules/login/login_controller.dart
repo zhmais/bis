@@ -15,11 +15,9 @@ class LoginController {
 
   bool showingPassword = false;
 
-  String? validateUser(String? value) =>
-      value?.isEmpty ?? true ? 'Informe o usuário' : null;
+  String? validateUser(String? value) => value?.isEmpty ?? true ? 'Informe o usuário' : null;
 
-  String? validatePassword(String? value) =>
-      value?.isEmpty ?? true ? 'Informe a senha' : null;
+  String? validatePassword(String? value) => value?.isEmpty ?? true ? 'Informe a senha' : null;
 
   void toggleShowingPassword() => showingPassword = !showingPassword;
 
@@ -29,18 +27,10 @@ class LoginController {
     }
 
     try {
-      final result = await FutureProgressDialogWidget.show(
-          context,
-          AppApi.instance.login(
-              userController.text, passwordController.text)) as LoginResponse;
+      final result = await FutureProgressDialogWidget.show(context, AppApi.instance.login(userController.text, passwordController.text)) as LoginResponse;
 
       if (!result.success) {
-        await AlertDialogWidget.show(
-            context: context,
-            title: 'Oops',
-            message: result.message!,
-            positiveActionLabel: 'Ok',
-            positiveAction: () => Navigator.pop(context));
+        await AlertDialogWidget.show(context: context, title: '❌Oops', message: result.message!, positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
         return;
       }
 
@@ -66,15 +56,13 @@ class LoginController {
     } catch (e) {
       AlertDialogWidget.show(
         context: context,
-        title: 'Oops',
-        message:
-            'Não conseguimos realizar o seu login, por gentileza verifique a conexão e tente novamente.\n$e',
+        title: '🚫 Oops',
+        message: 'Não conseguimos realizar o seu login, por gentileza verifique a conexão e tente novamente.\n$e',
         positiveActionLabel: 'Ok',
         positiveAction: () => Navigator.pop(context),
       );
     }
   }
 
-  Future<PackageInfo> loadPackageInfo() async =>
-      await PackageInfo.fromPlatform();
+  Future<PackageInfo> loadPackageInfo() async => await PackageInfo.fromPlatform();
 }

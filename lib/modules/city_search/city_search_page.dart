@@ -6,7 +6,6 @@ import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/city_list_tile/city_list_tile.dart';
-import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -45,9 +44,8 @@ class _CitySearchPageState extends State<CitySearchPage> {
               TextField(
                 controller: controller.queryController,
                 textInputAction: TextInputAction.search,
-                decoration: InputDecoration(hintText: 'Nome'),
-                onSubmitted: (value) =>
-                    controller.query(uf: widget.uf, query: value),
+                decoration: InputDecoration(hintText: 'Id ou nome'),
+                onSubmitted: (value) => controller.query(uf: widget.uf, query: value),
               ),
               IconButton(
                 onPressed: () => controller.clearSearch(widget.uf),
@@ -63,7 +61,7 @@ class _CitySearchPageState extends State<CitySearchPage> {
                   return snapshot.data?.isNotEmpty ?? true
                       ? ListView.separated(
                           itemCount: snapshot.data?.length ?? 0,
-                          separatorBuilder: (_, __) => HorizontalDivider(),
+                          separatorBuilder: (_, __) => Divider(),
                           itemBuilder: (context, index) {
                             final e = snapshot.data?[index] as City;
                             return CityListTile(
@@ -79,9 +77,7 @@ class _CitySearchPageState extends State<CitySearchPage> {
                         );
                 } else {
                   return Center(
-                    child: Platform.isIOS
-                        ? CupertinoActivityIndicator(radius: 22)
-                        : CircularProgressIndicator(),
+                    child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                   );
                 }
               },

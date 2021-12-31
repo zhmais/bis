@@ -10,6 +10,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBack;
   final bool? showBackButton;
   final List<Widget>? actions;
+  final bool? onWillPop;
 
   const AppBarWidget({
     Key? key,
@@ -17,6 +18,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     this.onBack,
     this.showBackButton,
     this.actions,
+    this.onWillPop,
   }) : super(key: key);
 
   @override
@@ -93,12 +95,9 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
                     visible: showBackButton ?? true,
                     replacement: SizedBox(height: 48, width: 10),
                     child: IconButton(
-                        onPressed: () =>
-                            onBack == null ? Navigator.pop(context) : onBack,
+                        onPressed: () => onWillPop == true ? Navigator.maybePop(context) : (onBack == null ? Navigator.pop(context) : onBack),
                         icon: Icon(
-                          Platform.isIOS
-                              ? Icons.arrow_back_ios_new
-                              : Icons.arrow_back,
+                          Platform.isIOS ? Icons.arrow_back_ios_new : Icons.arrow_back,
                           color: Colors.white,
                         )),
                   ),

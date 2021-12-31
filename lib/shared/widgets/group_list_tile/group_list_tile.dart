@@ -22,7 +22,7 @@ class GroupListTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              group.name,
+              '${group.id} - ${group.name}',
               style: TextStyles.listTitle,
             ),
           ],

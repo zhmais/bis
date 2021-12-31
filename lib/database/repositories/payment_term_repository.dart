@@ -10,27 +10,32 @@ class PaymentTermRepository {
   Future<List<PaymentTerm>> all() async {
     final db = await DBProvider.instance.database;
     var queryResult = await db.query(tableName, orderBy: 'paymentTermName');
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList() : [];
   }
 
   Future<PaymentTerm?> findById(int id) async {
     final db = await DBProvider.instance.database;
-    final queryResult =
-        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
-    return queryResult.isNotEmpty
-        ? PaymentTerm.fromMap(queryResult.single)
-        : null;
+    final queryResult = await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    return queryResult.isNotEmpty ? PaymentTerm.fromMap(queryResult.single) : null;
   }
 
   Future<PaymentTerm?> findByPaymentTermId(int paymentTermId) async {
-    final db = await DBProvider.instance.database;
-    final queryResult = await db.query(tableName,
-        where: 'paymentTermId = ?', whereArgs: [paymentTermId]);
-    return queryResult.isNotEmpty
-        ? PaymentTerm.fromMap(queryResult.single)
-        : null;
+    //Caso seja bonificação cria uma condição zero.
+    if (paymentTermId == 0) {
+      return PaymentTerm(
+        id: 0,
+        companyUnitId: 0,
+        paymentTermId: 0,
+        name: 'Bonificação',
+        discountPercentage: 0,
+        maximumDiscountPercentage: 0,
+        mediumTerm: 0,
+      );
+    } else {
+      final db = await DBProvider.instance.database;
+      final queryResult = await db.query(tableName, where: 'paymentTermId = ?', whereArgs: [paymentTermId]);
+      return queryResult.isNotEmpty ? PaymentTerm.fromMap(queryResult.single) : null;
+    }
   }
 
   Future<List<PaymentTerm>> query({
@@ -46,12 +51,9 @@ class PaymentTermRepository {
       '%${name ?? ''}%',
     ];
 
-    var queryResult =
-        await db.query(tableName, where: where, whereArgs: whereArgs);
+    var queryResult = await db.query(tableName, where: where, whereArgs: whereArgs);
 
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList() : [];
   }
 
   Future<List<PaymentTerm>> queryPermitted({
@@ -61,8 +63,7 @@ class PaymentTermRepository {
     String? name,
   }) async {
     final db = await DBProvider.instance.database;
-    final where =
-        'paymentTermId IN (${List.filled(permittedIds.length, '?').join(',')}) AND companyUnitId = ? AND (paymentTermId = ? OR name LIKE ?)';
+    final where = 'paymentTermId IN (${List.filled(permittedIds.length, '?').join(',')}) AND companyUnitId = ? AND (paymentTermId = ? OR name LIKE ?)';
     final whereArgs = [
       companyUnitId,
       paymentTermId ?? '',
@@ -70,40 +71,26 @@ class PaymentTermRepository {
     ];
     permittedIds.forEach((e) => whereArgs.insert(0, e));
 
-    var queryResult =
-        await db.query(tableName, where: where, whereArgs: whereArgs);
+    var queryResult = await db.query(tableName, where: where, whereArgs: whereArgs);
 
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList() : [];
   }
 
-  Future<void> batchUpdateData(
-      List<GetPaymentTermResponse> paymentTerms) async {
+  Future<void> batchUpdateData(List<GetPaymentTermResponse> paymentTerms) async {
     final db = await DBProvider.instance.database;
 
     await db.transaction((txn) async {
       final batch = txn.batch();
 
       batch.delete(tableName,
-          where:
-              'companyUnitId NOT IN (${paymentTerms.map((e) => '\'${e.companyUnitId}\'').toSet().join(', ')}) '
+          where: 'companyUnitId NOT IN (${paymentTerms.map((e) => '\'${e.companyUnitId}\'').toSet().join(', ')}) '
               'AND paymentTermId NOT IN (${paymentTerms.map((e) => '\'${e.paymentTermId}\'').toSet().join(', ')})');
 
       for (final pt in paymentTerms) {
         batch.execute(
             'INSERT OR REPLACE INTO $tableName (id, companyUnitId, paymentTermId, name, discountPercentage, maximumDiscountPercentage, mediumTerm) '
             'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND paymentTermId = ?), ?, ?, ?, ?, ?, ?);',
-            [
-              pt.companyUnitId,
-              pt.paymentTermId,
-              pt.companyUnitId,
-              pt.paymentTermId,
-              pt.name,
-              pt.discountPercentage,
-              pt.maximumDiscountPercentage,
-              pt.mediumTerm
-            ]);
+            [pt.companyUnitId, pt.paymentTermId, pt.companyUnitId, pt.paymentTermId, pt.name, pt.discountPercentage, pt.maximumDiscountPercentage, pt.mediumTerm]);
       }
       await batch.commit(noResult: true);
     });

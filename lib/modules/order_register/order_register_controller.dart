@@ -9,11 +9,13 @@ import 'package:bis/database/repositories/product_family_repository.dart';
 import 'package:bis/database/repositories/product_repository.dart';
 import 'package:bis/extensions/numeric_text_editing_controller.dart';
 import 'package:bis/modules/order_register/order_arguments.dart';
+import 'package:bis/modules/order_type_search/order_type_search_arguments.dart';
 import 'package:bis/modules/payment_term_search/payment_term_search_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/order.dart';
 import 'package:bis/shared/models/order_item.dart';
+import 'package:bis/shared/models/order_type.dart';
 import 'package:bis/shared/models/payment_term.dart';
 import 'package:bis/shared/models/price_list.dart';
 import 'package:bis/shared/models/product.dart';
@@ -25,6 +27,8 @@ import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:bis/extensions/double_extensions.dart';
+
+import 'finish_order/finish_order_arguments.dart';
 
 class OrderRegisterController {
   final OrderService orderService = OrderService();
@@ -45,14 +49,16 @@ class OrderRegisterController {
   Customer? _customer;
   Customer get customer => _customer!;
 
+  OrderType? _orderType;
+  OrderType get orderType => _orderType!;
+
   PriceList? _priceList;
   PriceList get priceList => _priceList!;
 
   PaymentTerm? _paymentTerm;
   PaymentTerm get paymentTerm => _paymentTerm!;
 
-  bool get applyPaymentTermDiscount =>
-      Settings.instance.paymentTermDiscountType == 'C';
+  bool get applyPaymentTermDiscount => Settings.instance.paymentTermDiscountType == 'C';
 
   late double discountPercentage;
   late double totalTagPrice;
@@ -73,66 +79,51 @@ class OrderRegisterController {
   Future<void> init() async {
     if (loaded) return;
 
-    discountPercentageController = NumericTextEditingController(
-        text: Utils.currencyFormatTwoDigit(discountPercentage,
-            showSymbol: false));
+    discountPercentageController = NumericTextEditingController(text: Utils.currencyFormatTwoDigit(discountPercentage, showSymbol: false));
 
     _items = await OrderItemRepository.instance.findByOrderId(order.id!);
-    _companyUnit =
-        await CompanyUnitRepository.instance.findById(order.companyUnitId);
-    _customer =
-        await CustomerRepository.instance.findByCustomerId(order.customerId);
-    _priceList =
-        await PriceListRepository.instance.findByPriceListId(order.priceListId);
-
-    _paymentTerm = await PaymentTermRepository.instance
-        .findByPaymentTermId(order.paymentTermId);
-    discountPercentage =
-        applyPaymentTermDiscount ? _paymentTerm!.discountPercentage : 0.0;
+    _companyUnit = await CompanyUnitRepository.instance.findById(order.companyUnitId);
+    _customer = await CustomerRepository.instance.findByCustomerId(order.customerId);
+    _orderType = OrderType.find(order.type.toString());
+    _priceList = await PriceListRepository.instance.findByPriceListId(order.priceListId);
+    _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.paymentTermId);
+    discountPercentage = applyPaymentTermDiscount ? _paymentTerm!.discountPercentage : 0.0;
     discountPercentageController.text = Utils.decimalFormat(discountPercentage);
 
     loaded = true;
   }
 
   Future<void> changePaymentTerm(BuildContext context) async {
-    final selectedPaymentTerm =
-        await Navigator.pushNamed(context, '/payment_term_search',
-            arguments: PaymentTermSearchArguments(
-              companyUnit: companyUnit,
-              customer: customer,
-              priceList: priceList,
-            )) as PaymentTerm?;
+    final selectedPaymentTerm = await Navigator.pushNamed(context, '/payment_term_search', arguments: PaymentTermSearchArguments(companyUnit: companyUnit, customer: customer, priceList: priceList, orderType: orderType)) as PaymentTerm?;
     if (selectedPaymentTerm == null) return;
 
-    await FutureProgressDialogWidget.show(
-        context, _paymentTermChanged(selectedPaymentTerm));
+    await FutureProgressDialogWidget.show(context, _paymentTermChanged(selectedPaymentTerm));
+  }
+
+  Future<void> changeTypeOrder(BuildContext context) async {
+    final selectedOrderType = await Navigator.pushNamed(context, '/search_order_type', arguments: OrderTypeSearchArguments(companyUnit: companyUnit, customer: customer, type: 'T')) as OrderType?;
+    if (selectedOrderType == null) return;
+
+    await FutureProgressDialogWidget.show(context, _orderTypeChanged(selectedOrderType));
   }
 
   Future<void> _paymentTermChanged(PaymentTerm newPaymentTerm) async {
-    _order = _order!.copyWith(
-        paymentTermId: newPaymentTerm.paymentTermId,
-        paymentTermName: newPaymentTerm.name,
-        discountPercentage: paymentTerm.discountPercentage);
+    _order = _order!.copyWith(paymentTermId: newPaymentTerm.paymentTermId, paymentTermName: newPaymentTerm.name, discountPercentage: paymentTerm.discountPercentage);
     await OrderRepository.instance.update(_order!);
     _paymentTerm = newPaymentTerm;
 
     if (applyPaymentTermDiscount) {
       discountPercentage = newPaymentTerm.discountPercentage;
-      discountPercentageController.text =
-          Utils.decimalFormat(discountPercentage);
+      discountPercentageController.text = Utils.decimalFormat(discountPercentage);
       updateTotals();
     } else {
       for (var orderItem in items) {
         if (paymentTerm.discountPercentage == 0) {
-          orderItem = orderItem.copyWith(
-              discountValue: 0, salePrice: orderItem.tagPrice);
+          orderItem = orderItem.copyWith(discountValue: 0, salePrice: orderItem.tagPrice);
         } else {
-          final discountValue =
-              (orderItem.tagPrice * (paymentTerm.discountPercentage / 100))
-                  .roundDecimal(Settings.instance.currencyDecimals);
+          final discountValue = (orderItem.tagPrice * (paymentTerm.discountPercentage / 100)).roundDecimal(Settings.instance.currencyDecimals);
           final salePrice = orderItem.tagPrice - discountValue;
-          orderItem = orderItem.copyWith(
-              discountValue: discountValue, salePrice: salePrice);
+          orderItem = orderItem.copyWith(discountValue: discountValue, salePrice: salePrice);
         }
 
         await OrderItemRepository.instance.update(orderItem);
@@ -143,13 +134,18 @@ class OrderRegisterController {
     updateTotals();
   }
 
+  Future<void> _orderTypeChanged(OrderType newOrderType) async {
+    _order = _order!.copyWith(type: newOrderType.value, typeName: newOrderType.label);
+    await OrderRepository.instance.update(_order!);
+    _orderType = newOrderType;
+  }
+
   Future<void> addItem(BuildContext context) async {
-    final brands = await ProductBrandRepository.instance
-        .findByCompanyUnitId(companyUnit.id);
-    final families = await ProductFamilyRepository.instance
-        .findByCompanyUnitId(companyUnit.id);
+    final brands = await ProductBrandRepository.instance.findByCompanyUnitId(companyUnit.id);
+    final families = await ProductFamilyRepository.instance.findByCompanyUnitId(companyUnit.id);
 
     final arguments = {
+      'orderId': order.id,
       'companyUnitId': companyUnit.id,
       'priceListId': priceList.priceListId,
       'totalOrder': orderService.totalItems(items),
@@ -159,13 +155,11 @@ class OrderRegisterController {
       'paymentTermDiscount': paymentTerm.discountPercentage,
     };
 
-    final result = await Navigator.pushNamed(context, '/product_search',
-        arguments: arguments) as Map<String, dynamic>?;
+    final result = await Navigator.pushNamed(context, '/product_search', arguments: arguments) as Map<String, dynamic>?;
 
     if (result == null) return;
 
-    final product =
-        await ProductRepository.instance.findByProductIdAndPriceListId(
+    final product = await ProductRepository.instance.findByProductIdAndPriceListId(
       result['productId'],
       priceList.priceListId,
     );
@@ -188,18 +182,16 @@ class OrderRegisterController {
   }
 
   Future<void> editItem(BuildContext context, OrderItem item) async {
-    final product = await ProductRepository.instance
-        .findByProductIdAndPriceListId(
-            item.productId, priceList.priceListId) as Product;
+    final product = await ProductRepository.instance.findByProductIdAndPriceListId(item.productId, priceList.priceListId) as Product;
 
     final arguments = {
+      'productId': product.productId,
       'name': product.name,
       'stock': product.stock,
       'tagPrice': product.tagPrice,
       'quantity': item.quantity,
       'salePrice': item.salePrice,
-      'discountPercentage':
-          ((item.discountValue / product.tagPrice) * 100).roundDecimal(2),
+      'discountPercentage': ((item.discountValue / product.tagPrice) * 100).roundDecimal(2),
       'discountValue': item.discountValue,
       'maximumDiscountPercentage': product.maximumDiscountPercentage,
       'minimumPrice': product.minimumPrice,
@@ -209,16 +201,11 @@ class OrderRegisterController {
       'paymentTermDiscount': paymentTerm.discountPercentage,
     };
 
-    final result =
-        await Navigator.pushNamed(context, '/order_item', arguments: arguments)
-            as Map<String, dynamic>?;
+    final result = await Navigator.pushNamed(context, '/order_item', arguments: arguments) as Map<String, dynamic>?;
 
     if (result == null) return;
 
-    item = item.copyWith(
-        quantity: result['quantity'],
-        discountValue: result['discountValue'],
-        salePrice: result['salePrice']);
+    item = item.copyWith(quantity: result['quantity'], discountValue: result['discountValue'], salePrice: result['salePrice']);
     await OrderItemRepository.instance.update(item);
     await updateItems();
     updateTotals();
@@ -242,29 +229,28 @@ class OrderRegisterController {
 
     AlertDialogWidget.show(
       context: context,
-      title: 'Cancelar Pedido',
-      message:
-          'Confirma que deseja cancelar o pedido?\nAs informações inseridas até aqui não serão salvas.',
-      negativeActionLabel: 'Não',
-      negativeAction: () => Navigator.pop(context),
-      positiveActionLabel: 'Sim',
-      positiveAction: () async {
+      title: '🚫 Descartar Pedido',
+      message: 'Confirma que deseja descartar o pedido?\n\nAs informações inseridas até aqui não serão salvas e o pedido será excluído da base de dados.',
+      negativeActionLabel: '✅ Sim',
+      negativeAction: () async {
         await OrderRepository.instance.delete(order);
-        for (final item in items)
-          await OrderItemRepository.instance.delete(item);
-        Navigator.popUntil(context, ModalRoute.withName('/orders'));
+        for (final item in items) await OrderItemRepository.instance.delete(item);
+        Navigator.pushNamedAndRemoveUntil(context, '/orders', ModalRoute.withName('/home'));
       },
+      positiveActionLabel: '❌ Não',
+      positiveAction: () => Navigator.pushNamedAndRemoveUntil(context, '/orders', ModalRoute.withName('/home')),
     );
   }
 
   Future<void> finish(BuildContext context) async {
     if (items.isEmpty) {
       AlertDialogWidget.show(
-          context: context,
-          title: 'Oops',
-          message: 'Adicione produtos ao pedido para prosseguir',
-          positiveActionLabel: 'Ok',
-          positiveAction: () => Navigator.pop(context));
+        context: context,
+        title: '❌ Oops',
+        message: 'Adicione produtos ao pedido para prosseguir',
+        positiveActionLabel: '✅ OK',
+        positiveAction: () => Navigator.pop(context),
+      );
       return;
     }
 
@@ -275,7 +261,10 @@ class OrderRegisterController {
       total: total,
     );
     await OrderRepository.instance.update(order);
-    await Navigator.pushNamed(context, '/finish_order', arguments: order.id);
+
+    //Colocado para passar os argumetnos para página final
+    FinishArguments arguments = new FinishArguments(orderId: order.id ?? 0, orderType: order.type ?? '');
+    await Navigator.pushNamed(context, '/finish_order', arguments: arguments);
 
     // o pedido é recarregado para não perder a observação
     _order = await OrderRepository.instance.findById(order.id!);
@@ -283,12 +272,10 @@ class OrderRegisterController {
 
   void discountPercentageChanged(BuildContext context, String value) async {
     final dValue = Utils.parseDouble(value);
-    final maximumDiscountPercentage =
-        paymentTerm.maximumDiscountPercentage ?? 0;
+    final maximumDiscountPercentage = paymentTerm.maximumDiscountPercentage ?? 0;
     if (dValue > maximumDiscountPercentage) {
       await notifymaximumDiscountPercentageReached(context);
-      discountPercentageController.text =
-          Utils.decimalFormat(maximumDiscountPercentage);
+      discountPercentageController.text = Utils.decimalFormat(maximumDiscountPercentage);
       return;
     }
 
@@ -304,24 +291,21 @@ class OrderRegisterController {
 
   void updateTotal() => total = orderService.total(items, discountPercentage);
 
-  void updateTotalTagPrice() =>
-      totalTagPrice = orderService.totalTagPrice(items);
+  void updateTotalTagPrice() => totalTagPrice = orderService.totalTagPrice(items);
 
-  void updateTotalDiscount() =>
-      totalDiscount = orderService.totalDiscount(items, discountPercentage);
+  void updateTotalDiscount() => totalDiscount = orderService.totalDiscount(items, discountPercentage);
 
-  Future<void> share(BuildContext context, {String? shareType}) async =>
-      await orderService.share(
-          context, order, items, customer, companyUnit, priceList, paymentTerm);
+  Future<void> share(BuildContext context, {String? shareType}) async => await orderService.share(context, order, items, customer, companyUnit, priceList, paymentTerm);
 
-  Future<void> notifymaximumDiscountPercentageReached(
-      BuildContext context) async {
+  Future<void> copy(BuildContext context) async => await orderService.copy(context, order, items);
+
+  Future<void> notifymaximumDiscountPercentageReached(BuildContext context) async {
     AlertDialogWidget.show(
-        context: context,
-        title: 'Desconto',
-        message:
-            'O desconto máximo permitido é de ${Utils.decimalFormat(paymentTerm.maximumDiscountPercentage)}%',
-        positiveActionLabel: 'Ok',
-        positiveAction: () => Navigator.pop(context));
+      context: context,
+      title: '🚫 Desconto',
+      message: 'O desconto máximo permitido é de ${Utils.decimalFormat(paymentTerm.maximumDiscountPercentage)}%',
+      positiveActionLabel: '✅ OK',
+      positiveAction: () => Navigator.pop(context),
+    );
   }
 }

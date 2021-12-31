@@ -1,7 +1,6 @@
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class ShareTypeDialog extends StatelessWidget {
   const ShareTypeDialog({Key? key}) : super(key: key);
@@ -11,7 +10,8 @@ class ShareTypeDialog extends StatelessWidget {
     return AlertDialog(
       title: Text(
         'Compartilhar como...',
-        style: GoogleFonts.montserrat(fontWeight: FontWeight.w300),
+        style: TextStyles.inputTitleLarge,
+        textAlign: TextAlign.center,
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -21,7 +21,7 @@ class ShareTypeDialog extends StatelessWidget {
             child: TextButton(
               onPressed: () => Navigator.of(context)..pop('TXT'),
               child: Text(
-                'Texto',
+                '💬 Texto',
                 style: TextStyles.dialogTitleBackgroundDense,
               ),
               style: ElevatedButton.styleFrom(
@@ -34,7 +34,7 @@ class ShareTypeDialog extends StatelessWidget {
             child: TextButton(
               onPressed: () => Navigator.pop(context, 'PDF'),
               child: Text(
-                'PDF',
+                '📧 PDF',
                 style: TextStyles.dialogTitleBackgroundDense,
               ),
               style: ElevatedButton.styleFrom(
@@ -48,9 +48,6 @@ class ShareTypeDialog extends StatelessWidget {
   }
 
   static Future<void> show(BuildContext context) async {
-    return await showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => ShareTypeDialog());
+    return await showDialog(context: context, barrierDismissible: false, builder: (_) => ShareTypeDialog());
   }
 }

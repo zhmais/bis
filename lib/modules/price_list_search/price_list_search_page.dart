@@ -5,7 +5,6 @@ import 'package:bis/modules/price_list_search/price_list_search_controller.dart'
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
-import 'package:bis/shared/widgets/divider/list_divider.dart';
 import 'package:bis/shared/widgets/price_list_list_tile/price_list_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -60,32 +59,29 @@ class _PriceListSearchPageState extends State<PriceListSearchPage> {
                     child: controller.priceLists.isNotEmpty
                         ? ListView.separated(
                             itemCount: controller.priceLists.length,
-                            separatorBuilder: (_, __) => ListSeparator(),
+                            separatorBuilder: (_, __) => Divider(),
                             itemBuilder: (_, index) {
                               final e = controller.priceLists[index];
                               return PriceListListTile(
                                 priceList: e,
-                                onTap: () => controller.select(context, e,
-                                    route: widget.arguments.onSelectPushToRoute,
-                                    companyUnit: widget.arguments.companyUnit,
-                                    customer: widget.arguments.customer),
+                                onTap: () => controller.select(
+                                  context,
+                                  e,
+                                  route: widget.arguments.onSelectPushToRoute,
+                                  companyUnit: widget.arguments.companyUnit,
+                                  customer: widget.arguments.customer,
+                                  orderType: widget.arguments.orderType,
+                                  items: widget.arguments.items,
+                                ),
                               );
-                            })
+                            },
+                          )
                         : Center(
-                            child: Text(
-                              'Nenhuma tabela de preço encontrada',
-                              style: TextStyles.emptyListText,
-                            ),
+                            child: Text('Nenhuma tabela de preço encontrada', style: TextStyles.emptyListText),
                           ),
                   );
                 } else {
-                  return Expanded(
-                    child: Center(
-                      child: Platform.isIOS
-                          ? CupertinoActivityIndicator()
-                          : CircularProgressIndicator(),
-                    ),
-                  );
+                  return Expanded(child: Center(child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator()));
                 }
               },
             ),

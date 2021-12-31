@@ -10,24 +10,18 @@ class ProductRepository {
   Future<List<Product>> all() async {
     final db = await DBProvider.instance.database;
     var queryResult = await db.query(tableName, orderBy: 'name');
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => Product.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => Product.fromMap(e)).toList() : [];
   }
 
   Future<Product?> findById(int id) async {
     final db = await DBProvider.instance.database;
-    var queryResult =
-        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    var queryResult = await db.query(tableName, where: 'id = ?', whereArgs: [id]);
     return queryResult.isNotEmpty ? Product.fromMap(queryResult.single) : null;
   }
 
-  Future<Product?> findByProductIdAndPriceListId(
-      int productId, int priceListId) async {
+  Future<Product?> findByProductIdAndPriceListId(int productId, int priceListId) async {
     final db = await DBProvider.instance.database;
-    var queryResult = await db.query(tableName,
-        where: 'productId = ? AND priceListId = ?',
-        whereArgs: [productId, priceListId]);
+    var queryResult = await db.query(tableName, where: 'productId = ? AND priceListId = ?', whereArgs: [productId, priceListId]);
     return queryResult.isNotEmpty ? Product.fromMap(queryResult.single) : null;
   }
 
@@ -42,26 +36,14 @@ class ProductRepository {
     final db = await DBProvider.instance.database;
 
     var queryResult = await db.query(tableName,
-        where:
-            '(companyUnitId = ? AND priceListId = ?) AND (productId = ? OR name LIKE ?) '
+        where: '(companyUnitId = ? AND priceListId = ?) AND (productId = ? OR name LIKE ?) '
             'AND ((? = \'\''
             ') OR (brandname = ?)) '
             'AND ((? = \'\''
             ') OR (familyname = ?))',
-        whereArgs: [
-          companyUnitId,
-          priceListId,
-          productId ?? '',
-          '%$name%',
-          brandName ?? '',
-          brandName ?? '',
-          familyName ?? '',
-          familyName ?? ''
-        ],
+        whereArgs: [companyUnitId, priceListId, productId ?? '', '%$name%', brandName ?? '', brandName ?? '', familyName ?? '', familyName ?? ''],
         orderBy: 'name, brandName, familyName');
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => Product.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => Product.fromMap(e)).toList() : [];
   }
 
   Future<void> deleteAll() async {

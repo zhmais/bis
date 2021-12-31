@@ -5,7 +5,6 @@ import 'package:bis/shared/models/region.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
-import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/region_list_tile/region_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -44,7 +43,7 @@ class _RegionSearchPageState extends State<RegionSearchPage> {
               TextField(
                 controller: controller.queryController,
                 textInputAction: TextInputAction.search,
-                decoration: InputDecoration(hintText: 'Nome'),
+                decoration: InputDecoration(hintText: 'Id ou nome'),
                 onSubmitted: (value) => controller.query(query: value),
               ),
               IconButton(
@@ -61,7 +60,7 @@ class _RegionSearchPageState extends State<RegionSearchPage> {
                   return snapshot.data?.isNotEmpty ?? true
                       ? ListView.separated(
                           itemCount: snapshot.data?.length ?? 0,
-                          separatorBuilder: (_, __) => HorizontalDivider(),
+                          separatorBuilder: (_, __) => Divider(),
                           itemBuilder: (context, index) {
                             final e = snapshot.data?[index] as Region;
                             return RegionListTile(
@@ -71,15 +70,13 @@ class _RegionSearchPageState extends State<RegionSearchPage> {
                           })
                       : Center(
                           child: Text(
-                            'Nenhum grupo encontrado',
+                            'Nenhuma região encontrada',
                             style: TextStyles.emptyListText,
                           ),
                         );
                 } else {
                   return Center(
-                    child: Platform.isIOS
-                        ? CupertinoActivityIndicator(radius: 22)
-                        : CircularProgressIndicator(),
+                    child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                   );
                 }
               },

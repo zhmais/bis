@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:bis/modules/order_register/finish_order/finish_order_arguments.dart';
 import 'package:bis/modules/order_register/finish_order/finish_order_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
@@ -10,8 +11,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class FinishOrderPage extends StatefulWidget {
-  final int orderId;
-  const FinishOrderPage({Key? key, required this.orderId}) : super(key: key);
+  final FinishArguments arguments;
+  const FinishOrderPage({Key? key, required this.arguments}) : super(key: key);
 
   @override
   _FinishOrderPageState createState() => _FinishOrderPageState();
@@ -22,20 +23,20 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
+    return new WillPopScope(
       onWillPop: () async {
-        controller.onWillPop();
+        await controller.onWillPop();
         return true;
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBarWidget(title: 'Pedido'),
+        appBar: AppBarWidget(title: 'Pedido', onWillPop: true),
         body: FutureBuilder(
-          future: controller.init(widget.orderId),
+          future: controller.init(widget.arguments.orderId),
           builder: (_, snapshot) {
             if (snapshot.connectionState == ConnectionState.done) {
               return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 child: Form(
                   key: controller.formKey,
                   child: SingleChildScrollView(
@@ -43,12 +44,11 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TextField(
-                          controller: TextEditingController()
-                            ..text = controller.companyUnit.fantasyName,
+                          controller: TextEditingController()..text = '${controller.companyUnit.id} - ${controller.companyUnit.fantasyName}',
                           enabled: false,
                           minLines: 1,
                           maxLines: 2,
-                          style: TextStyles.input,
+                          style: TextStyles.listTitle,
                           decoration: InputDecoration(
                             labelText: 'Unidade',
                             isDense: true,
@@ -57,12 +57,11 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           ),
                         ),
                         TextField(
-                          controller: TextEditingController()
-                            ..text = controller.customer.fantasyName,
+                          controller: TextEditingController()..text = '${controller.customer.id} - ${controller.customer.fantasyName}',
                           enabled: false,
                           minLines: 1,
                           maxLines: 2,
-                          style: TextStyles.input,
+                          style: TextStyles.listTitle,
                           decoration: InputDecoration(
                             labelText: 'Cliente',
                             isDense: true,
@@ -70,50 +69,54 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                             border: InputBorder.none,
                           ),
                         ),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: TextEditingController()
-                                  ..text = controller.priceList.name,
-                                enabled: false,
-                                minLines: 1,
-                                maxLines: 3,
-                                style: TextStyles.input,
-                                decoration: InputDecoration(
-                                  labelText: 'Tabela de Preço',
-                                  isDense: true,
-                                  floatingLabelBehavior:
-                                      FloatingLabelBehavior.always,
-                                  border: InputBorder.none,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: TextField(
-                                controller: TextEditingController()
-                                  ..text = controller.paymentTerm.name,
-                                enabled: false,
-                                minLines: 1,
-                                maxLines: 3,
-                                style: TextStyles.input,
-                                decoration: InputDecoration(
-                                  labelText: 'Condição de Pagamento',
-                                  isDense: true,
-                                  floatingLabelBehavior:
-                                      FloatingLabelBehavior.always,
-                                  border: InputBorder.none,
-                                ),
-                              ),
-                            ),
-                          ],
+                        TextField(
+                          controller: TextEditingController()..text = '${controller.orderType.value} - ${controller.orderType.label}',
+                          enabled: false,
+                          minLines: 1,
+                          maxLines: 2,
+                          style: TextStyles.listTitle,
+                          decoration: InputDecoration(
+                            labelText: 'Tipo de Movimento',
+                            isDense: true,
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                            border: InputBorder.none,
+                          ),
                         ),
+                        TextField(
+                          controller: TextEditingController()..text = '${controller.priceList.code} - ${controller.priceList.name}',
+                          enabled: false,
+                          minLines: 1,
+                          maxLines: 2,
+                          style: TextStyles.listTitle,
+                          decoration: InputDecoration(
+                            labelText: 'Tabela de Preço',
+                            isDense: true,
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                            border: InputBorder.none,
+                          ),
+                        ),
+                        Visibility(
+                          visible: controller.orderType.value != 'B',
+                          child: TextField(
+                            controller: TextEditingController()..text = '${controller.paymentTerm.paymentTermId} - ${controller.paymentTerm.name}',
+                            enabled: false,
+                            minLines: 1,
+                            maxLines: 2,
+                            style: TextStyles.listTitle,
+                            decoration: InputDecoration(
+                              labelText: 'Condição de Pagamento',
+                              isDense: true,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
+                              border: InputBorder.none,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 8),
                         TextFormField(
                           controller: controller.noteController,
                           textInputAction: TextInputAction.done,
-                          minLines: 1,
-                          maxLines: 5,
+                          minLines: 4,
+                          maxLines: 4,
                           style: TextStyles.input,
                           decoration: InputDecoration(
                             labelText: 'Observação',
@@ -122,27 +125,72 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           ),
                           validator: (value) => controller.noteValidator(value),
                         ),
-                        SizedBox(height: 32),
-                        Stack(children: [
-                          Align(
-                            alignment: Alignment.bottomLeft,
-                            child: Text(
-                              'Total',
-                              style: TextStyles.inputTitleLarge,
+                        SizedBox(height: 8),
+                        Container(
+                          color: AppMaterialColors.paoloVeroneseGreen[50],
+                          padding: EdgeInsets.all(16),
+                          child: Container(
+                            child: Row(
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'Total Tabela',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.heading,
+                                      ),
+                                    ),
+                                    Text(
+                                      Utils.currencyFormatTwoDigit(controller.totalTagPrice),
+                                      style: TextStyles.inputTitle,
+                                    )
+                                  ],
+                                ),
+                                Expanded(
+                                  child: Center(
+                                    heightFactor: 0,
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          'Total Desconto',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColors.heading,
+                                          ),
+                                        ),
+                                        Text(
+                                          Utils.currencyFormatTwoDigit(controller.totalDiscount),
+                                          style: TextStyles.inputTitle,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'Total Liquido',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.heading,
+                                      ),
+                                    ),
+                                    Text(
+                                      Utils.currencyFormatTwoDigit(controller.total),
+                                      style: TextStyles.inputTitle,
+                                    )
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
-                          Align(
-                            alignment: Alignment.bottomRight,
-                            child: Text(
-                              '${Utils.currencyFormatTwoDigit(controller.total, showSymbol: true)}',
-                              style: TextStyles.inputTitleLarge,
-                            ),
-                          ),
-                        ]),
-                        Divider(
-                          height: 2,
-                          thickness: 2,
-                          color: AppColors.stroke,
                         ),
                       ],
                     ),
@@ -151,9 +199,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
               );
             } else {
               return Center(
-                child: Platform.isIOS
-                    ? CupertinoActivityIndicator()
-                    : CircularProgressIndicator(),
+                child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
               );
             }
           },
@@ -167,13 +213,26 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                 thickness: 1,
                 color: AppColors.stroke,
               ),
-              SetLabelButtons(
-                enablePrimaryColor: true,
-                labelPrimary: "Salvar e Enviar",
-                onTapPrimary: () => controller.saveAndSend(context),
-                showSecondary: false,
-                labelSecondary: "",
-                onTapSecondary: () {},
+              Visibility(
+                visible: widget.arguments.orderType != 'O',
+                child: SetLabelButtons(
+                  enableSecondaryColor: true,
+                  labelPrimary: "📝 Rascunho",
+                  onTapPrimary: () => controller.saveAndSend(context, false),
+                  labelSecondary: "✅ Salvar e Enviar",
+                  onTapSecondary: () => controller.saveAndSend(context, true),
+                ),
+              ),
+              Visibility(
+                visible: widget.arguments.orderType == 'O',
+                child: SetLabelButtons(
+                  showSecondary: false,
+                  enablePrimaryColor: true,
+                  labelPrimary: "✅ Salvar",
+                  onTapPrimary: () => controller.saveAndSend(context, true),
+                  labelSecondary: '',
+                  onTapSecondary: () => {},
+                ),
               ),
             ],
           ),

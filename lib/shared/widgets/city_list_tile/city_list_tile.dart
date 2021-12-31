@@ -17,12 +17,12 @@ class CityListTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              city.name,
+              '${city.id} - ${city.name}',
               style: TextStyles.listTitle,
             ),
           ],

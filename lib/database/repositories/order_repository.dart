@@ -9,9 +9,7 @@ class OrderRepository {
   Future<List<Order>> all() async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(table, orderBy: 'id DESC');
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => Order.fromMap(e)).toList()
-        : [];
+    return queryResult.isNotEmpty ? queryResult.map((e) => Order.fromMap(e)).toList() : [];
   }
 
   Future<Order?> findById(int id) async {
@@ -24,20 +22,16 @@ class OrderRepository {
     final db = await DBProvider.instance.database;
     final queryResult = await db.rawQuery('select COUNT(*) as count '
         'from \'order\' '
-        'WHERE DATE(datetime(datecreated/1000, \'unixepoch\', \'localtime\')) = date(\'now\', \'localtime\')');
-    return queryResult.isNotEmpty
-        ? queryResult.single['count'] as int? ?? 0
-        : 0;
+        'WHERE DATE(datetime(datecreated/1000, \'unixepoch\', \'localtime\')) = date(\'now\', \'localtime\') AND TYPE = \'V\'');
+    return queryResult.isNotEmpty ? queryResult.single['count'] as int? ?? 0 : 0;
   }
 
   Future<double> todaySalesValue() async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.rawQuery('select SUM(total) as sum '
         'from \'order\' '
-        'WHERE DATE(datetime(datecreated/1000, \'unixepoch\', \'localtime\')) = date(\'now\', \'localtime\')');
-    return queryResult.isNotEmpty
-        ? queryResult.single['sum'] as double? ?? 0.0
-        : 0.0;
+        'WHERE DATE(datetime(datecreated/1000, \'unixepoch\', \'localtime\')) = date(\'now\', \'localtime\') AND TYPE = \'V\'');
+    return queryResult.isNotEmpty ? queryResult.single['sum'] as double? ?? 0.0 : 0.0;
   }
 
   Future<int> insert(Order order) async {
@@ -48,8 +42,7 @@ class OrderRepository {
 
   Future<void> update(Order order) async {
     final db = await DBProvider.instance.database;
-    await db
-        .update(table, order.toMap(), where: 'id = ?', whereArgs: [order.id]);
+    await db.update(table, order.toMap(), where: 'id = ?', whereArgs: [order.id]);
   }
 
   Future<void> updateId(Order order, int newId) async {

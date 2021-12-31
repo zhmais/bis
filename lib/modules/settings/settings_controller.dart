@@ -24,11 +24,9 @@ class SettingsController {
     }
   }
 
-  String? validateHost(String? value) =>
-      value?.isEmpty ?? true ? 'O hosto não pode ser vazio' : null;
+  String? validateHost(String? value) => value?.isEmpty ?? true ? 'O hosto não pode ser vazio' : null;
 
-  void onChange({String? host, String? port}) =>
-      settings = settings!.copyWith(host: host, port: port);
+  void onChange({String? host, String? port}) => settings = settings!.copyWith(host: host, port: port);
 
   Future<void> save() async {
     if (settings?.id == null) {
@@ -42,13 +40,6 @@ class SettingsController {
   }
 
   showSettingsInfoDialog(BuildContext context) async {
-    await showDialog(
-        context: context,
-        builder: (_) => AlertDialogWidget(
-            title: 'Configurações',
-            message:
-                'Você está no primeiro acesso, por favor, informe os dados para conexão com o servidor. Solicite os valores corretos com a empresa.',
-            positiveActionLabel: 'Ok',
-            positiveAction: () => Navigator.pop(context)));
+    await showDialog(context: context, builder: (_) => AlertDialogWidget(title: '🚫Configurações', message: 'Você está no primeiro acesso, por favor, informe os dados para conexão com o servidor. Solicite os valores corretos com a empresa.', positiveActionLabel: 'Ok', positiveAction: () => Navigator.pop(context)));
   }
 }

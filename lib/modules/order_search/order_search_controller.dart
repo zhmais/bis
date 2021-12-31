@@ -21,7 +21,8 @@ class OrderSearchController {
       final companyUnit = await CompanyUnitRepository.instance.getSingle();
       await Navigator.pushNamed(context, '/search_customer',
           arguments: CustomerSearchArguments(
-            onSelectPushToRoute: '/price_list_search',
+            //onSelectPushToRoute: '/price_list_search',
+            onSelectPushToRoute: '/search_order_type',
             companyUnit: companyUnit,
             showAddButton: false,
           ));
@@ -49,21 +50,13 @@ class OrderSearchController {
         ));
   }
 
-  Future<void> updateOrders() async =>
-      orders = await OrderRepository.instance.all();
+  Future<void> updateOrders() async {
+    orders = await OrderRepository.instance.all();
+  }
 
-  double totalWithDiscount(double total, double discountPercentage) =>
-      discountPercentage > 0.0
-          ? total - ((total * discountPercentage) / 100)
-          : total;
+  double totalWithDiscount(double total, double discountPercentage) => discountPercentage > 0.0 ? total - ((total * discountPercentage) / 100) : total;
 
-  double totalTagPrice(List<OrderItem> items) => items.fold(
-      0.0,
-      (previousValue, element) =>
-          previousValue + (element.tagPrice * element.quantity));
+  double totalTagPrice(List<OrderItem> items) => items.fold(0.0, (previousValue, element) => previousValue + (element.tagPrice * element.quantity));
 
-  double totalDiscount(List<OrderItem> items) => items.fold(
-      0.0,
-      (previousValue, element) =>
-          previousValue + (element.discountValue * element.quantity));
+  double totalDiscount(List<OrderItem> items) => items.fold(0.0, (previousValue, element) => previousValue + (element.discountValue * element.quantity));
 }

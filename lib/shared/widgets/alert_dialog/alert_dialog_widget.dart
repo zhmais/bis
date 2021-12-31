@@ -11,27 +11,17 @@ class AlertDialogWidget extends StatelessWidget {
   final VoidCallback positiveAction;
   final String? negativeActionLabel;
   final VoidCallback? negativeAction;
-  const AlertDialogWidget(
-      {Key? key,
-      required this.title,
-      required this.message,
-      required this.positiveActionLabel,
-      required this.positiveAction,
-      this.negativeActionLabel,
-      this.negativeAction})
-      : super(key: key);
+  const AlertDialogWidget({Key? key, required this.title, required this.message, required this.positiveActionLabel, required this.positiveAction, this.negativeActionLabel, this.negativeAction}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Platform.isIOS
-        ? buildIOSDialog(context)
-        : buildMaterialDialog(context);
+    return Platform.isIOS ? buildIOSDialog(context) : buildMaterialDialog(context);
   }
 
   AlertDialog buildMaterialDialog(BuildContext context) {
     return AlertDialog(
       title: Text(title),
-      content: Text(message),
+      content: Text(message, textAlign: TextAlign.justify),
       actions: buildActions(context),
     );
   }
@@ -39,7 +29,7 @@ class AlertDialogWidget extends StatelessWidget {
   CupertinoAlertDialog buildIOSDialog(BuildContext context) {
     return CupertinoAlertDialog(
       title: Text(title),
-      content: Text(message),
+      content: Text(message, textAlign: TextAlign.justify),
       actions: buildActions(context),
     );
   }
@@ -47,25 +37,14 @@ class AlertDialogWidget extends StatelessWidget {
   List<Widget> buildActions(BuildContext context) {
     List<Widget> actions = [];
     if (negativeActionLabel != null && negativeAction != null) {
-      actions.add(TextButton(
-          onPressed: negativeAction,
-          child: Text(negativeActionLabel!,
-              style: TextStyle(color: AppColors.heading))));
+      actions.add(TextButton(onPressed: negativeAction, child: Text(negativeActionLabel!, style: TextStyle(color: AppColors.heading))));
     }
-    actions.add(ElevatedButton(
-        onPressed: positiveAction, child: Text(positiveActionLabel)));
+    actions.add(ElevatedButton(onPressed: positiveAction, child: Text(positiveActionLabel)));
 
     return actions;
   }
 
-  static Future<void> show(
-      {required BuildContext context,
-      required String title,
-      required String message,
-      required String positiveActionLabel,
-      required VoidCallback positiveAction,
-      final String? negativeActionLabel,
-      final VoidCallback? negativeAction}) async {
+  static Future<void> show({required BuildContext context, required String title, required String message, required String positiveActionLabel, required VoidCallback positiveAction, final String? negativeActionLabel, final VoidCallback? negativeAction}) async {
     await showDialog(
         context: context,
         builder: (_) => AlertDialogWidget(

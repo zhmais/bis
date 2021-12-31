@@ -31,7 +31,7 @@ class _LoginPageState extends State<LoginPage> {
         child: SingleChildScrollView(
           child: Container(
             width: size.width,
-            height: size.height,
+            height: size.height - 30,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Form(
@@ -43,8 +43,7 @@ class _LoginPageState extends State<LoginPage> {
                       top: 0,
                       right: 0,
                       child: IconButton(
-                        onPressed: () =>
-                            Navigator.pushNamed(context, '/settings'),
+                        onPressed: () => Navigator.pushNamed(context, '/settings'),
                         icon: Icon(
                           Icons.settings,
                           color: Colors.grey,
@@ -52,7 +51,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     Positioned(
-                      top: 84,
+                      top: 60,
                       left: 0,
                       right: 0,
                       child: Row(
@@ -62,6 +61,16 @@ class _LoginPageState extends State<LoginPage> {
                             AppImages.appIconLight,
                             height: 92,
                           ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      top: 152,
+                      left: 0,
+                      right: 0,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
                           Text(
                             'BIS',
                             style: TextStyles.titleLogin,
@@ -70,7 +79,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     Positioned(
-                      bottom: (size.height * 0.25),
+                      bottom: (size.height * 0.30),
                       left: 0,
                       right: 0,
                       child: Column(
@@ -78,16 +87,14 @@ class _LoginPageState extends State<LoginPage> {
                         children: [
                           InputText.largeTitle(
                             controller: controller.userController,
-                            validator: (value) =>
-                                controller.validateUser(value),
+                            validator: (value) => controller.validateUser(value),
                             title: 'Usuário',
                             inputType: TextInputType.text,
                             inputAction: TextInputAction.next,
                           ),
                           InputText.largeTitle(
                             controller: controller.passwordController,
-                            validator: (value) =>
-                                controller.validatePassword(value),
+                            validator: (value) => controller.validatePassword(value),
                             title: 'Senha',
                             inputType: TextInputType.text,
                             inputAction: TextInputAction.done,
@@ -97,9 +104,7 @@ class _LoginPageState extends State<LoginPage> {
                                 controller.toggleShowingPassword();
                                 setState(() {});
                               },
-                              child: Icon(controller.showingPassword
-                                  ? Icons.visibility_off
-                                  : Icons.visibility),
+                              child: Icon(controller.showingPassword ? Icons.visibility_off : Icons.visibility),
                             ),
                           ),
                           Center(
@@ -112,10 +117,9 @@ class _LoginPageState extends State<LoginPage> {
                               style: ElevatedButton.styleFrom(
                                 primary: AppColors.caribbeanGreen,
                                 textStyle: TextStyles.buttonBackgroundLarge,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                                 padding: EdgeInsets.symmetric(
-                                  vertical: 16,
+                                  vertical: 10,
                                   horizontal: size.width * 0.3,
                                 ),
                               ),
@@ -125,12 +129,11 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     Positioned(
-                        bottom: 40,
+                        bottom: 70,
                         child: FutureBuilder<PackageInfo>(
                             future: controller.loadPackageInfo(),
                             builder: (_, snapshot) {
-                              if (snapshot.connectionState ==
-                                  ConnectionState.done) {
+                              if (snapshot.connectionState == ConnectionState.done) {
                                 return Column(
                                   children: [
                                     Text(
@@ -154,9 +157,7 @@ class _LoginPageState extends State<LoginPage> {
                                   ],
                                 );
                               } else {
-                                return Platform.isIOS
-                                    ? CupertinoActivityIndicator(radius: 16)
-                                    : CircularProgressIndicator();
+                                return Platform.isIOS ? CupertinoActivityIndicator(radius: 16) : CircularProgressIndicator();
                               }
                             }))
                   ],

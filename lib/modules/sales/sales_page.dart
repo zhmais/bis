@@ -41,138 +41,147 @@ class _SalesPageState extends State<SalesPage> {
       appBar: AppBarWidget(title: 'Vendas'),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Column(
-              children: [
-                Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    GestureDetector(
-                      onTap: () => controller.searchCustomer(context),
-                      child: TextField(
-                        controller: controller.customerController,
-                        enabled: false,
-                        decoration: InputDecoration(
-                          labelText: 'Cliente',
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
+          Container(
+            color: AppMaterialColors.paoloVeroneseGreen[50],
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8, right: 8, bottom: 4),
+              child: Column(
+                children: [
+                  Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      GestureDetector(
+                        onTap: () => controller.searchCustomer(context),
+                        child: TextField(
+                          controller: controller.customerController,
+                          enabled: false,
+                          style: TextStyles.listContentLarge,
+                          decoration: InputDecoration(
+                            labelText: 'Cliente',
+                            labelStyle: TextStyles.listLabelBold,
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
                         ),
                       ),
-                    ),
-                    IconButton(
-                      onPressed: () => controller.clearCustomer(),
-                      icon: AppIcons.clearSearch,
-                    )
-                  ],
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          GestureDetector(
-                            onTap: () => Settings.instance.isSingleCompany
-                                ? null
-                                : controller.searchCompanyUnit(context),
-                            child: TextField(
-                              controller: controller.companyUnitController,
-                              enabled: false,
-                              decoration: InputDecoration(
+                      IconButton(
+                        onPressed: () => controller.clearCustomer(),
+                        icon: AppIcons.clearSearch,
+                      )
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            GestureDetector(
+                              onTap: () => Settings.instance.isSingleCompany ? null : controller.searchCompanyUnit(context),
+                              child: TextField(
+                                controller: controller.companyUnitController,
+                                style: TextStyles.listContentLarge,
+                                enabled: false,
+                                decoration: InputDecoration(
                                   labelText: 'Unidade',
-                                  floatingLabelBehavior:
-                                      FloatingLabelBehavior.always),
+                                  labelStyle: TextStyles.listLabelBold,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                                ),
+                              ),
                             ),
-                          ),
-                          Visibility(
-                            visible: !Settings.instance.isSingleCompany,
-                            child: IconButton(
-                              onPressed: () => controller.clearCompanyUnit(),
+                            Visibility(
+                              visible: !Settings.instance.isSingleCompany,
+                              child: IconButton(
+                                onPressed: () => controller.clearCompanyUnit(),
+                                icon: AppIcons.clearSearch,
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 16),
+                      Expanded(
+                        flex: 5,
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            GestureDetector(
+                              onTap: () => controller.searchOrderType(context),
+                              child: TextField(
+                                controller: controller.orderTypeController,
+                                style: TextStyles.listContentLarge,
+                                enabled: false,
+                                decoration: InputDecoration(
+                                  labelText: 'Tipo de Movimento',
+                                  labelStyle: TextStyles.listLabelBold,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => controller.clearOrderType(),
                               icon: AppIcons.clearSearch,
-                            ),
-                          )
-                        ],
+                            )
+                          ],
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 16),
-                    Expanded(
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          GestureDetector(
-                            onTap: () => controller.searchOrderType(context),
-                            child: TextField(
-                              controller: controller.orderTypeController,
-                              enabled: false,
-                              decoration: InputDecoration(
-                                labelText: 'Tipo de Movimento',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            GestureDetector(
+                              onTap: () => controller.setInitialDate(context),
+                              child: TextField(
+                                controller: controller.initDateController,
+                                style: TextStyles.input,
+                                enabled: false,
+                                decoration: InputDecoration(
+                                  labelText: 'Data Inicial',
+                                  labelStyle: TextStyles.listLabelBold,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                                ),
                               ),
                             ),
-                          ),
-                          IconButton(
-                            onPressed: () => controller.clearOrderType(),
-                            icon: AppIcons.clearSearch,
-                          )
-                        ],
+                            IconButton(
+                              onPressed: () => controller.clearInitialDate(),
+                              icon: AppIcons.clearSearch,
+                            )
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          GestureDetector(
-                            onTap: () => controller.setInitialDate(context),
-                            child: TextField(
-                              controller: controller.initDateController,
-                              enabled: false,
-                              decoration: InputDecoration(
-                                labelText: 'Data Inicial',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            GestureDetector(
+                              onTap: () => controller.setFinalDate(context),
+                              child: TextField(
+                                controller: controller.finalDateController,
+                                style: TextStyles.input,
+                                enabled: false,
+                                decoration: InputDecoration(
+                                  labelText: 'Data Final',
+                                  labelStyle: TextStyles.listLabelBold,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                                ),
                               ),
                             ),
-                          ),
-                          IconButton(
-                            onPressed: () => controller.clearInitialDate(),
-                            icon: AppIcons.clearSearch,
-                          )
-                        ],
+                            IconButton(
+                              onPressed: () => controller.clearFinalDate(),
+                              icon: AppIcons.clearSearch,
+                            )
+                          ],
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 16),
-                    Expanded(
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          GestureDetector(
-                            onTap: () => controller.setFinalDate(context),
-                            child: TextField(
-                              controller: controller.finalDateController,
-                              enabled: false,
-                              decoration: InputDecoration(
-                                labelText: 'Data Final',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => controller.clearFinalDate(),
-                            icon: AppIcons.clearSearch,
-                          )
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
           Expanded(
@@ -180,102 +189,69 @@ class _SalesPageState extends State<SalesPage> {
               stream: controller.stream,
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
-                  return snapshot.data?.isNotEmpty ?? true
-                      ? Column(
-                          children: [
-                            Expanded(
-                              child: ListView.separated(
-                                  itemCount: snapshot.data?.length ?? 0,
-                                  separatorBuilder: (_, __) =>
-                                      HorizontalDivider(),
-                                  itemBuilder: (context, index) {
-                                    final e = snapshot.data?[index];
-                                    return SaleListTile(order: e!);
-                                  }),
-                            ),
-                            Container(
-                              color: AppMaterialColors.paoloVeroneseGreen[50],
-                              padding: EdgeInsets.all(8),
-                              child: Row(
+                  if (snapshot.data?.isNotEmpty == true) {
+                    return Column(
+                      children: [
+                        Expanded(
+                          child: ListView.separated(
+                            itemCount: snapshot.data?.length ?? 0,
+                            separatorBuilder: (_, __) => HorizontalDivider(color: Colors.grey[200], height: 16),
+                            itemBuilder: (context, index) {
+                              final e = snapshot.data?[index];
+                              return SaleListTile(
+                                order: e!,
+                                onTap: () async {
+                                  await controller.openSale(context, e);
+                                  setState(() {});
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                        Container(
+                          color: AppMaterialColors.paoloVeroneseGreen[50],
+                          padding: EdgeInsets.all(8),
+                          child: Row(
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        'Resultados',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColors.heading,
-                                        ),
-                                      ),
-                                      Text(
-                                        '${controller.results}',
-                                        style: TextStyles.inputTitle,
-                                      )
-                                    ],
-                                  ),
-                                  Expanded(
-                                    child: Center(
-                                      heightFactor: 0,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            'Total Bruto',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: AppColors.heading,
-                                            ),
-                                          ),
-                                          Text(
-                                            Utils.currencyFormatTwoDigit(
-                                                controller.totalGross),
-                                            style: TextStyles.inputTitle,
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        'Total Liquido',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColors.heading,
-                                        ),
-                                      ),
-                                      Text(
-                                        Utils.currencyFormatTwoDigit(
-                                            controller.total),
-                                        style: TextStyles.inputTitle,
-                                      )
-                                    ],
-                                  ),
+                                  Text('Resultados', style: TextStyle(fontSize: 12, color: AppColors.heading)),
+                                  Text('${controller.results}', style: TextStyles.inputTitle),
                                 ],
                               ),
-                            )
-                          ],
-                        )
-                      : Center(
-                          child: Text(
-                            'Nenhuma venda encontrada',
-                            style: TextStyles.emptyListText,
+                              Expanded(
+                                child: Center(
+                                  heightFactor: 0,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('Total Bruto', style: TextStyle(fontSize: 12, color: AppColors.heading)),
+                                      Text(Utils.currencyFormatTwoDigit(controller.totalGross), style: TextStyles.inputTitle),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text('Total Liquido', style: TextStyle(fontSize: 12, color: AppColors.heading)),
+                                  Text(Utils.currencyFormatTwoDigit(controller.total), style: TextStyles.inputTitle),
+                                ],
+                              ),
+                            ],
                           ),
-                        );
+                        ),
+                      ],
+                    );
+                  } else {
+                    return Center(child: Text('Nenhuma venda encontrada', style: TextStyles.emptyListText));
+                  }
                 } else {
-                  return Center(
-                    child: Platform.isIOS
-                        ? CupertinoActivityIndicator(radius: 22)
-                        : CircularProgressIndicator(),
-                  );
+                  return Center(child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
                 }
               },
             ),

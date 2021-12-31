@@ -25,7 +25,7 @@ class TextStyles {
     color: AppColors.background,
   );
   static final inputTitleLarge = GoogleFonts.lexendDeca(
-    fontSize: 26,
+    fontSize: 17,
     fontWeight: FontWeight.w300,
     color: AppColors.heading,
   );
@@ -59,7 +59,7 @@ class TextStyles {
     color: AppColors.background,
   );
   static final buttonBackgroundLarge = GoogleFonts.inter(
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: FontWeight.w400,
     color: AppColors.background,
   );
@@ -116,13 +116,18 @@ class TextStyles {
 
   // LIST
   static final listTitle = GoogleFonts.montserrat(
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: FontWeight.w500,
     color: AppColors.caribbeanGreen,
   );
   static final listLabel = GoogleFonts.montserrat(
     fontSize: 12,
-    fontWeight: FontWeight.w300,
+    fontWeight: FontWeight.w400,
+    color: AppColors.caribbeanGreen,
+  );
+  static final listLabelBold = GoogleFonts.montserrat(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
     color: AppColors.caribbeanGreen,
   );
   static final listContent = GoogleFonts.montserrat(
@@ -132,6 +137,21 @@ class TextStyles {
   static final listContentLarge = GoogleFonts.montserrat(
     fontSize: 14,
     fontWeight: FontWeight.w300,
+  );
+  static final listContentLargeWarning = GoogleFonts.montserrat(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    color: Colors.amber[700],
+  );
+  static final listContentLargeDanger = GoogleFonts.montserrat(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    color: Colors.red[400],
+  );
+  static final listContentLargeSuccess = GoogleFonts.montserrat(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    color: Colors.green[400],
   );
   static final listContentBackground = GoogleFonts.montserrat(
     fontSize: 12,

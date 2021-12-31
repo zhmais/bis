@@ -5,7 +5,6 @@ import 'package:bis/modules/payment_term_search/payment_term_search_controller.d
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
-import 'package:bis/shared/widgets/divider/list_divider.dart';
 import 'package:bis/shared/widgets/payment_term_list_tile/payment_term_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -14,8 +13,7 @@ import 'package:flutter/widgets.dart';
 
 class PaymentTermSearchPage extends StatefulWidget {
   final PaymentTermSearchArguments arguments;
-  const PaymentTermSearchPage({Key? key, required this.arguments})
-      : super(key: key);
+  const PaymentTermSearchPage({Key? key, required this.arguments}) : super(key: key);
 
   @override
   _PaymentTermSearchPageState createState() => _PaymentTermSearchPageState();
@@ -29,6 +27,7 @@ class _PaymentTermSearchPageState extends State<PaymentTermSearchPage> {
   void initState() {
     arguments = widget.arguments;
     controller = PaymentTermSearchController(widget.arguments);
+    controller.init(context, arguments);
     super.initState();
   }
 
@@ -60,18 +59,21 @@ class _PaymentTermSearchPageState extends State<PaymentTermSearchPage> {
                       child: controller.paymentTerms.isNotEmpty
                           ? ListView.separated(
                               itemCount: controller.paymentTerms.length,
-                              separatorBuilder: (_, __) => ListSeparator(),
+                              separatorBuilder: (_, __) => Divider(),
                               itemBuilder: (_, index) {
                                 final e = controller.paymentTerms[index];
                                 return PaymentTermListTile(
                                     paymentTerm: e,
-                                    onTap: () => controller.select(context, e,
-                                        route: widget
-                                            .arguments.onSelectPushToRoute,
-                                        companyUnit:
-                                            widget.arguments.companyUnit,
-                                        customer: widget.arguments.customer,
-                                        priceList: widget.arguments.priceList));
+                                    onTap: () => controller.select(
+                                          context,
+                                          e,
+                                          route: widget.arguments.onSelectPushToRoute,
+                                          companyUnit: widget.arguments.companyUnit,
+                                          customer: widget.arguments.customer,
+                                          priceList: widget.arguments.priceList,
+                                          orderType: widget.arguments.orderType,
+                                          items: widget.arguments.items,
+                                        ));
                               },
                             )
                           : Center(
@@ -84,9 +86,7 @@ class _PaymentTermSearchPageState extends State<PaymentTermSearchPage> {
                   } else {
                     return Expanded(
                       child: Center(
-                        child: Platform.isIOS
-                            ? CupertinoActivityIndicator()
-                            : CircularProgressIndicator(),
+                        child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
                       ),
                     );
                   }
