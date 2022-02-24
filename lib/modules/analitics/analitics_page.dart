@@ -198,7 +198,7 @@ class _AnaliticsPageState extends State<AnaliticsPage> {
                       children: [
                         Expanded(
                           child: new charts.BarChart(
-                            createChart(controller.quant, controller.quantComparative, controller.total, controller.total),
+                            createChart(controller.quant, controller.quantComparative, controller.total, controller.totalComparative),
                             animate: false,
                             barGroupingType: charts.BarGroupingType.grouped,
                           ),
