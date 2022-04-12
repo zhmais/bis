@@ -13,6 +13,12 @@ class CityRepository {
     return queryResult.isNotEmpty ? City.fromMap(queryResult.first) : null;
   }
 
+  Future<City?> findByIbge(String id) async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db.query(table, where: 'idIbge = ?', whereArgs: [id]);
+    return queryResult.isNotEmpty ? City.fromMap(queryResult.first) : null;
+  }
+
   Future<List<City>> findByUf(String uf) async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(table, where: 'uf = ?', whereArgs: [uf], orderBy: 'name');
@@ -56,6 +62,7 @@ class CityRepository {
           'id': city.id,
           'name': city.name,
           'uf': city.uf,
+          'idIbge': city.idIbge,
         });
       }
 

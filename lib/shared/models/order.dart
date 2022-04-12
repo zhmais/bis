@@ -24,6 +24,8 @@ class Order {
   final bool draft;
   final bool synced;
   final DateTime? dateCreated;
+  late final String? photo01;
+  final String? photo02;
   Order({
     this.id,
     required this.companyUnitId,
@@ -48,6 +50,8 @@ class Order {
     required this.draft,
     required this.synced,
     this.dateCreated,
+    this.photo01,
+    this.photo02,
   });
 
   Order copyWith({
@@ -74,6 +78,8 @@ class Order {
     bool? draft,
     bool? synced,
     DateTime? dateCreated,
+    String? photo01,
+    String? photo02,
   }) {
     return Order(
       id: id ?? this.id,
@@ -99,6 +105,8 @@ class Order {
       draft: draft ?? this.draft,
       synced: synced ?? this.synced,
       dateCreated: dateCreated ?? this.dateCreated,
+      photo01: photo01 ?? this.photo01,
+      photo02: photo02 ?? this.photo02,
     );
   }
 
@@ -127,6 +135,8 @@ class Order {
       'draft': draft ? 1 : 0,
       'synced': synced ? 1 : 0,
       'dateCreated': dateCreated?.millisecondsSinceEpoch,
+      'photo01': photo01 ?? '',
+      'photo02': photo02 ?? '',
     };
   }
 
@@ -155,6 +165,8 @@ class Order {
       draft: map['draft'] == 1,
       synced: map['synced'] == 1,
       dateCreated: map['dateCreated'] == null ? null : DateTime.fromMillisecondsSinceEpoch(map['dateCreated']),
+      photo01: map['photo01'],
+      photo02: map['photo02'],
     );
   }
 
@@ -164,18 +176,18 @@ class Order {
 
   @override
   String toString() {
-    return 'Order(id: $id, companyUnitId: $companyUnitId, companyUnitName: $companyUnitName, representativeId: $representativeId, representativeOrderId: $representativeOrderId, customerId: $customerId, customerFantasyName: $customerFantasyName, userId: $userId, priceListId: $priceListId, priceListCode: $priceListCode, priceListName: $priceListName, paymentTermId: $paymentTermId, paymentTermName: $paymentTermName, discountValue: $discountValue, discountPercentage: $discountPercentage, note: $note, itensCount: $itensCount, total: $total, type: $type, typeName: $typeName, draft: $draft, synced: $synced, dateCreated: $dateCreated)';
+    return 'Order(id: $id, companyUnitId: $companyUnitId, companyUnitName: $companyUnitName, representativeId: $representativeId, representativeOrderId: $representativeOrderId, customerId: $customerId, customerFantasyName: $customerFantasyName, userId: $userId, priceListId: $priceListId, priceListCode: $priceListCode, priceListName: $priceListName, paymentTermId: $paymentTermId, paymentTermName: $paymentTermName, discountValue: $discountValue, discountPercentage: $discountPercentage, note: $note, itensCount: $itensCount, total: $total, type: $type, typeName: $typeName, draft: $draft, synced: $synced, dateCreated: $dateCreated, photo01: $photo01, photo02: $photo02)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Order && other.id == id && other.companyUnitId == companyUnitId && other.companyUnitName == companyUnitName && other.representativeId == representativeId && other.representativeOrderId == representativeOrderId && other.customerId == customerId && other.customerFantasyName == customerFantasyName && other.userId == userId && other.priceListId == priceListId && other.priceListCode == priceListCode && other.priceListName == priceListName && other.paymentTermId == paymentTermId && other.paymentTermName == paymentTermName && other.discountValue == discountValue && other.discountPercentage == discountPercentage && other.note == note && other.itensCount == itensCount && other.total == total && other.type == type && other.typeName == typeName && other.draft == draft && other.synced == synced && other.dateCreated == dateCreated;
+    return other is Order && other.id == id && other.companyUnitId == companyUnitId && other.companyUnitName == companyUnitName && other.representativeId == representativeId && other.representativeOrderId == representativeOrderId && other.customerId == customerId && other.customerFantasyName == customerFantasyName && other.userId == userId && other.priceListId == priceListId && other.priceListCode == priceListCode && other.priceListName == priceListName && other.paymentTermId == paymentTermId && other.paymentTermName == paymentTermName && other.discountValue == discountValue && other.discountPercentage == discountPercentage && other.note == note && other.itensCount == itensCount && other.total == total && other.type == type && other.typeName == typeName && other.draft == draft && other.synced == synced && other.dateCreated == dateCreated && other.photo01 == photo01 && other.photo02 == photo02;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^ companyUnitId.hashCode ^ companyUnitName.hashCode ^ representativeId.hashCode ^ representativeOrderId.hashCode ^ customerId.hashCode ^ customerFantasyName.hashCode ^ userId.hashCode ^ priceListId.hashCode ^ priceListCode.hashCode ^ priceListName.hashCode ^ paymentTermId.hashCode ^ paymentTermName.hashCode ^ discountValue.hashCode ^ discountPercentage.hashCode ^ note.hashCode ^ itensCount.hashCode ^ total.hashCode ^ type.hashCode ^ typeName.hashCode ^ draft.hashCode ^ synced.hashCode ^ dateCreated.hashCode;
+    return id.hashCode ^ companyUnitId.hashCode ^ companyUnitName.hashCode ^ representativeId.hashCode ^ representativeOrderId.hashCode ^ customerId.hashCode ^ customerFantasyName.hashCode ^ userId.hashCode ^ priceListId.hashCode ^ priceListCode.hashCode ^ priceListName.hashCode ^ paymentTermId.hashCode ^ paymentTermName.hashCode ^ discountValue.hashCode ^ discountPercentage.hashCode ^ note.hashCode ^ itensCount.hashCode ^ total.hashCode ^ type.hashCode ^ typeName.hashCode ^ draft.hashCode ^ synced.hashCode ^ dateCreated.hashCode ^ photo01.hashCode ^ photo02.hashCode;
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/post_order.dart';
 import 'package:bis/database/repositories/company_unit_repository.dart';
@@ -31,6 +33,14 @@ class FinishOrderController {
   late double totalDiscount = 0;
   late double total = 0;
 
+  String? photoPath01;
+  String? photoPath02;
+  bool get hasPhoto01 => photoPath01 != null && photoPath01 != "";
+  File get photo01 => File(photoPath01!);
+
+  bool get hasPhoto02 => photoPath02 != null && photoPath02 != "";
+  File get photo02 => File(photoPath02!);
+
   Order? _order;
   Order get order => _order!;
 
@@ -63,6 +73,10 @@ class FinishOrderController {
     _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.paymentTermId);
 
     noteController = TextEditingController(text: order.note ?? '');
+
+    //Get photos
+    photoPath01 = photoPath01 ?? _order!.photo01;
+    photoPath02 = photoPath02 ?? _order!.photo02;
 
     totalTagPrice = sumItems;
     totalDiscount = order.discountValue;
@@ -101,6 +115,8 @@ class FinishOrderController {
       typeName: _orderType!.label,
       note: noteController.text,
       dateCreated: DateTime.now(),
+      photo01: photoPath01,
+      photo02: photoPath02,
     );
     await OrderRepository.instance.update(order);
 
@@ -142,6 +158,14 @@ class FinishOrderController {
             await OrderItemRepository.instance.update(item);
           }
 
+          if (photoPath01 != '' && photoPath01 != null) {
+            await AppApi.instance.sendImage(context, order.customerId.toString(), 'Anexo_pedido_${response.id}_1.jpg', photoPath01!);
+          }
+
+          if (photoPath02 != '' && photoPath02 != null) {
+            await AppApi.instance.sendImage(context, order.customerId.toString(), 'Anexo_pedido_${response.id}_2.jpg', photoPath02!);
+          }
+
           await AlertDialogWidget.show(
             context: context,
             title: '🗒️ Pedido',
@@ -176,5 +200,17 @@ class FinishOrderController {
 
   Future<void> notifyOrder(BuildContext context, String title, String message) async {
     AlertDialogWidget.show(context: context, title: title, message: message, positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+  }
+
+  //Take Photo
+  Future<void> takePhoto(BuildContext context) async {
+    final photoPath = await Navigator.of(context).pushNamed<dynamic>('/take_photo');
+    if (photoPath == null) return;
+
+    if (!hasPhoto01) {
+      photoPath01 = photoPath;
+    } else {
+      photoPath02 = photoPath;
+    }
   }
 }

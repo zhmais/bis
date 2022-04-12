@@ -40,6 +40,8 @@ import 'modules/analitics/analitics_page.dart';
 import 'modules/goals/goals_page.dart';
 import 'modules/order_type_search/order_type_search_arguments.dart';
 import 'modules/sales_items/sales_items_page.dart';
+import 'modules/take_photo/photo_preview_page.dart';
+import 'modules/take_photo/take_photo_page.dart';
 
 class AppWidget extends StatelessWidget {
   AppWidget({Key? key}) : super(key: key) {
@@ -87,6 +89,8 @@ class AppWidget extends StatelessWidget {
         '/financials': (context) => FinancialsPage(),
         '/goals': (context) => GoalsPage(),
         '/analitics': (context) => AnaliticsPage(),
+        '/take_photo': (context) => TakePhotoPage(),
+        '/photo_preview': (context) => PhotoPreviewPage(photoPath: ModalRoute.of(context)!.settings.arguments.toString()),
       },
     );
   }

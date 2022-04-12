@@ -33,60 +33,58 @@ class _PriceListSearchPageState extends State<PriceListSearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBarWidget(title: 'Tabelas de Preço'),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: TextField(
-                controller: controller.queryController,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (value) async {
-                  await controller.query(arguments.companyUnit!.id);
-                  setState(() {});
-                },
-                decoration: InputDecoration(hintText: 'Id ou nome'),
-              ),
-            ),
-            FutureBuilder(
-              future: controller.query(arguments.companyUnit!.id),
-              builder: (_, snapshot) {
-                if (snapshot.connectionState == ConnectionState.done) {
-                  return Expanded(
-                    child: controller.priceLists.isNotEmpty
-                        ? ListView.separated(
-                            itemCount: controller.priceLists.length,
-                            separatorBuilder: (_, __) => Divider(),
-                            itemBuilder: (_, index) {
-                              final e = controller.priceLists[index];
-                              return PriceListListTile(
-                                priceList: e,
-                                onTap: () => controller.select(
-                                  context,
-                                  e,
-                                  route: widget.arguments.onSelectPushToRoute,
-                                  companyUnit: widget.arguments.companyUnit,
-                                  customer: widget.arguments.customer,
-                                  orderType: widget.arguments.orderType,
-                                  items: widget.arguments.items,
-                                ),
-                              );
-                            },
-                          )
-                        : Center(
-                            child: Text('Nenhuma tabela de preço encontrada', style: TextStyles.emptyListText),
-                          ),
-                  );
-                } else {
-                  return Expanded(child: Center(child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator()));
-                }
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBarWidget(title: 'Tabelas de Preço'),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              controller: controller.queryController,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (value) async {
+                await controller.query(arguments.companyUnit!.id);
+                setState(() {});
               },
+              decoration: InputDecoration(hintText: 'Id ou nome'),
             ),
-          ],
-        ),
+          ),
+          FutureBuilder(
+            future: controller.query(arguments.companyUnit!.id),
+            builder: (_, snapshot) {
+              if (snapshot.connectionState == ConnectionState.done) {
+                return Expanded(
+                  child: controller.priceLists.isNotEmpty
+                      ? ListView.separated(
+                          itemCount: controller.priceLists.length,
+                          separatorBuilder: (_, __) => Divider(),
+                          itemBuilder: (_, index) {
+                            final e = controller.priceLists[index];
+                            return PriceListListTile(
+                              priceList: e,
+                              onTap: () => controller.select(
+                                context,
+                                e,
+                                route: widget.arguments.onSelectPushToRoute,
+                                companyUnit: widget.arguments.companyUnit,
+                                customer: widget.arguments.customer,
+                                orderType: widget.arguments.orderType,
+                                items: widget.arguments.items,
+                              ),
+                            );
+                          },
+                        )
+                      : Center(
+                          child: Text('Nenhuma tabela de preço encontrada', style: TextStyles.emptyListText),
+                        ),
+                );
+              } else {
+                return Expanded(child: Center(child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator()));
+              }
+            },
+          ),
+        ],
       ),
     );
   }

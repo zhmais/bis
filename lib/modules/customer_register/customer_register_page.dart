@@ -88,6 +88,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             ),
                             inputFormatters: [FilteringTextInputFormatter.digitsOnly, CpfOuCnpjFormatter()],
                             validator: (value) => controller.documentValidator(value),
+                            onFieldSubmitted: (value) => controller.getCustomer(value),
                           ),
                           TextFormField(
                             controller: controller.estateRegistrationController,
@@ -138,6 +139,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             ),
                             inputFormatters: [FilteringTextInputFormatter.digitsOnly, CepInputFormatter()],
                             validator: (value) => controller.zipCodeValidator(value),
+                            onFieldSubmitted: (value) => controller.getCEP(value),
                           ),
                           TextFormField(
                             controller: controller.addressController,
@@ -299,6 +301,10 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
                           ),
+                          Divider(),
+                          controller.hasPhoto01 ? ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.file(controller.photo01)) : Container(),
+                          SizedBox(height: 8),
+                          controller.hasPhoto02 ? ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.file(controller.photo02)) : Container(),
                         ],
                       ),
                     ),
@@ -332,6 +338,16 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                 ),
               ],
             ),
+          ),
+        ),
+        floatingActionButton: Visibility(
+          visible: customer == null,
+          child: FloatingActionButton(
+            child: Icon(Icons.add_a_photo_outlined),
+            onPressed: () async {
+              await controller.takePhoto(context);
+              setState(() {});
+            },
           ),
         ),
       ),

@@ -16,8 +16,10 @@ import 'package:bis/apis/app/methods/login.dart';
 import 'package:bis/apis/app/methods/post_customer.dart';
 import 'package:bis/apis/app/methods/get_regions.dart';
 import 'package:bis/apis/app/methods/get_estates.dart';
+import 'package:bis/apis/app/methods/post_image.dart';
 import 'package:bis/apis/app/methods/post_order.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:flutter/material.dart';
 
 import 'methods/get_financials.dart';
 import 'methods/get_orders_items.dart';
@@ -72,6 +74,9 @@ class AppApi {
 
   // Pedidos
   Future<PostOrderResponse> postOrder(Map data) async => await PostOrder.execute(this, data);
+
+  //Imagens
+  Future<PostImageResponse> sendImage(BuildContext context, String idCustomer, String fileName, String filePath) async => await PostImage.execute(context, this, idCustomer, fileName, filePath);
 
   //Vendas
   Future<GetOrderResponse> getOrders({required int? companyUnitId, required int? customerId, required String? type, required DateTime? initDate, required DateTime? finalDate}) async {

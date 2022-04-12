@@ -1,5 +1,9 @@
+import 'dart:io';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/post_customer.dart';
+import 'package:bis/apis/network/methods/get_cep.dart';
+import 'package:bis/apis/network/methods/get_customer.dart';
+import 'package:bis/apis/network/nework_api.dart';
 import 'package:bis/database/repositories/city_repository.dart';
 import 'package:bis/database/repositories/customer_repository.dart';
 import 'package:bis/database/repositories/estate_repository.dart';
@@ -35,6 +39,14 @@ class CustomerRegisterController {
   final groupController = TextEditingController();
   final regionController = TextEditingController();
   final noteController = TextEditingController();
+  String? photoPath01;
+  String? photoPath02;
+
+  bool get hasPhoto01 => photoPath01 != null;
+  File get photo01 => File(photoPath01!);
+
+  bool get hasPhoto02 => photoPath02 != null;
+  File get photo02 => File(photoPath02!);
 
   List<Estate> estates = [];
   Estate? estate;
@@ -298,6 +310,14 @@ class CustomerRegisterController {
       customer = customer.copyWith(customerId: response.id, synced: true);
       await CustomerRepository.instance.insert(customer);
 
+      if (photoPath01 != '' && photoPath01 != null) {
+        await AppApi.instance.sendImage(context, response.id.toString(), 'Anexo_cadastro_1.jpg', photoPath01!);
+      }
+
+      if (photoPath02 != '' && photoPath02 != null) {
+        await AppApi.instance.sendImage(context, response.id.toString(), 'Anexo_cadastro_2.jpg', photoPath02!);
+      }
+
       await AlertDialogWidget.show(context: context, title: '📋 Cadastro de cliente', message: 'Cliente salvo com sucesso\n\nCódigo: ${response.id}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
     } else {
       await AlertDialogWidget.show(context: context, title: '🚫 Oops', message: '${response.message}.\n${response.details}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
@@ -315,5 +335,97 @@ class CustomerRegisterController {
   Future<PostCustomerResponse> createCustomerOnApi(Customer customer) async {
     final data = {'nome': customer.socialName, 'nome_fantasia': customer.fantasyName, 'cnpj_cpf': (customer.document ?? '').replaceAll(RegExp(r'\D'), ''), 'insc_estadual': customer.estateRegistration, 'fone': (customer.phone ?? '').replaceAll(RegExp(r'\D'), ''), 'email': customer.email, 'cep': (customer.zipCode ?? '').replaceAll(RegExp(r'\D'), ''), 'logradouro': customer.address, 'numero': customer.addressNumber, 'complemento': customer.addressComplement, 'bairro': customer.neighborhood, 'id_municipio': customer.cityId, 'id_grupo': customer.groupId, 'id_regiao': customer.regionId, 'observacao': customer.note, 'id_rep': customer.representativeId};
     return await AppApi.instance.postCustomer(data);
+  }
+
+  //Take Photo
+  Future<void> takePhoto(BuildContext context) async {
+    final photoPath = await Navigator.of(context).pushNamed<dynamic>('/take_photo');
+    if (photoPath == null) return;
+
+    if (!hasPhoto01) {
+      photoPath01 = photoPath;
+    } else {
+      photoPath02 = photoPath;
+    }
+  }
+
+  //Get customer API
+  Future<void> getCustomer(String value) async {
+    value = UtilBrasilFields.removeCaracteres(value.toString());
+
+    if (value.length < 14) {
+      return;
+    }
+
+    GetCustomerResponse response = await NetworkApi.instance.getCustomer(UtilBrasilFields.removeCaracteres(value));
+
+    if (response.statusCode == 200) {
+      CustomerResponse? data = response.customer;
+      //Razão social
+      socialNameController.text = data!.nome!;
+
+      //Nome fantasia
+      fantasyNameController.text = data.fantasia!;
+
+      //Telefone
+      phoneNumberController.text = data.telefone != null ? UtilBrasilFields.removeCaracteres(data.telefone.toString()) : '';
+      if (phoneNumberController.text != '') {
+        phoneNumberController.text = UtilBrasilFields.obterTelefone(phoneNumberController.text, ddd: true, mascara: true);
+      }
+
+      //Email
+      emailAddressController.text = data.email!;
+
+      //Cep
+      zipCodeController.text = data.cep != null ? UtilBrasilFields.removeCaracteres(data.cep.toString()) : '';
+      if (zipCodeController.text != '') {
+        zipCodeController.text = UtilBrasilFields.obterCep(zipCodeController.text);
+      }
+
+      //Logradouro
+      addressController.text = data.logradouro!;
+
+      //Número
+      addressNumberController.text = data.numero!;
+      if (addressNumberController.text != '') {
+        toggleAddressNoNumber(false);
+      } else {
+        toggleAddressNoNumber(true);
+      }
+
+      //Complemento
+      complementController.text = data.complemento!;
+
+      //Bairro
+      neighbornhoodController.text = data.bairro!;
+
+      //Carrega CEP
+      getCEP(zipCodeController.text);
+    }
+  }
+
+  //GET CEP Api
+  Future<void> getCEP(String value) async {
+    value = UtilBrasilFields.removeCaracteres(value.toString());
+    GetCEPResponse response = await NetworkApi.instance.getCEP(value);
+
+    if (response.statusCode == 200) {
+      CepResponse? data = response.cep;
+
+      //Estado
+      estate = estates.singleWhere((element) => element.uf == data!.uf);
+      estateController.text = estate?.name ?? '';
+
+      //Cidade
+      cities = await CityRepository.instance.findByUf(estate!.uf);
+      city = await CityRepository.instance.findByIbge(data!.ibge!);
+      cityController.text = city?.name ?? '';
+
+      //Logradouro
+      addressController.text = addressController.text != '' ? addressController.text : data.logradouro!;
+
+      //Bairro
+      neighbornhoodController.text = neighbornhoodController.text != '' ? neighbornhoodController.text : data.bairro!;
+    }
   }
 }

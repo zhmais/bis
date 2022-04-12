@@ -57,7 +57,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           ),
                         ),
                         TextField(
-                          controller: TextEditingController()..text = '${controller.customer.id} - ${controller.customer.fantasyName}',
+                          controller: TextEditingController()..text = '${controller.customer.customerId} - ${controller.customer.fantasyName}',
                           enabled: false,
                           minLines: 1,
                           maxLines: 2,
@@ -192,6 +192,10 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                             ),
                           ),
                         ),
+                        Divider(),
+                        controller.hasPhoto01 ? ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.file(controller.photo01)) : Container(),
+                        SizedBox(height: 8),
+                        controller.hasPhoto02 ? ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.file(controller.photo02)) : Container(),
                       ],
                     ),
                   ),
@@ -236,6 +240,13 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
               ),
             ],
           ),
+        ),
+        floatingActionButton: FloatingActionButton(
+          child: Icon(Icons.add_a_photo_outlined),
+          onPressed: () async {
+            await controller.takePhoto(context);
+            setState(() {});
+          },
         ),
       ),
     );

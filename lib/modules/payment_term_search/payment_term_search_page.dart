@@ -33,66 +33,64 @@ class _PaymentTermSearchPageState extends State<PaymentTermSearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBarWidget(title: 'Condições de Pagamento'),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: TextField(
-                controller: controller.queryController,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (value) async {
-                  await controller.query(widget.arguments.companyUnit!.id);
-                  setState(() {});
-                },
-                decoration: InputDecoration(hintText: 'Id ou nome'),
-              ),
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBarWidget(title: 'Condições de Pagamento'),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              controller: controller.queryController,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (value) async {
+                await controller.query(widget.arguments.companyUnit!.id);
+                setState(() {});
+              },
+              decoration: InputDecoration(hintText: 'Id ou nome'),
             ),
-            FutureBuilder(
-                future: controller.query(widget.arguments.companyUnit!.id),
-                builder: (_, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.done) {
-                    return Expanded(
-                      child: controller.paymentTerms.isNotEmpty
-                          ? ListView.separated(
-                              itemCount: controller.paymentTerms.length,
-                              separatorBuilder: (_, __) => Divider(),
-                              itemBuilder: (_, index) {
-                                final e = controller.paymentTerms[index];
-                                return PaymentTermListTile(
-                                    paymentTerm: e,
-                                    onTap: () => controller.select(
-                                          context,
-                                          e,
-                                          route: widget.arguments.onSelectPushToRoute,
-                                          companyUnit: widget.arguments.companyUnit,
-                                          customer: widget.arguments.customer,
-                                          priceList: widget.arguments.priceList,
-                                          orderType: widget.arguments.orderType,
-                                          items: widget.arguments.items,
-                                        ));
-                              },
-                            )
-                          : Center(
-                              child: Text(
-                                'Nenhuma condição de pagamento encontrada',
-                                style: TextStyles.emptyListText,
-                              ),
+          ),
+          FutureBuilder(
+              future: controller.query(widget.arguments.companyUnit!.id),
+              builder: (_, snapshot) {
+                if (snapshot.connectionState == ConnectionState.done) {
+                  return Expanded(
+                    child: controller.paymentTerms.isNotEmpty
+                        ? ListView.separated(
+                            itemCount: controller.paymentTerms.length,
+                            separatorBuilder: (_, __) => Divider(),
+                            itemBuilder: (_, index) {
+                              final e = controller.paymentTerms[index];
+                              return PaymentTermListTile(
+                                  paymentTerm: e,
+                                  onTap: () => controller.select(
+                                        context,
+                                        e,
+                                        route: widget.arguments.onSelectPushToRoute,
+                                        companyUnit: widget.arguments.companyUnit,
+                                        customer: widget.arguments.customer,
+                                        priceList: widget.arguments.priceList,
+                                        orderType: widget.arguments.orderType,
+                                        items: widget.arguments.items,
+                                      ));
+                            },
+                          )
+                        : Center(
+                            child: Text(
+                              'Nenhuma condição de pagamento encontrada',
+                              style: TextStyles.emptyListText,
                             ),
-                    );
-                  } else {
-                    return Expanded(
-                      child: Center(
-                        child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
-                      ),
-                    );
-                  }
-                })
-          ],
-        ),
+                          ),
+                  );
+                } else {
+                  return Expanded(
+                    child: Center(
+                      child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
+                    ),
+                  );
+                }
+              })
+        ],
       ),
     );
   }

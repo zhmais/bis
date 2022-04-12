@@ -182,5 +182,8 @@ class Schema {
     'ALTER TABLE \'order\' ADD companyUnitName TEXT;',
     'ALTER TABLE \'order\' ADD priceListCode TEXT;',
     'ALTER TABLE \'order\' ADD priceListName TEXT;',
+    'ALTER TABLE city ADD idIbge TEXT;',
+    'ALTER TABLE \'order\' ADD photo01 TEXT;',
+    'ALTER TABLE \'order\' ADD photo02 TEXT;',
   ];
 }
