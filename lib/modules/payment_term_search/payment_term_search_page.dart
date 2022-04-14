@@ -8,8 +8,6 @@ import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/payment_term_list_tile/payment_term_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 
 class PaymentTermSearchPage extends StatefulWidget {
   final PaymentTermSearchArguments arguments;

@@ -7,7 +7,6 @@ import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/input_text/input_text.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info/package_info.dart';
 

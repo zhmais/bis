@@ -337,6 +337,23 @@ class CustomerRegisterController {
     return await AppApi.instance.postCustomer(data);
   }
 
+  Future<bool> alertConfirm(BuildContext context) async {
+    return await showDialog(
+      barrierDismissible: false,
+      context: context,
+      builder: (context) {
+        return AlertDialogWidget(
+          title: '📷 Foto',
+          message: 'Deseja remover esta foto?',
+          positiveActionLabel: '✅ SIM',
+          positiveAction: () => Navigator.pop(context, true),
+          negativeActionLabel: '❌ NÃO',
+          negativeAction: () => Navigator.pop(context, false),
+        );
+      },
+    );
+  }
+
   //Take Photo
   Future<void> takePhoto(BuildContext context) async {
     final photoPath = await Navigator.of(context).pushNamed<dynamic>('/take_photo');

@@ -124,6 +124,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                             border: OutlineInputBorder(),
                           ),
                           validator: (value) => controller.noteValidator(value),
+                          onChanged: (value) => controller.saveAndSend(context, false, false),
                         ),
                         SizedBox(height: 8),
                         Container(
@@ -193,9 +194,41 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           ),
                         ),
                         Divider(),
-                        controller.hasPhoto01 ? ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.file(controller.photo01)) : Container(),
+                        controller.hasPhoto01
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: GestureDetector(
+                                  onTap: () async => {
+                                    if (await controller.alertConfirm(context) == true)
+                                      {
+                                        File(controller.photoPath01!).delete(),
+                                        controller.photoPath01 = "",
+                                        controller.saveAndSend(context, false, false),
+                                        setState(() {}),
+                                      }
+                                  },
+                                  child: Image.file(controller.photo01),
+                                ),
+                              )
+                            : Container(),
                         SizedBox(height: 8),
-                        controller.hasPhoto02 ? ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.file(controller.photo02)) : Container(),
+                        controller.hasPhoto02
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: GestureDetector(
+                                  onTap: () async => {
+                                    if (await controller.alertConfirm(context) == true)
+                                      {
+                                        File(controller.photoPath02!).delete(),
+                                        controller.photoPath02 = "",
+                                        controller.saveAndSend(context, false, false),
+                                        setState(() {}),
+                                      }
+                                  },
+                                  child: Image.file(controller.photo02),
+                                ),
+                              )
+                            : Container(),
                       ],
                     ),
                   ),
@@ -222,9 +255,9 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                 child: SetLabelButtons(
                   enableSecondaryColor: true,
                   labelPrimary: "📝 Rascunho",
-                  onTapPrimary: () => controller.saveAndSend(context, false),
+                  onTapPrimary: () => controller.saveAndSend(context, false, true),
                   labelSecondary: "✅ Salvar e Enviar",
-                  onTapSecondary: () => controller.saveAndSend(context, true),
+                  onTapSecondary: () => controller.saveAndSend(context, true, true),
                 ),
               ),
               Visibility(
@@ -233,7 +266,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                   showSecondary: false,
                   enablePrimaryColor: true,
                   labelPrimary: "✅ Salvar",
-                  onTapPrimary: () => controller.saveAndSend(context, true),
+                  onTapPrimary: () => controller.saveAndSend(context, true, true),
                   labelSecondary: '',
                   onTapSecondary: () => {},
                 ),
@@ -245,6 +278,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
           child: Icon(Icons.add_a_photo_outlined),
           onPressed: () async {
             await controller.takePhoto(context);
+            await controller.saveAndSend(context, true, false);
             setState(() {});
           },
         ),

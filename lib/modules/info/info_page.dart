@@ -2,7 +2,6 @@ import 'package:bis/modules/info/info_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class InfoPage extends StatefulWidget {

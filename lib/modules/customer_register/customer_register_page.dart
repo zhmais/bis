@@ -302,9 +302,39 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             ),
                           ),
                           Divider(),
-                          controller.hasPhoto01 ? ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.file(controller.photo01)) : Container(),
+                          controller.hasPhoto01
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: GestureDetector(
+                                    onTap: () async => {
+                                      if (await controller.alertConfirm(context) == true)
+                                        {
+                                          File(controller.photoPath01!).delete(),
+                                          controller.photoPath01 = null,
+                                          setState(() {}),
+                                        }
+                                    },
+                                    child: Image.file(controller.photo01),
+                                  ),
+                                )
+                              : Container(),
                           SizedBox(height: 8),
-                          controller.hasPhoto02 ? ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.file(controller.photo02)) : Container(),
+                          controller.hasPhoto02
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: GestureDetector(
+                                    onTap: () async => {
+                                      if (await controller.alertConfirm(context) == true)
+                                        {
+                                          File(controller.photoPath02!).delete(),
+                                          controller.photoPath02 = null,
+                                          setState(() {}),
+                                        }
+                                    },
+                                    child: Image.file(controller.photo02),
+                                  ),
+                                )
+                              : Container(),
                         ],
                       ),
                     ),
