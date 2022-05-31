@@ -309,6 +309,15 @@ class OrderRegisterController {
     updateTotalTagPrice();
     updateTotalDiscount();
     updateTotal();
+
+    _order = order.copyWith(
+      discountValue: (orderService.totalItems(items) - total).roundDecimal(2),
+      discountPercentage: discountPercentage.roundDecimal(2),
+      itensCount: items.length,
+      total: total,
+    );
+
+    OrderRepository.instance.update(order);
   }
 
   void updateTotal() => total = orderService.total(items, discountPercentage);
