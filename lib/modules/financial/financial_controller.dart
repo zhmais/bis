@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/get_financials.dart';
 import 'package:bis/database/repositories/company_unit_repository.dart';
+import 'package:bis/database/repositories/customer_repository.dart';
 import 'package:bis/modules/customer_search/customer_search_arguments.dart';
+import 'package:bis/modules/financial/financial_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/settings.dart';
@@ -35,7 +37,7 @@ class FinancialsController {
 
   final myVars = Settings();
 
-  void init() async {
+  void init(FinancialArguments? arguments) async {
     if (Settings.instance.isSingleCompany) {
       companyUnit = await CompanyUnitRepository.instance.getSingle();
       companyUnitController.text = companyUnit!.fantasyName;
@@ -43,13 +45,17 @@ class FinancialsController {
 
     //Get date now
     DateTime now = DateTime.now();
-    String date = '';
+    String date = DateFormat('yyyy-MM-dd').format(now);
+
+    if (arguments != null) {
+      final result = await CustomerRepository.instance.findByCustomerId(arguments.customer ?? 0);
+      customer = result;
+      customerController.text = customer!.fantasyName;
+    }
 
     //Data final
-    now = DateTime.now();
-    date = DateFormat('yyyy-MM-dd').format(now);
     finalDate = DateTime.parse(date);
-    finalDateController.text = DateFormat('dd/MM/yyyy').format(DateTime.now());
+    finalDateController.text = DateFormat('dd/MM/yyyy').format(now);
 
     search();
   }
