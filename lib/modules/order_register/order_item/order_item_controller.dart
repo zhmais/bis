@@ -50,6 +50,9 @@ class OrderItemController {
     return _orderDiscountPercentage == 0 ? value : value - ((value * _orderDiscountPercentage) / 100);
   }
 
+  late String _urlImage1;
+  String get urlImage1 => _urlImage1;
+
   double total = 0.0;
   late double _totalOrder;
   late double _orderDiscountPercentage;
@@ -77,6 +80,7 @@ class OrderItemController {
     _totalOrder = arguments['totalOrder'] as double? ?? 0.0;
     _orderDiscountPercentage = arguments['orderDiscountPercentage'] as double? ?? 0.0;
     _totalItemOrigin = arguments['totalItemOrigin'] as double? ?? 0.0;
+    _urlImage1 = arguments['urlImage1'] ?? '';
 
     if (applyPaymentTermDiscount) {
       double paymentTermDiscount = arguments['paymentTermDiscount'];

@@ -7,21 +7,15 @@ class Estates {
     final url = '${api.host}${api.port}/bis_painel/api/estados';
     final uri = Uri.parse(url);
 
-    final response = await http
-        .get(uri, headers: {'token': api.token})
-        .timeout(api.timeout)
-        .catchError((e) {
+    final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {
           throw e;
         });
 
     if (response.statusCode != 200) {
-      throw Exception(
-          'GET /estados call failed (${response.statusCode}): ${response.body}');
+      throw Exception('GET /estados call failed (${response.statusCode}): ${response.body}');
     }
 
-    return (jsonDecode(response.body) as List<dynamic>)
-        .map((e) => GetEstateResponse.fromJson(e))
-        .toList();
+    return (jsonDecode(response.body) as List<dynamic>).map((e) => GetEstateResponse.fromJson(e)).toList();
   }
 }
 

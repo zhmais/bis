@@ -3,27 +3,19 @@ import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart' as http;
 
 class GetProducts {
-  static Future<List<GetProductResponse>> execute(
-      {required AppApi api, int? companyUnitId, int? priceListId}) async {
-    final url =
-        '${api.host}${api.port}/bis_painel/api/produtos?unidade=${companyUnitId ?? ''}&id_table=${priceListId ?? ''}';
+  static Future<List<GetProductResponse>> execute({required AppApi api, int? companyUnitId, int? priceListId}) async {
+    final url = '${api.host}${api.port}/bis_painel/api/produtos?unidade=${companyUnitId ?? ''}&id_table=${priceListId ?? ''}';
     final uri = Uri.parse(url);
 
-    final response = await http
-        .get(uri, headers: {'token': api.token})
-        .timeout(api.timeout)
-        .catchError((e) {
+    final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {
           throw e;
         });
 
     if (response.statusCode != 200) {
-      throw Exception(
-          'GET /produtos call failed (${response.statusCode}): ${response.body}');
+      throw Exception('GET /produtos call failed (${response.statusCode}): ${response.body}');
     }
 
-    return (jsonDecode(response.body) as List<dynamic>)
-        .map((e) => GetProductResponse.fromJson(e))
-        .toList();
+    return (jsonDecode(response.body) as List<dynamic>).map((e) => GetProductResponse.fromJson(e)).toList();
   }
 }
 
@@ -42,6 +34,7 @@ class GetProductResponse {
   final double discountPercentage;
   final double? maximumDiscountPercentage;
   final double? minimumPrice;
+  final String? urlImage1;
 
   GetProductResponse({
     required this.companyUnitId,
@@ -58,6 +51,7 @@ class GetProductResponse {
     required this.discountPercentage,
     required this.minimumPrice,
     required this.maximumDiscountPercentage,
+    this.urlImage1,
   });
 
   factory GetProductResponse.fromJson(Map<String, dynamic> json) {
@@ -74,12 +68,9 @@ class GetProductResponse {
       tagPrice: double.parse(json['preco_tabela']),
       discountValue: double.parse(json['vlr_desc']),
       discountPercentage: double.parse(json['perc_desc']),
-      minimumPrice: json['preco_liquido'] == null
-          ? null
-          : double.tryParse(json['preco_liquido']),
-      maximumDiscountPercentage: json['perc_desc_max'] == null
-          ? null
-          : double.tryParse(json['perc_desc_max']),
+      minimumPrice: json['preco_liquido'] == null ? null : double.tryParse(json['preco_liquido']),
+      maximumDiscountPercentage: json['perc_desc_max'] == null ? null : double.tryParse(json['perc_desc_max']),
+      urlImage1: json['url_image1'] == null ? null : json['url_image1'].toString().trim(),
     );
   }
 }

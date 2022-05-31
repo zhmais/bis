@@ -128,6 +128,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                                 return ProductListTile(
                                   product: e,
                                   onTap: () => controller.select(context, e),
+                                  onLongPress: () => Navigator.pushNamed(context, '/product_photo', arguments: e.urlImage1),
                                 );
                               },
                             )

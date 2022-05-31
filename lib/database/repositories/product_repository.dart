@@ -70,6 +70,7 @@ class ProductRepository {
           'discountPercentage': product.discountPercentage,
           'maximumDiscountPercentage': product.maximumDiscountPercentage,
           'minimumPrice': product.minimumPrice,
+          'urlImage1': product.urlImage1,
         });
       }
       await batch.commit(noResult: true);

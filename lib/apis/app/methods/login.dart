@@ -3,8 +3,7 @@ import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart' as http;
 
 class Login {
-  static Future<LoginResponse> execute(
-      AppApi api, String user, String password) async {
+  static Future<LoginResponse> execute(AppApi api, String user, String password) async {
     final url = '${api.host}${api.port}/bis_painel/api/login';
     final uri = Uri.parse(url);
 
@@ -13,10 +12,7 @@ class Login {
       'senha': password,
     };
 
-    final response = await http
-        .post(uri, body: jsonEncode(data))
-        .timeout(api.timeout)
-        .catchError((e) {
+    final response = await http.post(uri, body: jsonEncode(data)).timeout(api.timeout).catchError((e) {
       throw e;
     });
 
@@ -27,8 +23,7 @@ class Login {
           'Se o erro persistir procure o suporte');
     }
 
-    return LoginResponse.fromJson(
-        response.statusCode, jsonDecode(response.body));
+    return LoginResponse.fromJson(response.statusCode, jsonDecode(response.body));
   }
 }
 
@@ -40,6 +35,7 @@ class LoginResponse {
   final String? token;
   final String? message;
   final ParametersResponse? parameters;
+  final List<dynamic>? representatives;
   LoginResponse({
     required this.statusCode,
     required this.success,
@@ -48,26 +44,26 @@ class LoginResponse {
     this.token,
     this.message,
     this.parameters,
+    this.representatives,
   });
 
   factory LoginResponse.fromJson(int statusCode, dynamic json) {
+    var representatives = json['representantes'].map((e) => RepresentativesResponse.fromJson(e)).toList();
+
     return LoginResponse(
       statusCode: statusCode,
       success: json['success'],
-      representativeId:
-          json['id_rep'] == null ? null : int.parse(json['id_rep']),
+      representativeId: json['id_rep'] == null ? null : int.parse(json['id_rep']),
       representativeName: json['nome_rep'],
       token: json['token'],
       message: json['mensagem'],
-      parameters: json['parametros'] == null
-          ? null
-          : ParametersResponse.fromJson(json['parametros']),
+      parameters: json['parametros'] == null ? null : ParametersResponse.fromJson(json['parametros']),
+      representatives: json['representantes'] == null ? null : representatives,
     );
   }
 
   factory LoginResponse.fail(int statusCode, String message) {
-    return LoginResponse(
-        statusCode: statusCode, success: false, message: message);
+    return LoginResponse(statusCode: statusCode, success: false, message: message);
   }
 }
 
@@ -92,23 +88,27 @@ class ParametersResponse {
 
   factory ParametersResponse.fromJson(dynamic json) {
     return ParametersResponse(
-      orderMinimunValue: json['vr_pedido_minimo'] == null
-          ? null
-          : double.tryParse(json['vr_pedido_minimo']),
-      rejectOutOfStockSale: json['autoriza_item_sem_estoque'] == null
-          ? false
-          : json['autoriza_item_sem_estoque'] == 'N',
+      orderMinimunValue: json['vr_pedido_minimo'] == null ? null : double.tryParse(json['vr_pedido_minimo']),
+      rejectOutOfStockSale: json['autoriza_item_sem_estoque'] == null ? false : json['autoriza_item_sem_estoque'] == 'N',
       orderShareOption: json['exp_rel_ped_tipo'] as String?,
-      quantityDecimals: json['qtd_casas_decimais_ped'] == null
-          ? 0
-          : int.parse(json['qtd_casas_decimais_ped']),
-      orderNoteRequired: json['obrig_envio_obs_ped'] == null
-          ? false
-          : json['obrig_envio_obs_ped'] == 'S',
+      quantityDecimals: json['qtd_casas_decimais_ped'] == null ? 0 : int.parse(json['qtd_casas_decimais_ped']),
+      orderNoteRequired: json['obrig_envio_obs_ped'] == null ? false : json['obrig_envio_obs_ped'] == 'S',
       paymentTermDiscountType: json['acatar_desc_cond_pagto'] ?? 'C',
-      defaultPriceListCode: json['id_tabela_padrao'] == null
-          ? 0
-          : int.tryParse(json['id_tabela_padrao']) ?? 0,
+      defaultPriceListCode: json['id_tabela_padrao'] == null ? 0 : int.tryParse(json['id_tabela_padrao']) ?? 0,
+    );
+  }
+}
+
+class RepresentativesResponse {
+  final int? idRep;
+  final String? nameRep;
+
+  RepresentativesResponse({this.idRep, this.nameRep});
+
+  factory RepresentativesResponse.fromJson(dynamic json) {
+    return RepresentativesResponse(
+      idRep: json['id_rep'] == null ? null : int.parse(json['id_rep']),
+      nameRep: json['nome_rep'] == null ? null : json['nome_rep'],
     );
   }
 }

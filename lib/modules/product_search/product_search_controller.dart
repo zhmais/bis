@@ -78,6 +78,7 @@ class ProductSearchController {
       'totalOrder': this.arguments['totalOrder'],
       'orderDiscountPercentage': this.arguments['orderDiscountPercentage'],
       'paymentTermDiscount': this.arguments['paymentTermDiscount'],
+      'urlImage1': selection.urlImage1,
     };
 
     if (Settings.instance.rejectOutOfStockSale && selection.stock <= 0) {

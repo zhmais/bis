@@ -3,22 +3,40 @@ import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/themes/app_symbols.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/widgets/dismissible_photo/dismissible_photo.dart';
 import 'package:flutter/material.dart';
 
 class ProductListTile extends StatelessWidget {
   final Product product;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
-  const ProductListTile({
-    Key? key,
-    required this.product,
-    this.onTap,
-  }) : super(key: key);
+  const ProductListTile({Key? key, required this.product, this.onTap, this.onLongPress}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    return Column(
+      children: [
+        product.urlImage1 != ''
+            ? Dismissible(
+                key: new Key(product.hashCode.toString()),
+                direction: DismissDirection.endToStart,
+                background: DismissiblePhoto(),
+                confirmDismiss: (direction) async {
+                  Navigator.pushNamed(context, '/product_photo', arguments: product.urlImage1);
+                  return null;
+                },
+                child: _listTile(),
+              )
+            : _listTile(),
+      ],
+    );
+  }
+
+  Widget _listTile() {
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Padding(
         padding: const EdgeInsets.all(8),
         child: Column(
@@ -38,46 +56,21 @@ class ProductListTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Marca',
-                        style: TextStyles.listLabel,
-                      ),
-                      Text(
-                        product.brandName,
-                        style: TextStyles.listContent,
-                      ),
+                      Text('Marca', style: TextStyles.listLabel),
+                      Text(product.brandName, style: TextStyles.listContent),
                     ],
                   ),
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Família',
-                        style: TextStyles.listLabel,
-                      ),
-                      Text(
-                        product.familyName,
-                        style: TextStyles.listContent,
-                      )
-                    ],
+                    children: [Text('Família', style: TextStyles.listLabel), Text(product.familyName, style: TextStyles.listContent)],
                   ),
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Estoque',
-                        style: TextStyles.listLabel,
-                      ),
-                      Text(
-                        Utils.decimalFormat(product.stock,
-                            decimals: Settings.instance.quantityDecimals),
-                        style: TextStyles.listContent,
-                      )
-                    ],
+                    children: [Text('Estoque', style: TextStyles.listLabel), Text(Utils.decimalFormat(product.stock, decimals: Settings.instance.quantityDecimals), style: TextStyles.listContent)],
                   ),
                 ),
               ],
@@ -88,31 +81,13 @@ class ProductListTile extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Preço de Tabela',
-                        style: TextStyles.listLabel,
-                      ),
-                      Text(
-                        Utils.currencyFormatTwoDigit(product.tagPrice),
-                        style: TextStyles.listContent,
-                      )
-                    ],
+                    children: [Text('Preço de Tabela', style: TextStyles.listLabel), Text(Utils.currencyFormatTwoDigit(product.tagPrice), style: TextStyles.listContent)],
                   ),
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Desconto',
-                        style: TextStyles.listLabel,
-                      ),
-                      Text(
-                        Utils.currencyFormatTwoDigit(product.discountValue),
-                        style: TextStyles.listContent,
-                      )
-                    ],
+                    children: [Text('Desconto', style: TextStyles.listLabel), Text(Utils.currencyFormatTwoDigit(product.discountValue), style: TextStyles.listContent)],
                   ),
                 ),
                 Expanded(
@@ -124,8 +99,7 @@ class ProductListTile extends StatelessWidget {
                         style: TextStyles.listLabel,
                       ),
                       Text(
-                        Utils.currencyFormatTwoDigit(
-                            product.tagPrice - product.discountValue),
+                        Utils.currencyFormatTwoDigit(product.tagPrice - product.discountValue),
                         style: TextStyles.listContent,
                       )
                     ],

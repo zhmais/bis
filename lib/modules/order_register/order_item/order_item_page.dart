@@ -173,6 +173,15 @@ class _OrderItemPageState extends State<OrderItemPage> {
                     thickness: 2,
                     color: AppColors.stroke,
                   ),
+                  controller.urlImage1 != ''
+                      ? Padding(
+                          padding: const EdgeInsets.all(40.0),
+                          child: InkWell(
+                            onTap: () => Navigator.pushNamed(context, '/product_photo', arguments: controller.urlImage1),
+                            child: Center(child: Image.network(controller.urlImage1)),
+                          ),
+                        )
+                      : Container(),
                 ],
               ),
             ),

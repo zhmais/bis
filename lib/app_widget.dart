@@ -25,6 +25,7 @@ import 'package:bis/modules/product_brand_search/product_brand_search_arguments.
 import 'package:bis/modules/product_brand_search/product_brand_search_page.dart';
 import 'package:bis/modules/product_family_search/product_family_search_arguments.dart';
 import 'package:bis/modules/product_family_search/product_family_search_page.dart';
+import 'package:bis/modules/product_search/product_photo.dart';
 import 'package:bis/modules/product_search/product_search_page.dart';
 import 'package:bis/modules/region_search/region_search_page.dart';
 import 'package:bis/modules/sales/sales_page.dart';
@@ -70,6 +71,7 @@ class AppWidget extends StatelessWidget {
         '/price_list_search': (context) => PriceListSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as PriceListSearchArguments),
         '/payment_term_search': (context) => PaymentTermSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as PaymentTermSearchArguments),
         '/product_search': (context) => ProductSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>),
+        '/product_photo': (context) => ProductPhotoPage(link: ModalRoute.of(context)!.settings.arguments.toString()),
         '/order_item': (context) => OrderItemPage(arguments: ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>),
         '/order': (context) => OrderRegisterPage(arguments: ModalRoute.of(context)!.settings.arguments as OrderArguments),
         '/finish_order': (context) => FinishOrderPage(arguments: ModalRoute.of(context)!.settings.arguments as FinishArguments),

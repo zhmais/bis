@@ -199,6 +199,7 @@ class OrderRegisterController {
       'orderDiscountPercentage': discountPercentage,
       'totalItemOrigin': item.salePrice * item.quantity,
       'paymentTermDiscount': paymentTerm.discountPercentage,
+      'urlImage1': product.urlImage1,
     };
 
     final result = await Navigator.pushNamed(context, '/order_item', arguments: arguments) as Map<String, dynamic>?;

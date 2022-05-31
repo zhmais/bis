@@ -1,5 +1,6 @@
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/login.dart';
+import 'package:bis/database/repositories/representatives_repository.dart';
 import 'package:bis/database/repositories/app_settings_repository.dart';
 import 'package:bis/shared/models/app_settings.dart';
 import 'package:bis/shared/settings.dart';
@@ -49,6 +50,11 @@ class LoginController {
         loggedIn: true,
       );
 
+      //Limpa e adicione os representantes
+      RepresentativesRepository.instance.delete();
+      RepresentativesRepository.instance.insert(result.representatives);
+
+      //Atualiza as configs
       await AppSettingsRepository.instance.update(settings);
       Settings.instance.replaceWithAppSettings(settings);
 

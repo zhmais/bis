@@ -82,8 +82,7 @@ class OrderItem {
 
   String toJson() => json.encode(toMap());
 
-  factory OrderItem.fromJson(String source) =>
-      OrderItem.fromMap(json.decode(source));
+  factory OrderItem.fromJson(String source) => OrderItem.fromMap(json.decode(source));
 
   @override
   String toString() {
@@ -94,30 +93,11 @@ class OrderItem {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is OrderItem &&
-        other.id == id &&
-        other.orderId == orderId &&
-        other.productId == productId &&
-        other.productName == productName &&
-        other.brandName == brandName &&
-        other.familyName == familyName &&
-        other.quantity == quantity &&
-        other.tagPrice == tagPrice &&
-        other.discountValue == discountValue &&
-        other.salePrice == salePrice;
+    return other is OrderItem && other.id == id && other.orderId == orderId && other.productId == productId && other.productName == productName && other.brandName == brandName && other.familyName == familyName && other.quantity == quantity && other.tagPrice == tagPrice && other.discountValue == discountValue && other.salePrice == salePrice;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^
-        orderId.hashCode ^
-        productId.hashCode ^
-        productName.hashCode ^
-        brandName.hashCode ^
-        familyName.hashCode ^
-        quantity.hashCode ^
-        tagPrice.hashCode ^
-        discountValue.hashCode ^
-        salePrice.hashCode;
+    return id.hashCode ^ orderId.hashCode ^ productId.hashCode ^ productName.hashCode ^ brandName.hashCode ^ familyName.hashCode ^ quantity.hashCode ^ tagPrice.hashCode ^ discountValue.hashCode ^ salePrice.hashCode;
   }
 }

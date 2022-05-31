@@ -29,7 +29,8 @@ class OrderItemListTile extends StatelessWidget {
                 direction: DismissDirection.endToStart,
                 background: DismissibleBackground(),
                 onDismissed: onDismissed,
-                child: _listTile())
+                child: _listTile(),
+              )
             : _listTile(),
       ],
     );
@@ -92,8 +93,7 @@ class OrderItemListTile extends StatelessWidget {
                         style: TextStyles.listLabel,
                       ),
                       Text(
-                        Utils.decimalFormat(orderItem.quantity,
-                            decimals: Settings.instance.quantityDecimals),
+                        Utils.decimalFormat(orderItem.quantity, decimals: Settings.instance.quantityDecimals),
                         style: TextStyles.listContent,
                       )
                     ],
@@ -143,8 +143,7 @@ class OrderItemListTile extends StatelessWidget {
                         style: TextStyles.listLabel,
                       ),
                       Text(
-                        Utils.currencyFormatTwoDigit(
-                            orderItem.tagPrice - orderItem.discountValue),
+                        Utils.currencyFormatTwoDigit(orderItem.tagPrice - orderItem.discountValue),
                         style: TextStyles.listContent,
                       )
                     ],

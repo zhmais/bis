@@ -14,6 +14,7 @@ class Product {
   final double discountPercentage;
   final double? maximumDiscountPercentage;
   final double? minimumPrice;
+  final String? urlImage1;
 
   Product({
     required this.id,
@@ -29,6 +30,7 @@ class Product {
     required this.discountPercentage,
     required this.maximumDiscountPercentage,
     required this.minimumPrice,
+    this.urlImage1,
   });
 
   Product copyWith({
@@ -45,6 +47,7 @@ class Product {
     double? discountPercentage,
     double? maximumDiscountPercentage,
     double? minimumPrice,
+    String? urlImage1,
   }) {
     return Product(
       id: id ?? this.id,
@@ -58,9 +61,9 @@ class Product {
       tagPrice: tagPrice ?? this.tagPrice,
       discountValue: discountValue ?? this.discountValue,
       discountPercentage: discountPercentage ?? this.discountPercentage,
-      maximumDiscountPercentage:
-          maximumDiscountPercentage ?? this.maximumDiscountPercentage,
+      maximumDiscountPercentage: maximumDiscountPercentage ?? this.maximumDiscountPercentage,
       minimumPrice: minimumPrice ?? this.minimumPrice,
+      urlImage1: urlImage1 ?? this.urlImage1,
     );
   }
 
@@ -79,6 +82,7 @@ class Product {
       'discountPercentage': discountPercentage,
       'maximumDiscountPercentage': maximumDiscountPercentage,
       'minimumPrice': minimumPrice,
+      'urlImage1': urlImage1,
     };
   }
 
@@ -97,53 +101,28 @@ class Product {
       discountPercentage: map['discountPercentage'],
       maximumDiscountPercentage: map['maximumDiscountPercentage'],
       minimumPrice: map['minimumPrice'],
+      urlImage1: map['urlImage1'],
     );
   }
 
   String toJson() => json.encode(toMap());
 
-  factory Product.fromJson(String source) =>
-      Product.fromMap(json.decode(source));
+  factory Product.fromJson(String source) => Product.fromMap(json.decode(source));
 
   @override
   String toString() {
-    return 'Product(id: $id, companyUnitId: $companyUnitId, productId: $productId, priceListId: $priceListId, name: $name, brandName: $brandName, familyName: $familyName, stock: $stock, tagPrice: $tagPrice, discountValue: $discountValue, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, minimumPrice: $minimumPrice)';
+    return 'Product(id: $id, companyUnitId: $companyUnitId, productId: $productId, priceListId: $priceListId, name: $name, brandName: $brandName, familyName: $familyName, stock: $stock, tagPrice: $tagPrice, discountValue: $discountValue, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, minimumPrice: $minimumPrice, urlImage1: $urlImage1)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Product &&
-        other.id == id &&
-        other.companyUnitId == companyUnitId &&
-        other.productId == productId &&
-        other.priceListId == priceListId &&
-        other.name == name &&
-        other.brandName == brandName &&
-        other.familyName == familyName &&
-        other.stock == stock &&
-        other.tagPrice == tagPrice &&
-        other.discountValue == discountValue &&
-        other.discountPercentage == discountPercentage &&
-        other.maximumDiscountPercentage == maximumDiscountPercentage &&
-        other.minimumPrice == minimumPrice;
+    return other is Product && other.id == id && other.companyUnitId == companyUnitId && other.productId == productId && other.priceListId == priceListId && other.name == name && other.brandName == brandName && other.familyName == familyName && other.stock == stock && other.tagPrice == tagPrice && other.discountValue == discountValue && other.discountPercentage == discountPercentage && other.maximumDiscountPercentage == maximumDiscountPercentage && other.minimumPrice == minimumPrice && other.urlImage1 == urlImage1;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^
-        companyUnitId.hashCode ^
-        productId.hashCode ^
-        priceListId.hashCode ^
-        name.hashCode ^
-        brandName.hashCode ^
-        familyName.hashCode ^
-        stock.hashCode ^
-        tagPrice.hashCode ^
-        discountValue.hashCode ^
-        discountPercentage.hashCode ^
-        maximumDiscountPercentage.hashCode ^
-        minimumPrice.hashCode;
+    return id.hashCode ^ companyUnitId.hashCode ^ productId.hashCode ^ priceListId.hashCode ^ name.hashCode ^ brandName.hashCode ^ familyName.hashCode ^ stock.hashCode ^ tagPrice.hashCode ^ discountValue.hashCode ^ discountPercentage.hashCode ^ maximumDiscountPercentage.hashCode ^ minimumPrice.hashCode ^ urlImage1.hashCode;
   }
 }
