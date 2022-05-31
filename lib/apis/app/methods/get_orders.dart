@@ -11,11 +11,12 @@ class GetOrders {
     int? companyUnitId,
     int? customerId,
     String? type,
+    int? representativeId,
     DateTime? initDate,
     DateTime? finalDate,
   ) async {
     final url = '${api.host}${api.port}/bis_painel/api/pedidos?'
-            'id_rep=${api.representativeId}' +
+            'id_rep=$representativeId' +
         (companyUnitId == null ? '' : '&unidade=$companyUnitId') +
         (customerId == null ? '' : '&id_cliente=$customerId') +
         (type == null ? '' : '&tipo_movimento=$type') +

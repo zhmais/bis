@@ -14,13 +14,13 @@ class FinancialsController {
   final _streamController = StreamController<List<FinancialResponse>?>();
   Stream<List<FinancialResponse>?> get stream => _streamController.stream;
 
-  final customerController = TextEditingController();
   final companyUnitController = TextEditingController();
+  final customerController = TextEditingController();
   final initDateController = TextEditingController();
   final finalDateController = TextEditingController();
 
-  Customer? customer;
   CompanyUnit? companyUnit;
+  Customer? customer;
   DateTime? initDate;
   DateTime? finalDate;
 
@@ -44,12 +44,6 @@ class FinancialsController {
     //Get date now
     DateTime now = DateTime.now();
     String date = '';
-
-    //Data inicial
-    /*now = DateTime(now.year, now.month - 0, 1);
-    date = DateFormat('yyyy-MM-dd').format(now);
-    initDate = DateTime.parse(date);
-    initDateController.text = DateFormat('dd/MM/yyyy').format(initDate!);*/
 
     //Data final
     now = DateTime.now();

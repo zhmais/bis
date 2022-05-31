@@ -8,6 +8,7 @@ import 'package:bis/modules/sales_items/sales_items_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/order_type.dart';
+import 'package:bis/shared/models/representatives.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -19,12 +20,14 @@ class SalesController {
   final customerController = TextEditingController();
   final companyUnitController = TextEditingController();
   final orderTypeController = TextEditingController();
+  final representativeController = TextEditingController();
   final initDateController = TextEditingController();
   final finalDateController = TextEditingController();
 
   Customer? customer;
   CompanyUnit? companyUnit;
   OrderType? orderType;
+  Representatives? representative;
   DateTime? initDate;
   DateTime? finalDate;
 
@@ -45,6 +48,10 @@ class SalesController {
       companyUnitController.text = companyUnit!.fantasyName;
     }
 
+    //Representante
+    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representativeController.text = representative!.name ?? '';
+
     //Get date now
     DateTime now = DateTime.now();
     String date = DateFormat('yyyy-MM-dd').format(now);
@@ -60,7 +67,7 @@ class SalesController {
 
   Future<void> search() async {
     _streamController.sink.add(null);
-    final result = await AppApi.instance.getOrders(companyUnitId: companyUnit?.id, customerId: customer?.customerId, type: orderType?.value, initDate: initDate, finalDate: finalDate);
+    final result = await AppApi.instance.getOrders(companyUnitId: companyUnit?.id, customerId: customer?.customerId, type: orderType?.value, representativeId: representative!.id, initDate: initDate, finalDate: finalDate);
 
     _results = result.orders.length;
     _totalGross = result.orders.fold(0, (previousValue, element) => previousValue += element.grossValue ?? 0.0);
@@ -105,6 +112,21 @@ class SalesController {
 
     orderType = result;
     orderTypeController.text = orderType!.label;
+    search();
+  }
+
+  Future<void> searchRepresentantive(BuildContext context) async {
+    final result = await Navigator.pushNamed(context, '/search_representative') as Representatives?;
+    if (result == null) return;
+
+    representative = result;
+    representativeController.text = representative!.name ?? '';
+    search();
+  }
+
+  void clearRepresentative() {
+    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representativeController.text = representative!.name ?? '';
     search();
   }
 

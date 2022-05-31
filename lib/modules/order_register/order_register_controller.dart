@@ -7,6 +7,7 @@ import 'package:bis/database/repositories/price_list_repository.dart';
 import 'package:bis/database/repositories/product_brand_repository.dart';
 import 'package:bis/database/repositories/product_family_repository.dart';
 import 'package:bis/database/repositories/product_repository.dart';
+import 'package:bis/database/repositories/representatives_repository.dart';
 import 'package:bis/extensions/numeric_text_editing_controller.dart';
 import 'package:bis/modules/order_register/order_arguments.dart';
 import 'package:bis/modules/order_type_search/order_type_search_arguments.dart';
@@ -19,6 +20,7 @@ import 'package:bis/shared/models/order_type.dart';
 import 'package:bis/shared/models/payment_term.dart';
 import 'package:bis/shared/models/price_list.dart';
 import 'package:bis/shared/models/product.dart';
+import 'package:bis/shared/models/representatives.dart';
 import 'package:bis/shared/services/order_service.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/utils.dart';
@@ -51,6 +53,9 @@ class OrderRegisterController {
 
   OrderType? _orderType;
   OrderType get orderType => _orderType!;
+
+  Representatives? _representative;
+  Representatives get representative => _representative!;
 
   PriceList? _priceList;
   PriceList get priceList => _priceList!;
@@ -85,6 +90,7 @@ class OrderRegisterController {
     _companyUnit = await CompanyUnitRepository.instance.findById(order.companyUnitId);
     _customer = await CustomerRepository.instance.findByCustomerId(order.customerId);
     _orderType = OrderType.find(order.type.toString());
+    _representative = await RepresentativesRepository.instance.findById(order.representativeId);
     _priceList = await PriceListRepository.instance.findByPriceListId(order.priceListId);
     _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.paymentTermId);
     discountPercentage = applyPaymentTermDiscount ? _paymentTerm!.discountPercentage : 0.0;
@@ -105,6 +111,13 @@ class OrderRegisterController {
     if (selectedOrderType == null) return;
 
     await FutureProgressDialogWidget.show(context, _orderTypeChanged(selectedOrderType));
+  }
+
+  Future<void> changeRepresentative(BuildContext context) async {
+    final selectedRepresentative = await Navigator.pushNamed(context, '/search_representative') as Representatives?;
+    if (selectedRepresentative == null) return;
+
+    await FutureProgressDialogWidget.show(context, _orderRepresentativeChanged(selectedRepresentative));
   }
 
   Future<void> _paymentTermChanged(PaymentTerm newPaymentTerm) async {
@@ -138,6 +151,12 @@ class OrderRegisterController {
     _order = _order!.copyWith(type: newOrderType.value, typeName: newOrderType.label);
     await OrderRepository.instance.update(_order!);
     _orderType = newOrderType;
+  }
+
+  Future<void> _orderRepresentativeChanged(Representatives newRepresentative) async {
+    _order = _order!.copyWith(representativeId: newRepresentative.id);
+    await OrderRepository.instance.update(_order!);
+    _representative = newRepresentative;
   }
 
   Future<void> addItem(BuildContext context) async {

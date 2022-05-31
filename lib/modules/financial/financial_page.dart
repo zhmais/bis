@@ -52,28 +52,6 @@ class _FinancialsPageState extends State<FinancialsPage> {
                     alignment: Alignment.bottomRight,
                     children: [
                       GestureDetector(
-                        onTap: () => controller.searchCustomer(context),
-                        child: TextField(
-                          controller: controller.customerController,
-                          enabled: false,
-                          style: TextStyles.listContentLarge,
-                          decoration: InputDecoration(
-                            labelText: 'Cliente',
-                            labelStyle: TextStyles.listLabelBold,
-                            floatingLabelBehavior: FloatingLabelBehavior.always,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => controller.clearCustomer(),
-                        icon: AppIcons.clearSearch,
-                      )
-                    ],
-                  ),
-                  Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      GestureDetector(
                         onTap: () => Settings.instance.isSingleCompany ? null : controller.searchCompanyUnit(context),
                         child: TextField(
                           controller: controller.companyUnitController,
@@ -93,6 +71,34 @@ class _FinancialsPageState extends State<FinancialsPage> {
                           icon: AppIcons.clearSearch,
                         ),
                       )
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            GestureDetector(
+                              onTap: () => controller.searchCustomer(context),
+                              child: TextField(
+                                controller: controller.customerController,
+                                enabled: false,
+                                style: TextStyles.listContentLarge,
+                                decoration: InputDecoration(
+                                  labelText: 'Cliente',
+                                  labelStyle: TextStyles.listLabelBold,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => controller.clearCustomer(),
+                              icon: AppIcons.clearSearch,
+                            )
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                   Row(
@@ -213,7 +219,7 @@ class _FinancialsPageState extends State<FinancialsPage> {
                       ],
                     );
                   } else {
-                    return Center(child: Text('Nenhuma venda encontrada', style: TextStyles.emptyListText));
+                    return Center(child: Text('Nenhum título encontrado', style: TextStyles.emptyListText));
                   }
                 } else {
                   return Center(child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());

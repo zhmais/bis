@@ -79,8 +79,8 @@ class AppApi {
   Future<PostImageResponse> sendImage(BuildContext context, String idCustomer, String fileName, String filePath) async => await PostImage.execute(context, this, idCustomer, fileName, filePath);
 
   //Vendas
-  Future<GetOrderResponse> getOrders({required int? companyUnitId, required int? customerId, required String? type, required DateTime? initDate, required DateTime? finalDate}) async {
-    return await GetOrders.execute(this, companyUnitId, customerId, type, initDate, finalDate);
+  Future<GetOrderResponse> getOrders({required int? companyUnitId, required int? customerId, required String? type, required int? representativeId, required DateTime? initDate, required DateTime? finalDate}) async {
+    return await GetOrders.execute(this, companyUnitId, customerId, type, representativeId, initDate, finalDate);
   }
 
   //Vendas Itens
@@ -94,13 +94,13 @@ class AppApi {
   }
 
   //Metas
-  Future<GetGoalslResponse> getGoals({required DateTime? initDate, required DateTime? finalDate}) async {
-    return await GetGoals.execute(this, initDate, finalDate);
+  Future<GetGoalslResponse> getGoals({required DateTime? initDate, required DateTime? finalDate, required int? representative}) async {
+    return await GetGoals.execute(this, initDate, finalDate, representative);
   }
 
   //Metas
-  Future<GetAnaliticsResponse> getAnalitics({required DateTime? initDate, required DateTime? finalDate}) async {
-    return await GetAnalitics.execute(this, initDate, finalDate);
+  Future<GetAnaliticsResponse> getAnalitics({required DateTime? initDate, required DateTime? finalDate, int? representative}) async {
+    return await GetAnalitics.execute(this, initDate, finalDate, representative);
   }
 
   int get representativeId => Settings.instance.representativeId!;

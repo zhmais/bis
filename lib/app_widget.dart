@@ -40,6 +40,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'modules/analitics/analitics_page.dart';
 import 'modules/goals/goals_page.dart';
 import 'modules/order_type_search/order_type_search_arguments.dart';
+import 'modules/representative_search/representative_search_page.dart';
 import 'modules/sales_items/sales_items_page.dart';
 import 'modules/take_photo/photo_preview_page.dart';
 import 'modules/take_photo/take_photo_page.dart';
@@ -82,6 +83,7 @@ class AppWidget extends StatelessWidget {
         '/search_customer': (context) => CustomerSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as CustomerSearchArguments?),
         '/search_company_unit': (context) => CompanyUnitSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as CompanyUnitSearchArguments?),
         '/search_order_type': (context) => OrderTypeSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as OrderTypeSearchArguments?),
+        '/search_representative': (context) => RepresentativeSearchPage(),
         '/search_estate': (context) => EstateSearchPage(),
         '/search_city': (context) => CitySearchPage(uf: ModalRoute.of(context)!.settings.arguments as String?),
         '/search_group': (context) => GroupSearchPage(),

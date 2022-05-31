@@ -6,6 +6,8 @@ import 'package:bis/shared/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../shared/models/representatives.dart';
+
 /// Sample ordinal data type.
 class OrdinalAnalitics {
   final String title;
@@ -22,11 +24,13 @@ class AnaliticsController {
   final finalDateController = TextEditingController();
   final initDateComparativeController = TextEditingController();
   final finalDateComparativeController = TextEditingController();
+  final representativeController = TextEditingController();
 
   DateTime? initDate;
   DateTime? finalDate;
   DateTime? initDateComparative;
   DateTime? finalDateComparative;
+  Representatives? representative;
 
   double _total = 0;
   double get total => _total;
@@ -44,6 +48,10 @@ class AnaliticsController {
     //Get date now
     DateTime now = DateTime.now();
     String date = DateFormat('yyyy-MM-dd').format(now);
+
+    //Representante
+    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representativeController.text = representative!.name ?? '';
 
     //Data inicial
     now = DateTime(now.year, now.month - 0, 1);
@@ -74,8 +82,8 @@ class AnaliticsController {
 
   Future<void> search() async {
     _streamController.sink.add(null);
-    final result = await AppApi.instance.getAnalitics(initDate: initDate, finalDate: finalDate);
-    final resultComparative = await AppApi.instance.getAnalitics(initDate: initDateComparative, finalDate: finalDateComparative);
+    final result = await AppApi.instance.getAnalitics(initDate: initDate, finalDate: finalDate, representative: representative!.id);
+    final resultComparative = await AppApi.instance.getAnalitics(initDate: initDateComparative, finalDate: finalDateComparative, representative: representative!.id);
 
     _total = result.orders.fold(0, (previousValue, element) => previousValue += element.total ?? 0.0);
     _quant = result.orders.fold(0, (previousValue, element) => previousValue += element.totalPositive ?? 0.0);
@@ -166,6 +174,21 @@ class AnaliticsController {
 
   DateTime get firstDate => DateTime(DateTime.now().year - 10, 1, 1);
   DateTime get lastDate => DateTime(DateTime.now().year + 2, 1, 1);
+
+  Future<void> searchRepresentantive(BuildContext context) async {
+    final result = await Navigator.pushNamed(context, '/search_representative') as Representatives?;
+    if (result == null) return;
+
+    representative = result;
+    representativeController.text = representative!.name ?? '';
+    search();
+  }
+
+  void clearRepresentative() {
+    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representativeController.text = representative!.name ?? '';
+    search();
+  }
 
   closeStream() => _streamController.close();
 }

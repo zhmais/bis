@@ -6,15 +6,19 @@ import 'package:bis/shared/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../shared/models/representatives.dart';
+
 class GoalsController {
   final _streamController = StreamController<List<GoalsResponse>?>();
   Stream<List<GoalsResponse>?> get stream => _streamController.stream;
 
   final initDateController = TextEditingController();
   final finalDateController = TextEditingController();
+  final representativeController = TextEditingController();
 
   DateTime? initDate;
   DateTime? finalDate;
+  Representatives? representative;
 
   int _results = 0;
   int get results => _results;
@@ -31,6 +35,10 @@ class GoalsController {
     //Get date now
     DateTime now = DateTime.now();
     String date = '';
+
+    //Representante
+    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representativeController.text = representative!.name ?? '';
 
     //Data inicial
     now = DateTime(now.year, now.month - 0, 1);
@@ -49,7 +57,7 @@ class GoalsController {
 
   Future<void> search() async {
     _streamController.sink.add(null);
-    final result = await AppApi.instance.getGoals(initDate: initDate, finalDate: finalDate);
+    final result = await AppApi.instance.getGoals(initDate: initDate, finalDate: finalDate, representative: representative!.id);
 
     _results = result.orders.length;
     _totalGross = result.orders.fold(0, (previousValue, element) => previousValue += element.valueForeseen ?? 0.0);
@@ -102,6 +110,21 @@ class GoalsController {
 
   DateTime get firstDate => DateTime(DateTime.now().year - 10, 1, 1);
   DateTime get lastDate => DateTime(DateTime.now().year + 2, 1, 1);
+
+  Future<void> searchRepresentantive(BuildContext context) async {
+    final result = await Navigator.pushNamed(context, '/search_representative') as Representatives?;
+    if (result == null) return;
+
+    representative = result;
+    representativeController.text = representative!.name ?? '';
+    search();
+  }
+
+  void clearRepresentative() {
+    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representativeController.text = representative!.name ?? '';
+    search();
+  }
 
   closeStream() => _streamController.close();
 }

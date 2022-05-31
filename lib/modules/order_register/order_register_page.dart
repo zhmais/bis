@@ -83,34 +83,47 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Unidade',
-                                style: TextStyles.listLabel,
-                              ),
-                              Text(
-                                '${controller.companyUnit.id} - ${controller.companyUnit.fantasyName}',
-                                style: TextStyles.listContentLarge,
-                              ),
-                            ],
+                          //Unidade
+                          Visibility(
+                            visible: false,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Unidade',
+                                  style: TextStyles.listLabel,
+                                ),
+                                Text(
+                                  '${controller.companyUnit.id} - ${controller.companyUnit.fantasyName}',
+                                  style: TextStyles.listContentLarge,
+                                ),
+                                SizedBox(
+                                  height: 8,
+                                )
+                              ],
+                            ),
                           ),
-                          SizedBox(height: 4),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Cliente',
-                                style: TextStyles.listLabel,
-                              ),
-                              Text(
-                                '${controller.customer.customerId} - ${controller.customer.fantasyName}',
-                                style: TextStyles.listContentLarge,
-                              ),
-                            ],
+                          //Cliente
+                          Visibility(
+                            visible: true,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Cliente',
+                                  style: TextStyles.listLabel,
+                                ),
+                                Text(
+                                  '${controller.customer.customerId} - ${controller.customer.fantasyName}',
+                                  style: TextStyles.listContentLarge,
+                                ),
+                                SizedBox(
+                                  height: 8,
+                                )
+                              ],
+                            ),
                           ),
-                          //SizedBox(height: 4),
+                          //Tipo de Movimento
                           Row(
                             children: [
                               Expanded(
@@ -142,7 +155,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                   child: IconButton(
                                     visualDensity: VisualDensity.compact,
                                     color: AppColors.caribbeanGreen,
-                                    icon: Icon(Icons.change_circle_outlined, size: 28.0),
+                                    icon: Icon(Icons.change_circle_outlined, size: 25.0),
                                     onPressed: () async {
                                       await controller.changeTypeOrder(context);
                                       setState(() {});
@@ -152,30 +165,68 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                               ),
                             ],
                           ),
-                          //SizedBox(height: 4),
+                          //Tabela de preço
+                          Visibility(
+                            visible: false,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Tabela de Preço',
+                                  style: TextStyles.listLabel,
+                                ),
+                                Text(
+                                  '${controller.priceList.code} - ${controller.priceList.name}',
+                                  style: TextStyles.listContentLarge,
+                                ),
+                              ],
+                            ),
+                          ),
+                          //Representante
                           Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
+                                flex: 8,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Tabela de Preço',
+                                      'Representante',
                                       style: TextStyles.listLabel,
                                     ),
-                                    Text(
-                                      '${controller.priceList.code} - ${controller.priceList.name}',
-                                      style: TextStyles.listContentLarge,
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            '${controller.representative.id} - ${controller.representative.name}',
+                                            style: TextStyles.listContentLarge,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
                               ),
+                              Expanded(
+                                flex: 2,
+                                child: Visibility(
+                                  visible: controller.canEdit,
+                                  child: IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    color: AppColors.caribbeanGreen,
+                                    icon: Icon(Icons.change_circle_outlined, size: 25.0),
+                                    onPressed: () async {
+                                      await controller.changeRepresentative(context);
+                                      setState(() {});
+                                    },
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
-                          //SizedBox(height: 4),
+                          //Condição de pagamento
                           Visibility(
-                            visible: controller.paymentTerm.paymentTermId != 0,
+                            visible: controller.orderType.value != 'B',
                             child: Row(
                               children: [
                                 Expanded(
@@ -207,7 +258,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                     child: IconButton(
                                       visualDensity: VisualDensity.compact,
                                       color: AppColors.caribbeanGreen,
-                                      icon: Icon(Icons.change_circle_outlined, size: 28.0),
+                                      icon: Icon(Icons.change_circle_outlined, size: 25.0),
                                       onPressed: () async {
                                         await controller.changePaymentTerm(context);
                                         setState(() {});
@@ -218,6 +269,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                               ],
                             ),
                           ),
+                          //Desconto
                           Visibility(
                             visible: controller.applyPaymentTermDiscount,
                             child: Row(

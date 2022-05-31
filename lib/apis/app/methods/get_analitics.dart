@@ -6,12 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 
 class GetAnalitics {
-  static Future<GetAnaliticsResponse> execute(
-    AppApi api,
-    DateTime? initDate,
-    DateTime? finalDate,
-  ) async {
-    final url = '${api.host}${api.port}/bis_painel/api/analises?id_rep=${api.representativeId}' + (initDate == null ? '' : '&dt_inicial=${DateFormat('dd-MM-yyyy').format(initDate)}') + (finalDate == null ? '' : '&dt_final=${DateFormat('dd-MM-yyyy').format(finalDate)}');
+  static Future<GetAnaliticsResponse> execute(AppApi api, DateTime? initDate, DateTime? finalDate, int? representativeId) async {
+    final url = '${api.host}${api.port}/bis_painel/api/analises?id_rep=$representativeId' + (initDate == null ? '' : '&dt_inicial=${DateFormat('dd-MM-yyyy').format(initDate)}') + (finalDate == null ? '' : '&dt_final=${DateFormat('dd-MM-yyyy').format(finalDate)}');
 
     final uri = Uri.parse(url);
 

@@ -6,10 +6,27 @@ class RepresentativesRepository {
   static final RepresentativesRepository instance = RepresentativesRepository._();
   final String table = 'representatives';
 
-  Future<List<Representatives?>> get() async {
+  Future<List<Representatives>> all() async {
     final db = await DBProvider.instance.database;
-    List<Map<String, dynamic>> result = await db.query(table);
-    return result.isNotEmpty ? result.map((e) => Representatives.fromMap(e)).toList() : [];
+    final queryResult = await db.query(table, orderBy: 'name');
+    return queryResult.isNotEmpty ? queryResult.map((e) => Representatives.fromMap(e)).toList() : [];
+  }
+
+  Future<List<Representatives>> query(String? query) async {
+    final db = await DBProvider.instance.database;
+    final queryResult = await db.query(
+      table,
+      where: 'id LIKE ? OR name LIKE ?',
+      whereArgs: ['%${query ?? ''}%', '%${query ?? ''}%'],
+      orderBy: 'name',
+    );
+    return queryResult.isNotEmpty ? queryResult.map((e) => Representatives.fromMap(e)).toList() : [];
+  }
+
+  Future<Representatives?> findById(int representativeId) async {
+    final db = await DBProvider.instance.database;
+    var queryResult = await db.query(table, where: 'id = ?', whereArgs: [representativeId]);
+    return queryResult.isNotEmpty ? Representatives.fromMap(queryResult.first) : null;
   }
 
   Future<void> insert(List<dynamic>? representantives) async {

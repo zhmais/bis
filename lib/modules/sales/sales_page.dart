@@ -47,28 +47,6 @@ class _SalesPageState extends State<SalesPage> {
               padding: const EdgeInsets.only(left: 8, right: 8, bottom: 4),
               child: Column(
                 children: [
-                  Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      GestureDetector(
-                        onTap: () => controller.searchCustomer(context),
-                        child: TextField(
-                          controller: controller.customerController,
-                          enabled: false,
-                          style: TextStyles.listContentLarge,
-                          decoration: InputDecoration(
-                            labelText: 'Cliente',
-                            labelStyle: TextStyles.listLabelBold,
-                            floatingLabelBehavior: FloatingLabelBehavior.always,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => controller.clearCustomer(),
-                        icon: AppIcons.clearSearch,
-                      )
-                    ],
-                  ),
                   Row(
                     children: [
                       Expanded(
@@ -120,6 +98,61 @@ class _SalesPageState extends State<SalesPage> {
                             ),
                             IconButton(
                               onPressed: () => controller.clearOrderType(),
+                              icon: AppIcons.clearSearch,
+                            )
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            GestureDetector(
+                              onTap: () => controller.searchCustomer(context),
+                              child: TextField(
+                                controller: controller.customerController,
+                                enabled: false,
+                                style: TextStyles.listContentLarge,
+                                decoration: InputDecoration(
+                                  labelText: 'Cliente',
+                                  labelStyle: TextStyles.listLabelBold,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => controller.clearCustomer(),
+                              icon: AppIcons.clearSearch,
+                            )
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 16),
+                      Expanded(
+                        flex: 5,
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            GestureDetector(
+                              onTap: () => controller.searchRepresentantive(context),
+                              child: TextField(
+                                controller: controller.representativeController,
+                                style: TextStyles.listContentLarge,
+                                enabled: false,
+                                decoration: InputDecoration(
+                                  labelText: 'Representante',
+                                  labelStyle: TextStyles.listLabelBold,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => controller.clearRepresentative(),
                               icon: AppIcons.clearSearch,
                             )
                           ],

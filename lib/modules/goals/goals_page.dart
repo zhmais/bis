@@ -52,6 +52,34 @@ class _GoalsPageState extends State<GoalsPage> {
                           alignment: Alignment.bottomRight,
                           children: [
                             GestureDetector(
+                              onTap: () => controller.searchRepresentantive(context),
+                              child: TextField(
+                                controller: controller.representativeController,
+                                style: TextStyles.listContentLarge,
+                                enabled: false,
+                                decoration: InputDecoration(
+                                  labelText: 'Representante',
+                                  labelStyle: TextStyles.listLabelBold,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => controller.clearRepresentative(),
+                              icon: AppIcons.clearSearch,
+                            )
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            GestureDetector(
                               onTap: () => controller.setInitialDate(context),
                               child: TextField(
                                 controller: controller.initDateController,
