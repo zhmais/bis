@@ -310,6 +310,7 @@ class OrderRegisterController {
     updateTotalDiscount();
     updateTotal();
 
+    //Grava o total do item e dos pedidos
     _order = order.copyWith(
       discountValue: (orderService.totalItems(items) - total).roundDecimal(2),
       discountPercentage: discountPercentage.roundDecimal(2),
