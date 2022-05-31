@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bis/apis/app/methods/get_financials.dart';
+import 'package:bis/modules/financial/financial_arguments.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_icons.dart';
@@ -15,7 +16,8 @@ import 'package:flutter/material.dart';
 import 'financial_controller.dart';
 
 class FinancialsPage extends StatefulWidget {
-  const FinancialsPage({Key? key}) : super(key: key);
+  final FinancialArguments? arguments;
+  const FinancialsPage({Key? key, this.arguments}) : super(key: key);
 
   @override
   _FinancialsPageState createState() => _FinancialsPageState();
@@ -26,7 +28,7 @@ class _FinancialsPageState extends State<FinancialsPage> {
 
   @override
   void initState() {
-    controller.init();
+    controller.init(widget.arguments);
     super.initState();
   }
 

@@ -67,6 +67,26 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                 onPressed: () async => await controller.share(context),
               ),
             ),
+            Visibility(
+              visible: controller.canEdit,
+              child: IconButton(
+                icon: Icon(
+                  Icons.shopping_cart,
+                  color: Colors.white,
+                ),
+                onPressed: () async => await controller.sales(context),
+              ),
+            ),
+            Visibility(
+              visible: controller.canEdit,
+              child: IconButton(
+                icon: Icon(
+                  Icons.monetization_on_rounded,
+                  color: Colors.white,
+                ),
+                onPressed: () async => await controller.financials(context),
+              ),
+            ),
           ],
         ),
         body: FutureBuilder(

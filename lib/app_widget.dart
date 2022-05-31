@@ -5,6 +5,7 @@ import 'package:bis/modules/customer_register/customer_register_page.dart';
 import 'package:bis/modules/customer_search/customer_search_arguments.dart';
 import 'package:bis/modules/customer_search/customer_search_page.dart';
 import 'package:bis/modules/estate_search/estate_search_page.dart';
+import 'package:bis/modules/financial/financial_arguments.dart';
 import 'package:bis/modules/financial/financial_page.dart';
 import 'package:bis/modules/group_search/group_search_page.dart';
 import 'package:bis/modules/home/home_page.dart';
@@ -41,6 +42,7 @@ import 'modules/analitics/analitics_page.dart';
 import 'modules/goals/goals_page.dart';
 import 'modules/order_type_search/order_type_search_arguments.dart';
 import 'modules/representative_search/representative_search_page.dart';
+import 'modules/sales/sales_arguments.dart';
 import 'modules/sales_items/sales_items_page.dart';
 import 'modules/take_photo/photo_preview_page.dart';
 import 'modules/take_photo/take_photo_page.dart';
@@ -78,7 +80,7 @@ class AppWidget extends StatelessWidget {
         '/finish_order': (context) => FinishOrderPage(arguments: ModalRoute.of(context)!.settings.arguments as FinishArguments),
         '/customer_register': (context) => CustomerRegisterPage(customer: ModalRoute.of(context)!.settings.arguments as Customer?),
         '/orders': (context) => OrderSearchPage(),
-        '/sales': (context) => SalesPage(),
+        '/sales': (context) => SalesPage(arguments: ModalRoute.of(context)!.settings.arguments as SalesArguments?),
         '/sales_items': (context) => SalesItemsPage(arguments: ModalRoute.of(context)!.settings.arguments as SalesItemsArguments),
         '/search_customer': (context) => CustomerSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as CustomerSearchArguments?),
         '/search_company_unit': (context) => CompanyUnitSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as CompanyUnitSearchArguments?),
@@ -90,7 +92,7 @@ class AppWidget extends StatelessWidget {
         '/search_region': (context) => RegionSearchPage(),
         '/search_product_brand': (context) => ProductBrandSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as ProductBrandSearchArguments),
         '/search_product_family': (context) => ProductFamilySearchPage(arguments: ModalRoute.of(context)!.settings.arguments as ProductFamilySearchArguments),
-        '/financials': (context) => FinancialsPage(),
+        '/financials': (context) => FinancialsPage(arguments: ModalRoute.of(context)!.settings.arguments as FinancialArguments?),
         '/goals': (context) => GoalsPage(),
         '/analitics': (context) => AnaliticsPage(),
         '/take_photo': (context) => TakePhotoPage(),

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bis/apis/app/methods/get_orders.dart';
+import 'package:bis/modules/sales/sales_arguments.dart';
 import 'package:bis/modules/sales/sales_controller.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/themes/app_colors.dart';
@@ -14,7 +15,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class SalesPage extends StatefulWidget {
-  const SalesPage({Key? key}) : super(key: key);
+  final SalesArguments? arguments;
+  const SalesPage({Key? key, this.arguments}) : super(key: key);
 
   @override
   _SalesPageState createState() => _SalesPageState();
@@ -25,7 +27,7 @@ class _SalesPageState extends State<SalesPage> {
 
   @override
   void initState() {
-    controller.init();
+    controller.init(widget.arguments);
     super.initState();
   }
 

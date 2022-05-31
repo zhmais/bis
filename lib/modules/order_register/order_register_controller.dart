@@ -12,6 +12,7 @@ import 'package:bis/extensions/numeric_text_editing_controller.dart';
 import 'package:bis/modules/order_register/order_arguments.dart';
 import 'package:bis/modules/order_type_search/order_type_search_arguments.dart';
 import 'package:bis/modules/payment_term_search/payment_term_search_arguments.dart';
+import 'package:bis/modules/sales/sales_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/order.dart';
@@ -30,6 +31,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:bis/extensions/double_extensions.dart';
 
+import '../financial/financial_arguments.dart';
 import 'finish_order/finish_order_arguments.dart';
 
 class OrderRegisterController {
@@ -318,6 +320,21 @@ class OrderRegisterController {
   Future<void> share(BuildContext context, {String? shareType}) async => await orderService.share(context, order, items, customer, companyUnit, priceList, paymentTerm);
 
   Future<void> copy(BuildContext context) async => await orderService.copy(context, order, items);
+
+  Future<void> sales(BuildContext context) async {
+    //Get date now
+    var date = new DateTime(DateTime.now().year, DateTime.now().month - 6, 1);
+    final arguments = new SalesArguments(customer: order.customerId, dateInitial: date);
+
+    Navigator.pushNamed(context, '/sales', arguments: arguments);
+  }
+
+  Future<void> financials(BuildContext context) async {
+    var date = new DateTime(DateTime.now().year, DateTime.now().month - 6, 1);
+    final arguments = new FinancialArguments(customer: order.customerId, dateInitial: date);
+
+    Navigator.pushNamed(context, '/financials', arguments: arguments);
+  }
 
   Future<void> notifymaximumDiscountPercentageReached(BuildContext context) async {
     AlertDialogWidget.show(

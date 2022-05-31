@@ -4,6 +4,7 @@ import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/get_orders.dart';
 import 'package:bis/database/repositories/company_unit_repository.dart';
 import 'package:bis/modules/customer_search/customer_search_arguments.dart';
+import 'package:bis/modules/sales/sales_arguments.dart';
 import 'package:bis/modules/sales_items/sales_items_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
@@ -12,6 +13,8 @@ import 'package:bis/shared/models/representatives.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
+import '../../database/repositories/customer_repository.dart';
 
 class SalesController {
   final _streamController = StreamController<List<OrderResponse>?>();
@@ -42,7 +45,7 @@ class SalesController {
 
   final myVars = Settings();
 
-  void init() async {
+  void init(SalesArguments? arguments) async {
     if (Settings.instance.isSingleCompany) {
       companyUnit = await CompanyUnitRepository.instance.getSingle();
       companyUnitController.text = companyUnit!.fantasyName;
@@ -56,11 +59,19 @@ class SalesController {
     DateTime now = DateTime.now();
     String date = DateFormat('yyyy-MM-dd').format(now);
 
-    initDate = DateTime.parse(date);
-    initDateController.text = DateFormat('dd/MM/yyyy').format(DateTime.now());
+    if (arguments != null) {
+      final result = await CustomerRepository.instance.findByCustomerId(arguments.customer ?? 0);
+      customer = result;
+      customerController.text = customer!.fantasyName;
+
+      initDate = arguments.dateInitial;
+      initDateController.text = DateFormat('dd/MM/yyyy').format(initDate ?? now);
+    } else {
+      initDateController.text = DateFormat('dd/MM/yyyy').format(now);
+    }
 
     finalDate = DateTime.parse(date);
-    finalDateController.text = DateFormat('dd/MM/yyyy').format(DateTime.now());
+    finalDateController.text = DateFormat('dd/MM/yyyy').format(now);
 
     search();
   }
