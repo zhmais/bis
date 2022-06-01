@@ -45,5 +45,9 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>O acesso a sua câmera nos permite realizar a leitura de código de barras e capturar fotos do canhoto.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>O acesso as fotos nos permite o envio do canhoto para o servidor de destino e armazenamento do comprovante do documento fiscal.</string>
 </dict>
 </plist>
