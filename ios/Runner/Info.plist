@@ -4,6 +4,8 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>BIS</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIcons</key>
@@ -26,6 +28,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>O acesso a sua câmera nos permite realizar a leitura de código de barras e capturar fotos do canhoto.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>O acesso as fotos nos permite o envio do canhoto para o servidor de destino e armazenamento do comprovante do documento fiscal.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -45,9 +51,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-	<key>NSCameraUsageDescription</key>
-	<string>O acesso a sua câmera nos permite realizar a leitura de código de barras e capturar fotos do canhoto.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>O acesso as fotos nos permite o envio do canhoto para o servidor de destino e armazenamento do comprovante do documento fiscal.</string>
 </dict>
 </plist>
