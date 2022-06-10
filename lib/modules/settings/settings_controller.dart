@@ -18,17 +18,22 @@ class SettingsController {
     if (settings == null) {
       await showSettingsInfoDialog(context);
       settings = AppSettings();
+      hostController.text = 'http://natuflores.minhaempresa.tv';
+      portController.text = '8082';
     } else {
       hostController.text = settings?.host ?? '';
       portController.text = settings?.port ?? '';
     }
   }
 
-  String? validateHost(String? value) => value?.isEmpty ?? true ? 'O hosto não pode ser vazio' : null;
+  String? validateHost(String? value) => value?.isEmpty ?? true ? 'O host não pode ser vazio' : null;
 
   void onChange({String? host, String? port}) => settings = settings!.copyWith(host: host, port: port);
 
   Future<void> save() async {
+    //Força salvar a porta e o host
+    onChange(host: hostController.text, port: portController.text);
+
     if (settings?.id == null) {
       settings = settings!.copyWith(id: Uuid().v1());
       await AppSettingsRepository.instance.insert(settings!);
