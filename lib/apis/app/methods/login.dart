@@ -48,7 +48,7 @@ class LoginResponse {
   });
 
   factory LoginResponse.fromJson(int statusCode, dynamic json) {
-    var representatives = json['representantes'].map((e) => RepresentativesResponse.fromJson(e)).toList();
+    var representatives = json['success'] == true ? json['representantes'].map((e) => RepresentativesResponse.fromJson(e)).toList() : null;
 
     return LoginResponse(
       statusCode: statusCode,

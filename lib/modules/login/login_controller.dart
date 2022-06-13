@@ -63,7 +63,7 @@ class LoginController {
       AlertDialogWidget.show(
         context: context,
         title: '🚫 Oops',
-        message: 'Não conseguimos realizar o seu login, por gentileza verifique a conexão e tente novamente.\n$e',
+        message: 'Não conseguimos realizar o seu login, por gentileza verifique a conexão e tente novamente.',
         positiveActionLabel: 'Ok',
         positiveAction: () => Navigator.pop(context),
       );
