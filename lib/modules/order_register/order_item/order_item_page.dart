@@ -24,16 +24,75 @@ class OrderItemPage extends StatefulWidget {
 class _OrderItemPageState extends State<OrderItemPage> {
   late OrderItemController controller;
 
-  final numberFocusNode = FocusNode();
+  final estoqueFocusNode = FocusNode();
+  final quantFocusNode = FocusNode();
+  final precoTabelaFocusNode = FocusNode();
+  final precoVendaFocusNode = FocusNode();
+  final descontoFocusNode = FocusNode();
+  final percDescontoFocusNode = FocusNode();
 
   @override
   void initState() {
     if (Platform.isIOS) {
-      numberFocusNode.addListener(() {
-        if (numberFocusNode.hasFocus) {
+      estoqueFocusNode.addListener(() {
+        if (estoqueFocusNode.hasFocus) {
           KeyboardOverlay.showOverlay(context);
         } else {
           KeyboardOverlay.removeOverlay();
+        }
+      });
+
+      quantFocusNode.addListener(() {
+        if (quantFocusNode.hasFocus) {
+          KeyboardOverlay.showOverlay(context);
+        } else {
+          KeyboardOverlay.removeOverlay();
+          setState(() {
+            controller.quantityChanged(controller.quantityController.text);
+          });
+        }
+      });
+
+      precoTabelaFocusNode.addListener(() {
+        if (precoTabelaFocusNode.hasFocus) {
+          KeyboardOverlay.showOverlay(context);
+        } else {
+          KeyboardOverlay.removeOverlay();
+        }
+      });
+
+      precoVendaFocusNode.addListener(() {
+        if (precoVendaFocusNode.hasFocus) {
+          KeyboardOverlay.showOverlay(context);
+        } else {
+          KeyboardOverlay.removeOverlay();
+
+          controller.salePriceChanged(
+              context, controller.salePriceController.text);
+        }
+      });
+
+      descontoFocusNode.addListener(() {
+        if (descontoFocusNode.hasFocus) {
+          KeyboardOverlay.showOverlay(context);
+        } else {
+          KeyboardOverlay.removeOverlay();
+
+          setState(() {
+            controller.discountPercentageChanged(
+                context, controller.discountPercentageController.text);
+          });
+        }
+      });
+
+      percDescontoFocusNode.addListener(() {
+        if (percDescontoFocusNode.hasFocus) {
+          KeyboardOverlay.showOverlay(context);
+        } else {
+          KeyboardOverlay.removeOverlay();
+
+          controller.discountValueChanged(
+              context, controller.discountPercentageController.text);
         }
       });
     }
@@ -45,7 +104,13 @@ class _OrderItemPageState extends State<OrderItemPage> {
 
   @override
   void dispose() {
-    numberFocusNode.dispose();
+    estoqueFocusNode.dispose();
+    quantFocusNode.dispose();
+    precoTabelaFocusNode.dispose();
+    precoVendaFocusNode.dispose();
+    descontoFocusNode.dispose();
+    percDescontoFocusNode.dispose();
+
     super.dispose();
   }
 
@@ -71,7 +136,8 @@ class _OrderItemPageState extends State<OrderItemPage> {
                     padding: const EdgeInsets.only(top: 8, bottom: 26),
                     child: Text(
                       '${controller.productId} - ${controller.name}',
-                      style: GoogleFonts.montserrat(fontSize: 16, color: AppColors.caribbeanGreen),
+                      style: GoogleFonts.montserrat(
+                          fontSize: 16, color: AppColors.caribbeanGreen),
                     ),
                   ),
                   Row(
@@ -81,7 +147,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                         child: NumericTextFormField(
                           controller: controller.stockController,
                           labelText: 'Estoque',
-                          focusNode: numberFocusNode,
+                          focusNode: estoqueFocusNode,
                           decimals: Settings.instance.quantityDecimals,
                           enabled: false,
                         ),
@@ -91,9 +157,10 @@ class _OrderItemPageState extends State<OrderItemPage> {
                         child: NumericTextFormField(
                           controller: controller.quantityController,
                           labelText: 'Quantidade',
-                          focusNode: numberFocusNode,
+                          focusNode: quantFocusNode,
                           decimals: Settings.instance.quantityDecimals,
-                          validator: (value) => controller.quantityValidator(value),
+                          validator: (value) =>
+                              controller.quantityValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.quantityChanged(value);
@@ -116,7 +183,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                       Expanded(
                         child: NumericTextFormField(
                           controller: controller.tagPriceController,
-                          focusNode: numberFocusNode,
+                          focusNode: precoTabelaFocusNode,
                           labelText: 'Preço de Tabela',
                           decimals: 4,
                           enabled: false,
@@ -127,12 +194,13 @@ class _OrderItemPageState extends State<OrderItemPage> {
                       Expanded(
                         child: NumericTextFormField(
                           controller: controller.salePriceController,
-                          focusNode: numberFocusNode,
+                          focusNode: precoVendaFocusNode,
                           enabled: controller.isDiscountAllowed,
                           labelText: 'Preço de Venda',
                           decimals: 4,
                           prefixText: 'R\$',
-                          validator: (value) => controller.salePriceValidator(value),
+                          validator: (value) =>
+                              controller.salePriceValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.salePriceChanged(context, value);
@@ -150,13 +218,15 @@ class _OrderItemPageState extends State<OrderItemPage> {
                         child: NumericTextFormField(
                           controller: controller.discountPercentageController,
                           enabled: controller.isDiscountAllowed,
-                          focusNode: numberFocusNode,
+                          focusNode: descontoFocusNode,
                           labelText: 'Desconto (%)',
                           decimals: 2,
-                          validator: (value) => controller.discountPercentageValidator(value),
+                          validator: (value) =>
+                              controller.discountPercentageValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
-                              controller.discountPercentageChanged(context, value);
+                              controller.discountPercentageChanged(
+                                  context, value);
                             });
                           },
                         ),
@@ -166,10 +236,11 @@ class _OrderItemPageState extends State<OrderItemPage> {
                         child: NumericTextFormField(
                           controller: controller.discountValueController,
                           enabled: controller.isDiscountAllowed,
-                          focusNode: numberFocusNode,
+                          focusNode: descontoFocusNode,
                           labelText: 'Desconto (R\$)',
                           decimals: 2,
-                          validator: (value) => controller.discountValueValidator(value),
+                          validator: (value) =>
+                              controller.discountValueValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.discountValueChanged(context, value);
@@ -205,8 +276,11 @@ class _OrderItemPageState extends State<OrderItemPage> {
                       ? Padding(
                           padding: const EdgeInsets.all(40.0),
                           child: InkWell(
-                            onTap: () => Navigator.pushNamed(context, '/product_photo', arguments: controller.urlImage1),
-                            child: Center(child: Image.network(controller.urlImage1)),
+                            onTap: () => Navigator.pushNamed(
+                                context, '/product_photo',
+                                arguments: controller.urlImage1),
+                            child: Center(
+                                child: Image.network(controller.urlImage1)),
                           ),
                         )
                       : Container(),
