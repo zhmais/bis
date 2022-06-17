@@ -10,19 +10,10 @@ class NumericTextFormField extends StatelessWidget {
   final bool enabled;
   final String? prefixText;
   final bool? isDense;
+  final FocusNode focusNode;
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onFieldSubmitted;
-  const NumericTextFormField(
-      {Key? key,
-      required this.controller,
-      required this.labelText,
-      required this.decimals,
-      this.enabled = true,
-      this.prefixText,
-      this.isDense,
-      this.validator,
-      this.onFieldSubmitted})
-      : super(key: key);
+  const NumericTextFormField({Key? key, required this.controller, required this.labelText, required this.decimals, this.enabled = true, this.prefixText, this.isDense, required this.focusNode, this.validator, this.onFieldSubmitted}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +23,7 @@ class NumericTextFormField extends StatelessWidget {
       style: TextStyles.input,
       textAlign: TextAlign.end,
       keyboardType: TextInputType.number,
+      focusNode: focusNode,
       inputFormatters: [
         CurrencyTextInputFormatter(
           locale: 'pt_BR',
@@ -53,8 +45,7 @@ class NumericTextFormField extends StatelessWidget {
         if (value.isEmpty) controller.text = '0';
       },
       onTap: () {
-        controller.selection = TextSelection.fromPosition(
-            TextPosition(offset: controller.text.length));
+        controller.selection = TextSelection.fromPosition(TextPosition(offset: controller.text.length));
       },
     );
   }

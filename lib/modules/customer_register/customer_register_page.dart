@@ -18,8 +18,7 @@ class CustomerRegisterPage extends StatefulWidget {
   const CustomerRegisterPage({Key? key, this.customer}) : super(key: key);
 
   @override
-  _CustomerRegisterPageState createState() =>
-      _CustomerRegisterPageState(customer);
+  _CustomerRegisterPageState createState() => _CustomerRegisterPageState(customer);
 }
 
 class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
@@ -84,11 +83,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             textCapitalization: TextCapitalization.characters,
                             decoration: InputDecoration(
                               labelText: 'Razão social',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
-                            validator: (value) =>
-                                controller.socialNameValidator(value),
+                            validator: (value) => controller.socialNameValidator(value),
                           ),
                           TextFormField(
                             controller: controller.fantasyNameController,
@@ -99,11 +96,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             textCapitalization: TextCapitalization.characters,
                             decoration: InputDecoration(
                               labelText: 'Nome fantasia',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
-                            validator: (value) =>
-                                controller.fantasyNameValidator(value),
+                            validator: (value) => controller.fantasyNameValidator(value),
                           ),
                           TextFormField(
                             controller: controller.documentController,
@@ -111,19 +106,14 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             keyboardType: TextInputType.number,
                             textInputAction: TextInputAction.next,
                             enabled: controller.canEdit,
+                            focusNode: numberFocusNode,
                             decoration: InputDecoration(
                               labelText: 'CNPJ / CPF',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              CpfOuCnpjFormatter()
-                            ],
-                            validator: (value) =>
-                                controller.documentValidator(value),
-                            onFieldSubmitted: (value) =>
-                                controller.getCustomer(value),
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly, CpfOuCnpjFormatter()],
+                            validator: (value) => controller.documentValidator(value),
+                            onFieldSubmitted: (value) => controller.getCustomer(value),
                           ),
                           TextFormField(
                             controller: controller.estateRegistrationController,
@@ -131,14 +121,12 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             keyboardType: TextInputType.number,
                             textInputAction: TextInputAction.next,
                             enabled: controller.canEdit,
+                            focusNode: numberFocusNode,
                             decoration: InputDecoration(
                               labelText: 'Inscrição Estadual',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly
-                            ],
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                           ),
                           TextFormField(
                             controller: controller.phoneNumberController,
@@ -148,15 +136,10 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             enabled: controller.canEdit,
                             decoration: InputDecoration(
                               labelText: 'Telefone',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              TelefoneInputFormatter()
-                            ],
-                            validator: (value) =>
-                                controller.phoneNumberValidator(value),
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly, TelefoneInputFormatter()],
+                            validator: (value) => controller.phoneNumberValidator(value),
                           ),
                           TextFormField(
                             controller: controller.emailAddressController,
@@ -167,29 +150,23 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             textCapitalization: TextCapitalization.none,
                             decoration: InputDecoration(
                               labelText: 'Email',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
                           ),
                           TextFormField(
                             controller: controller.zipCodeController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.number,
+                            focusNode: numberFocusNode,
                             textInputAction: TextInputAction.next,
                             enabled: controller.canEdit,
                             decoration: InputDecoration(
                               labelText: 'CEP',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              CepInputFormatter()
-                            ],
-                            validator: (value) =>
-                                controller.zipCodeValidator(value),
-                            onFieldSubmitted: (value) =>
-                                controller.getCEP(value),
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly, CepInputFormatter()],
+                            validator: (value) => controller.zipCodeValidator(value),
+                            onFieldSubmitted: (value) => controller.getCEP(value),
                           ),
                           TextFormField(
                             controller: controller.addressController,
@@ -200,44 +177,36 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             textCapitalization: TextCapitalization.characters,
                             decoration: InputDecoration(
                               labelText: 'Logradouro',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
-                            validator: (value) =>
-                                controller.addressValidator(value),
+                            validator: (value) => controller.addressValidator(value),
                           ),
                           Row(
                             children: [
                               Expanded(
                                 child: TextFormField(
-                                  controller:
-                                      controller.addressNumberController,
+                                  controller: controller.addressNumberController,
                                   style: TextStyles.input,
                                   keyboardType: TextInputType.number,
+                                  focusNode: numberFocusNode,
                                   textInputAction: TextInputAction.next,
-                                  enabled: controller.canEdit &&
-                                      !controller.addressNoNumber,
-                                  textCapitalization:
-                                      TextCapitalization.characters,
+                                  enabled: controller.canEdit && !controller.addressNoNumber,
+                                  textCapitalization: TextCapitalization.characters,
                                   decoration: InputDecoration(
                                     labelText: 'Número',
-                                    floatingLabelBehavior:
-                                        FloatingLabelBehavior.always,
+                                    floatingLabelBehavior: FloatingLabelBehavior.always,
                                   ),
-                                  validator: (value) =>
-                                      controller.addressNumberValidator(value),
+                                  validator: (value) => controller.addressNumberValidator(value),
                                 ),
                               ),
                               Expanded(
                                 child: CheckboxListTile(
                                   title: Text('Sem número'),
                                   value: controller.addressNoNumber,
-                                  controlAffinity:
-                                      ListTileControlAffinity.leading,
+                                  controlAffinity: ListTileControlAffinity.leading,
                                   onChanged: controller.canEdit
                                       ? (value) {
-                                          controller
-                                              .toggleAddressNoNumber(value!);
+                                          controller.toggleAddressNoNumber(value!);
                                           setState(() {});
                                         }
                                       : null,
@@ -254,11 +223,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             textCapitalization: TextCapitalization.characters,
                             decoration: InputDecoration(
                               labelText: 'Complemento',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
-                            validator: (value) =>
-                                controller.complementValidator(value),
+                            validator: (value) => controller.complementValidator(value),
                           ),
                           TextFormField(
                             controller: controller.neighbornhoodController,
@@ -269,11 +236,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             textCapitalization: TextCapitalization.characters,
                             decoration: InputDecoration(
                               labelText: 'Bairro',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
-                            validator: (value) =>
-                                controller.neighborhoodValidator(value),
+                            validator: (value) => controller.neighborhoodValidator(value),
                           ),
                           GestureDetector(
                             onTap: controller.canEdit
@@ -289,13 +254,10 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
                                 labelText: 'Estado',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
-                                errorStyle: TextStyle(
-                                    color: Theme.of(context).errorColor),
+                                floatingLabelBehavior: FloatingLabelBehavior.always,
+                                errorStyle: TextStyle(color: Theme.of(context).errorColor),
                               ),
-                              validator: (_) =>
-                                  controller.estateValidator(controller.estate),
+                              validator: (_) => controller.estateValidator(controller.estate),
                             ),
                           ),
                           GestureDetector(
@@ -312,13 +274,10 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
                                 labelText: 'Cidade',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
-                                errorStyle: TextStyle(
-                                    color: Theme.of(context).errorColor),
+                                floatingLabelBehavior: FloatingLabelBehavior.always,
+                                errorStyle: TextStyle(color: Theme.of(context).errorColor),
                               ),
-                              validator: (_) =>
-                                  controller.cityValidator(controller.city),
+                              validator: (_) => controller.cityValidator(controller.city),
                             ),
                           ),
                           GestureDetector(
@@ -335,8 +294,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
                                 labelText: 'Grupo',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
+                                floatingLabelBehavior: FloatingLabelBehavior.always,
                               ),
                             ),
                           ),
@@ -353,8 +311,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               style: TextStyles.input,
                               decoration: InputDecoration(
                                 labelText: 'Região',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
+                                floatingLabelBehavior: FloatingLabelBehavior.always,
                               ),
                             ),
                           ),
@@ -369,8 +326,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             textCapitalization: TextCapitalization.characters,
                             decoration: InputDecoration(
                               labelText: 'Observação',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                             ),
                           ),
                           Divider(),
@@ -379,12 +335,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                   borderRadius: BorderRadius.circular(4),
                                   child: GestureDetector(
                                     onTap: () async => {
-                                      if (await controller
-                                              .alertConfirm(context) ==
-                                          true)
+                                      if (await controller.alertConfirm(context) == true)
                                         {
-                                          File(controller.photoPath01!)
-                                              .delete(),
+                                          File(controller.photoPath01!).delete(),
                                           controller.photoPath01 = null,
                                           setState(() {}),
                                         }
@@ -399,12 +352,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                   borderRadius: BorderRadius.circular(4),
                                   child: GestureDetector(
                                     onTap: () async => {
-                                      if (await controller
-                                              .alertConfirm(context) ==
-                                          true)
+                                      if (await controller.alertConfirm(context) == true)
                                         {
-                                          File(controller.photoPath02!)
-                                              .delete(),
+                                          File(controller.photoPath02!).delete(),
                                           controller.photoPath02 = null,
                                           setState(() {}),
                                         }
@@ -421,9 +371,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
               } else {
                 return Container(
                   child: Center(
-                    child: Platform.isIOS
-                        ? CupertinoActivityIndicator(radius: 22)
-                        : CircularProgressIndicator(),
+                    child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                   ),
                 );
               }

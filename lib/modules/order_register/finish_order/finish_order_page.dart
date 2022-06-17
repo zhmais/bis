@@ -67,9 +67,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TextField(
-                          controller: TextEditingController()
-                            ..text =
-                                '${controller.companyUnit.id} - ${controller.companyUnit.fantasyName}',
+                          controller: TextEditingController()..text = '${controller.companyUnit.id} - ${controller.companyUnit.fantasyName}',
                           enabled: false,
                           minLines: 1,
                           maxLines: 2,
@@ -82,9 +80,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           ),
                         ),
                         TextField(
-                          controller: TextEditingController()
-                            ..text =
-                                '${controller.customer.customerId} - ${controller.customer.fantasyName}',
+                          controller: TextEditingController()..text = '${controller.customer.customerId} - ${controller.customer.fantasyName}',
                           enabled: false,
                           minLines: 1,
                           maxLines: 2,
@@ -97,9 +93,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           ),
                         ),
                         TextField(
-                          controller: TextEditingController()
-                            ..text =
-                                '${controller.orderType.value} - ${controller.orderType.label}',
+                          controller: TextEditingController()..text = '${controller.orderType.value} - ${controller.orderType.label}',
                           enabled: false,
                           minLines: 1,
                           maxLines: 2,
@@ -112,9 +106,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           ),
                         ),
                         TextField(
-                          controller: TextEditingController()
-                            ..text =
-                                '${controller.priceList.code} - ${controller.priceList.name}',
+                          controller: TextEditingController()..text = '${controller.priceList.code} - ${controller.priceList.name}',
                           enabled: false,
                           minLines: 1,
                           maxLines: 2,
@@ -129,9 +121,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                         Visibility(
                           visible: controller.orderType.value != 'B',
                           child: TextField(
-                            controller: TextEditingController()
-                              ..text =
-                                  '${controller.paymentTerm.paymentTermId} - ${controller.paymentTerm.name}',
+                            controller: TextEditingController()..text = '${controller.paymentTerm.paymentTermId} - ${controller.paymentTerm.name}',
                             enabled: false,
                             minLines: 1,
                             maxLines: 2,
@@ -139,8 +129,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                             decoration: InputDecoration(
                               labelText: 'Condição de Pagamento',
                               isDense: true,
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
                               border: InputBorder.none,
                             ),
                           ),
@@ -158,8 +147,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                             border: OutlineInputBorder(),
                           ),
                           validator: (value) => controller.noteValidator(value),
-                          onChanged: (value) =>
-                              controller.saveAndSend(context, false, false),
+                          onChanged: (value) => controller.saveAndSend(context, false, false),
                         ),
                         SizedBox(height: 8),
                         Container(
@@ -180,8 +168,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                       ),
                                     ),
                                     Text(
-                                      Utils.currencyFormatTwoDigit(
-                                          controller.totalTagPrice),
+                                      Utils.currencyFormatTwoDigit(controller.totalTagPrice),
                                       style: TextStyles.inputTitle,
                                     )
                                   ],
@@ -190,8 +177,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                   child: Center(
                                     heightFactor: 0,
                                     child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
@@ -202,8 +188,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                           ),
                                         ),
                                         Text(
-                                          Utils.currencyFormatTwoDigit(
-                                              controller.totalDiscount),
+                                          Utils.currencyFormatTwoDigit(controller.totalDiscount),
                                           style: TextStyles.inputTitle,
                                         )
                                       ],
@@ -222,8 +207,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                       ),
                                     ),
                                     Text(
-                                      Utils.currencyFormatTwoDigit(
-                                          controller.total),
+                                      Utils.currencyFormatTwoDigit(controller.total),
                                       style: TextStyles.inputTitle,
                                     )
                                   ],
@@ -238,14 +222,11 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                 borderRadius: BorderRadius.circular(4),
                                 child: GestureDetector(
                                   onTap: () async => {
-                                    if (await controller
-                                            .alertConfirm(context) ==
-                                        true)
+                                    if (await controller.alertConfirm(context) == true)
                                       {
                                         File(controller.photoPath01!).delete(),
                                         controller.photoPath01 = "",
-                                        controller.saveAndSend(
-                                            context, false, false),
+                                        controller.saveAndSend(context, false, false),
                                         setState(() {}),
                                       }
                                   },
@@ -259,14 +240,11 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                 borderRadius: BorderRadius.circular(4),
                                 child: GestureDetector(
                                   onTap: () async => {
-                                    if (await controller
-                                            .alertConfirm(context) ==
-                                        true)
+                                    if (await controller.alertConfirm(context) == true)
                                       {
                                         File(controller.photoPath02!).delete(),
                                         controller.photoPath02 = "",
-                                        controller.saveAndSend(
-                                            context, false, false),
+                                        controller.saveAndSend(context, false, false),
                                         setState(() {}),
                                       }
                                   },
@@ -281,9 +259,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
               );
             } else {
               return Center(
-                child: Platform.isIOS
-                    ? CupertinoActivityIndicator()
-                    : CircularProgressIndicator(),
+                child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
               );
             }
           },
@@ -302,11 +278,9 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                 child: SetLabelButtons(
                   enableSecondaryColor: true,
                   labelPrimary: "📝 Rascunho",
-                  onTapPrimary: () =>
-                      controller.saveAndSend(context, false, true),
+                  onTapPrimary: () => controller.saveAndSend(context, false, true),
                   labelSecondary: "✅ Salvar e Enviar",
-                  onTapSecondary: () =>
-                      controller.saveAndSend(context, true, true),
+                  onTapSecondary: () => controller.saveAndSend(context, true, true),
                 ),
               ),
               Visibility(
@@ -315,8 +289,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                   showSecondary: false,
                   enablePrimaryColor: true,
                   labelPrimary: "✅ Salvar",
-                  onTapPrimary: () =>
-                      controller.saveAndSend(context, true, true),
+                  onTapPrimary: () => controller.saveAndSend(context, true, true),
                   labelSecondary: '',
                   onTapSecondary: () => {},
                 ),

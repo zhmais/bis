@@ -71,8 +71,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                     padding: const EdgeInsets.only(top: 8, bottom: 26),
                     child: Text(
                       '${controller.productId} - ${controller.name}',
-                      style: GoogleFonts.montserrat(
-                          fontSize: 16, color: AppColors.caribbeanGreen),
+                      style: GoogleFonts.montserrat(fontSize: 16, color: AppColors.caribbeanGreen),
                     ),
                   ),
                   Row(
@@ -82,6 +81,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                         child: NumericTextFormField(
                           controller: controller.stockController,
                           labelText: 'Estoque',
+                          focusNode: numberFocusNode,
                           decimals: Settings.instance.quantityDecimals,
                           enabled: false,
                         ),
@@ -91,9 +91,9 @@ class _OrderItemPageState extends State<OrderItemPage> {
                         child: NumericTextFormField(
                           controller: controller.quantityController,
                           labelText: 'Quantidade',
+                          focusNode: numberFocusNode,
                           decimals: Settings.instance.quantityDecimals,
-                          validator: (value) =>
-                              controller.quantityValidator(value),
+                          validator: (value) => controller.quantityValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.quantityChanged(value);
@@ -116,6 +116,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                       Expanded(
                         child: NumericTextFormField(
                           controller: controller.tagPriceController,
+                          focusNode: numberFocusNode,
                           labelText: 'Preço de Tabela',
                           decimals: 4,
                           enabled: false,
@@ -126,12 +127,12 @@ class _OrderItemPageState extends State<OrderItemPage> {
                       Expanded(
                         child: NumericTextFormField(
                           controller: controller.salePriceController,
+                          focusNode: numberFocusNode,
                           enabled: controller.isDiscountAllowed,
                           labelText: 'Preço de Venda',
                           decimals: 4,
                           prefixText: 'R\$',
-                          validator: (value) =>
-                              controller.salePriceValidator(value),
+                          validator: (value) => controller.salePriceValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.salePriceChanged(context, value);
@@ -149,14 +150,13 @@ class _OrderItemPageState extends State<OrderItemPage> {
                         child: NumericTextFormField(
                           controller: controller.discountPercentageController,
                           enabled: controller.isDiscountAllowed,
+                          focusNode: numberFocusNode,
                           labelText: 'Desconto (%)',
                           decimals: 2,
-                          validator: (value) =>
-                              controller.discountPercentageValidator(value),
+                          validator: (value) => controller.discountPercentageValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
-                              controller.discountPercentageChanged(
-                                  context, value);
+                              controller.discountPercentageChanged(context, value);
                             });
                           },
                         ),
@@ -166,10 +166,10 @@ class _OrderItemPageState extends State<OrderItemPage> {
                         child: NumericTextFormField(
                           controller: controller.discountValueController,
                           enabled: controller.isDiscountAllowed,
+                          focusNode: numberFocusNode,
                           labelText: 'Desconto (R\$)',
                           decimals: 2,
-                          validator: (value) =>
-                              controller.discountValueValidator(value),
+                          validator: (value) => controller.discountValueValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.discountValueChanged(context, value);
@@ -205,11 +205,8 @@ class _OrderItemPageState extends State<OrderItemPage> {
                       ? Padding(
                           padding: const EdgeInsets.all(40.0),
                           child: InkWell(
-                            onTap: () => Navigator.pushNamed(
-                                context, '/product_photo',
-                                arguments: controller.urlImage1),
-                            child: Center(
-                                child: Image.network(controller.urlImage1)),
+                            onTap: () => Navigator.pushNamed(context, '/product_photo', arguments: controller.urlImage1),
+                            child: Center(child: Image.network(controller.urlImage1)),
                           ),
                         )
                       : Container(),
