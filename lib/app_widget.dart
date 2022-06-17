@@ -72,32 +72,64 @@ class AppWidget extends StatelessWidget {
         '/settings': (context) => SettingsPage(),
         '/info': (context) => InfoPage(),
         '/home': (context) => HomePage(),
-        '/price_list_search': (context) => PriceListSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as PriceListSearchArguments),
-        '/payment_term_search': (context) => PaymentTermSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as PaymentTermSearchArguments),
-        '/product_search': (context) => ProductSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>),
-        '/product_photo': (context) => ProductPhotoPage(link: ModalRoute.of(context)!.settings.arguments.toString()),
-        '/order_item': (context) => OrderItemPage(arguments: ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>),
-        '/order': (context) => OrderRegisterPage(arguments: ModalRoute.of(context)!.settings.arguments as OrderArguments),
-        '/finish_order': (context) => FinishOrderPage(arguments: ModalRoute.of(context)!.settings.arguments as FinishArguments),
-        '/customer_register': (context) => CustomerRegisterPage(customer: ModalRoute.of(context)!.settings.arguments as Customer?),
+        '/price_list_search': (context) => PriceListSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as PriceListSearchArguments),
+        '/payment_term_search': (context) => PaymentTermSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as PaymentTermSearchArguments),
+        '/product_search': (context) => ProductSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>),
+        '/product_photo': (context) => ProductPhotoPage(
+            link: ModalRoute.of(context)!.settings.arguments.toString()),
+        '/order_item': (context) => OrderItemPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>),
+        '/order': (context) => OrderRegisterPage(
+            arguments:
+                ModalRoute.of(context)!.settings.arguments as OrderArguments),
+        '/finish_order': (context) => FinishOrderPage(
+            arguments:
+                ModalRoute.of(context)!.settings.arguments as FinishArguments),
+        '/customer_register': (context) => CustomerRegisterPage(
+            customer: ModalRoute.of(context)!.settings.arguments as Customer?),
         '/orders': (context) => OrderSearchPage(),
-        '/sales': (context) => SalesPage(arguments: ModalRoute.of(context)!.settings.arguments as SalesArguments?),
-        '/sales_items': (context) => SalesItemsPage(arguments: ModalRoute.of(context)!.settings.arguments as SalesItemsArguments),
-        '/search_customer': (context) => CustomerSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as CustomerSearchArguments?),
-        '/search_company_unit': (context) => CompanyUnitSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as CompanyUnitSearchArguments?),
-        '/search_order_type': (context) => OrderTypeSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as OrderTypeSearchArguments?),
+        '/sales': (context) => SalesPage(
+            arguments:
+                ModalRoute.of(context)!.settings.arguments as SalesArguments?),
+        '/sales_items': (context) => SalesItemsPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as SalesItemsArguments),
+        '/search_customer': (context) => CustomerSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as CustomerSearchArguments?),
+        '/search_company_unit': (context) => CompanyUnitSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as CompanyUnitSearchArguments?),
+        '/search_order_type': (context) => OrderTypeSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as OrderTypeSearchArguments?),
         '/search_representative': (context) => RepresentativeSearchPage(),
         '/search_estate': (context) => EstateSearchPage(),
-        '/search_city': (context) => CitySearchPage(uf: ModalRoute.of(context)!.settings.arguments as String?),
+        '/search_city': (context) => CitySearchPage(
+            uf: ModalRoute.of(context)!.settings.arguments as String?),
         '/search_group': (context) => GroupSearchPage(),
         '/search_region': (context) => RegionSearchPage(),
-        '/search_product_brand': (context) => ProductBrandSearchPage(arguments: ModalRoute.of(context)!.settings.arguments as ProductBrandSearchArguments),
-        '/search_product_family': (context) => ProductFamilySearchPage(arguments: ModalRoute.of(context)!.settings.arguments as ProductFamilySearchArguments),
-        '/financials': (context) => FinancialsPage(arguments: ModalRoute.of(context)!.settings.arguments as FinancialArguments?),
+        '/search_product_brand': (context) => ProductBrandSearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as ProductBrandSearchArguments),
+        '/search_product_family': (context) => ProductFamilySearchPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as ProductFamilySearchArguments),
+        '/financials': (context) => FinancialsPage(
+            arguments: ModalRoute.of(context)!.settings.arguments
+                as FinancialArguments?),
         '/goals': (context) => GoalsPage(),
         '/analitics': (context) => AnaliticsPage(),
         '/take_photo': (context) => TakePhotoPage(),
-        '/photo_preview': (context) => PhotoPreviewPage(photoPath: ModalRoute.of(context)!.settings.arguments.toString()),
+        '/photo_preview': (context) => PhotoPreviewPage(
+            photoPath: ModalRoute.of(context)!.settings.arguments.toString()),
       },
     );
   }

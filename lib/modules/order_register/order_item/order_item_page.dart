@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bis/modules/order_register/order_item/order_item_controller.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/themes/app_colors.dart';
@@ -8,6 +10,8 @@ import 'package:bis/shared/widgets/numeric_text_form_field/numeric_text_form_fie
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../../../shared/widgets/keyboard_overlay/keyboard_overlay.dart';
 
 class OrderItemPage extends StatefulWidget {
   final Map<String, dynamic> arguments;
@@ -20,11 +24,29 @@ class OrderItemPage extends StatefulWidget {
 class _OrderItemPageState extends State<OrderItemPage> {
   late OrderItemController controller;
 
+  final numberFocusNode = FocusNode();
+
   @override
   void initState() {
+    if (Platform.isIOS) {
+      numberFocusNode.addListener(() {
+        if (numberFocusNode.hasFocus) {
+          KeyboardOverlay.showOverlay(context);
+        } else {
+          KeyboardOverlay.removeOverlay();
+        }
+      });
+    }
+
     controller = OrderItemController(widget.arguments);
     controller.updateTotal();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    numberFocusNode.dispose();
+    super.dispose();
   }
 
   @override
@@ -49,7 +71,8 @@ class _OrderItemPageState extends State<OrderItemPage> {
                     padding: const EdgeInsets.only(top: 8, bottom: 26),
                     child: Text(
                       '${controller.productId} - ${controller.name}',
-                      style: GoogleFonts.montserrat(fontSize: 16, color: AppColors.caribbeanGreen),
+                      style: GoogleFonts.montserrat(
+                          fontSize: 16, color: AppColors.caribbeanGreen),
                     ),
                   ),
                   Row(
@@ -69,7 +92,8 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           controller: controller.quantityController,
                           labelText: 'Quantidade',
                           decimals: Settings.instance.quantityDecimals,
-                          validator: (value) => controller.quantityValidator(value),
+                          validator: (value) =>
+                              controller.quantityValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.quantityChanged(value);
@@ -106,7 +130,8 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           labelText: 'Preço de Venda',
                           decimals: 4,
                           prefixText: 'R\$',
-                          validator: (value) => controller.salePriceValidator(value),
+                          validator: (value) =>
+                              controller.salePriceValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.salePriceChanged(context, value);
@@ -126,10 +151,12 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           enabled: controller.isDiscountAllowed,
                           labelText: 'Desconto (%)',
                           decimals: 2,
-                          validator: (value) => controller.discountPercentageValidator(value),
+                          validator: (value) =>
+                              controller.discountPercentageValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
-                              controller.discountPercentageChanged(context, value);
+                              controller.discountPercentageChanged(
+                                  context, value);
                             });
                           },
                         ),
@@ -141,7 +168,8 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           enabled: controller.isDiscountAllowed,
                           labelText: 'Desconto (R\$)',
                           decimals: 2,
-                          validator: (value) => controller.discountValueValidator(value),
+                          validator: (value) =>
+                              controller.discountValueValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.discountValueChanged(context, value);
@@ -177,8 +205,11 @@ class _OrderItemPageState extends State<OrderItemPage> {
                       ? Padding(
                           padding: const EdgeInsets.all(40.0),
                           child: InkWell(
-                            onTap: () => Navigator.pushNamed(context, '/product_photo', arguments: controller.urlImage1),
-                            child: Center(child: Image.network(controller.urlImage1)),
+                            onTap: () => Navigator.pushNamed(
+                                context, '/product_photo',
+                                arguments: controller.urlImage1),
+                            child: Center(
+                                child: Image.network(controller.urlImage1)),
                           ),
                         )
                       : Container(),

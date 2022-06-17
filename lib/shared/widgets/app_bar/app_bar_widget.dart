@@ -95,9 +95,15 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
                     visible: showBackButton ?? true,
                     replacement: SizedBox(height: 48, width: 10),
                     child: IconButton(
-                        onPressed: () => onWillPop == true ? Navigator.maybePop(context) : (onBack == null ? Navigator.pop(context) : onBack),
+                        onPressed: () => onWillPop == true
+                            ? Navigator.maybePop(context)
+                            : (onBack == null
+                                ? Navigator.pop(context)
+                                : onBack),
                         icon: Icon(
-                          Platform.isIOS ? Icons.arrow_back_ios_new : Icons.arrow_back,
+                          Platform.isIOS
+                              ? Icons.arrow_back_ios_new
+                              : Icons.arrow_back,
                           color: Colors.white,
                         )),
                   ),

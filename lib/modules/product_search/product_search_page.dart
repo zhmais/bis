@@ -12,7 +12,8 @@ import 'package:flutter/material.dart';
 
 class ProductSearchPage extends StatefulWidget {
   final Map<String, dynamic> arguments;
-  const ProductSearchPage({Key? key, required this.arguments}) : super(key: key);
+  const ProductSearchPage({Key? key, required this.arguments})
+      : super(key: key);
 
   @override
   _ProductSearchPageState createState() => _ProductSearchPageState();
@@ -36,119 +37,121 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBarWidget(title: 'Produtos'),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: TextField(
-                controller: controller.queryController,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (value) async {
-                  await controller.query();
-                  setState(() {});
-                },
-                decoration: InputDecoration(hintText: 'Id ou nome'),
-              ),
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBarWidget(title: 'Produtos'),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              controller: controller.queryController,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (value) async {
+                await controller.query();
+                setState(() {});
+              },
+              decoration: InputDecoration(hintText: 'Id ou nome'),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        GestureDetector(
-                          onTap: () async {
-                            await controller.searchBrand(context);
-                            setState(() {});
-                          },
-                          child: TextField(
-                            controller: controller.brandController,
-                            enabled: false,
-                            decoration: InputDecoration(
-                              labelText: 'Marca',
-                              floatingLabelBehavior: FloatingLabelBehavior.always,
-                            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      GestureDetector(
+                        onTap: () async {
+                          await controller.searchBrand(context);
+                          setState(() {});
+                        },
+                        child: TextField(
+                          controller: controller.brandController,
+                          enabled: false,
+                          decoration: InputDecoration(
+                            labelText: 'Marca',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
                           ),
                         ),
-                        IconButton(
-                          onPressed: () => controller.clearBrand(),
-                          icon: AppIcons.clearSearch,
-                        )
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        GestureDetector(
-                          onTap: () async {
-                            await controller.searchFamily(context);
-                            setState(() {});
-                          },
-                          child: TextField(
-                            controller: controller.familyController,
-                            enabled: false,
-                            decoration: InputDecoration(
-                              labelText: 'Família',
-                              floatingLabelBehavior: FloatingLabelBehavior.always,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => controller.clearFamily(),
-                          icon: AppIcons.clearSearch,
-                        )
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 8),
-            StreamBuilder<List<Product>?>(
-                stream: controller.stream,
-                builder: (context, snapshot) {
-                  if (snapshot.hasData) {
-                    return Expanded(
-                      child: snapshot.data?.isNotEmpty ?? false
-                          ? ListView.separated(
-                              itemCount: snapshot.data?.length ?? 0,
-                              separatorBuilder: (_, __) => Divider(),
-                              itemBuilder: (context, index) {
-                                final e = snapshot.data?[index] as Product;
-                                return ProductListTile(
-                                  product: e,
-                                  onTap: () => controller.select(context, e),
-                                  onLongPress: () => Navigator.pushNamed(context, '/product_photo', arguments: e.urlImage1),
-                                );
-                              },
-                            )
-                          : Center(
-                              child: Text(
-                                'Nenhum produto encontrado',
-                                style: TextStyles.emptyListText,
-                              ),
-                            ),
-                    );
-                  } else {
-                    return Expanded(
-                      child: Center(
-                        child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
                       ),
-                    );
-                  }
-                })
-          ],
-        ),
+                      IconButton(
+                        onPressed: () => controller.clearBrand(),
+                        icon: AppIcons.clearSearch,
+                      )
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      GestureDetector(
+                        onTap: () async {
+                          await controller.searchFamily(context);
+                          setState(() {});
+                        },
+                        child: TextField(
+                          controller: controller.familyController,
+                          enabled: false,
+                          decoration: InputDecoration(
+                            labelText: 'Família',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => controller.clearFamily(),
+                        icon: AppIcons.clearSearch,
+                      )
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 8),
+          StreamBuilder<List<Product>?>(
+              stream: controller.stream,
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  return Expanded(
+                    child: snapshot.data?.isNotEmpty ?? false
+                        ? ListView.separated(
+                            itemCount: snapshot.data?.length ?? 0,
+                            separatorBuilder: (_, __) => Divider(),
+                            itemBuilder: (context, index) {
+                              final e = snapshot.data?[index] as Product;
+                              return ProductListTile(
+                                product: e,
+                                onTap: () => controller.select(context, e),
+                                onLongPress: () => Navigator.pushNamed(
+                                    context, '/product_photo',
+                                    arguments: e.urlImage1),
+                              );
+                            },
+                          )
+                        : Center(
+                            child: Text(
+                              'Nenhum produto encontrado',
+                              style: TextStyles.emptyListText,
+                            ),
+                          ),
+                  );
+                } else {
+                  return Expanded(
+                    child: Center(
+                      child: Platform.isIOS
+                          ? CupertinoActivityIndicator()
+                          : CircularProgressIndicator(),
+                    ),
+                  );
+                }
+              })
+        ],
       ),
     );
   }

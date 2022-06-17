@@ -76,11 +76,16 @@ class _PriceListSearchPageState extends State<PriceListSearchPage> {
                           },
                         )
                       : Center(
-                          child: Text('Nenhuma tabela de preço encontrada', style: TextStyles.emptyListText),
+                          child: Text('Nenhuma tabela de preço encontrada',
+                              style: TextStyles.emptyListText),
                         ),
                 );
               } else {
-                return Expanded(child: Center(child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator()));
+                return Expanded(
+                    child: Center(
+                        child: Platform.isIOS
+                            ? CupertinoActivityIndicator()
+                            : CircularProgressIndicator()));
               }
             },
           ),
