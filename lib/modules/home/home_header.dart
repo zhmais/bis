@@ -35,62 +35,63 @@ class HomeHeader extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/images/app_icon_splash.png',
-                              height: 48,
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'BIS',
-                                    style: GoogleFonts.montserrat(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w300,
-                                      letterSpacing: 8.5,
-                                    ),
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/images/app_icon_splash.png',
+                            height: 48,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'BIS',
+                                  style: GoogleFonts.montserrat(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w300,
+                                    letterSpacing: 8.5,
                                   ),
-                                  Text(
-                                    'SISTEMAS',
-                                    style: GoogleFonts.montserrat(
-                                      color: Colors.white,
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.w300,
-                                      letterSpacing: 0.5,
-                                    ),
+                                ),
+                                Text(
+                                  'SISTEMAS',
+                                  style: GoogleFonts.montserrat(
+                                    color: Colors.white,
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.w300,
+                                    letterSpacing: 0.5,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            IconButton(
-                              onPressed: () => controller.info(this.context),
-                              icon: Icon(
-                                Icons.info_rounded,
-                                color: Colors.white,
-                              ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: () => controller.info(this.context),
+                            icon: Icon(
+                              Icons.info_rounded,
+                              color: Colors.white,
                             ),
-                            IconButton(
-                              onPressed: () => controller.logout(this.context),
-                              icon: Icon(
-                                Icons.logout_rounded,
-                                color: Colors.white,
-                              ),
+                          ),
+                          IconButton(
+                            onPressed: () => controller.logout(this.context),
+                            icon: Icon(
+                              Icons.logout_rounded,
+                              color: Colors.white,
                             ),
-                          ],
-                        ),
-                      ]),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
