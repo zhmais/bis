@@ -39,18 +39,21 @@ class _EstateSearchPageState extends State<EstateSearchPage> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-            child: Stack(alignment: Alignment.bottomRight, children: [
-              TextField(
-                controller: controller.queryController,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(hintText: 'UF ou nome'),
-                onSubmitted: (value) => controller.query(query: value),
-              ),
-              IconButton(
-                onPressed: () => controller.clearSearch(),
-                icon: AppIcons.clearSearch,
-              )
-            ]),
+            child: Stack(
+              alignment: Alignment.bottomRight,
+              children: [
+                TextField(
+                  controller: controller.queryController,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(hintText: 'UF ou nome'),
+                  onSubmitted: (value) => controller.query(query: value),
+                ),
+                IconButton(
+                  onPressed: () => controller.clearSearch(),
+                  icon: AppIcons.clearSearch,
+                )
+              ],
+            ),
           ),
           Expanded(
             child: StreamBuilder<List<Estate>?>(
