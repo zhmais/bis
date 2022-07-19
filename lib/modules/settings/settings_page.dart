@@ -67,6 +67,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     TextFormField(
                       controller: controller.portController,
+                      focusNode: portFocusNode,
                       style: TextStyles.input,
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.done,

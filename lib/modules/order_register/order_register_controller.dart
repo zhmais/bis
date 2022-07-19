@@ -162,8 +162,8 @@ class OrderRegisterController {
   }
 
   Future<void> addItem(BuildContext context) async {
-    final brands = await ProductBrandRepository.instance.findByCompanyUnitId(companyUnit.id);
-    final families = await ProductFamilyRepository.instance.findByCompanyUnitId(companyUnit.id);
+    final brands = await ProductBrandRepository.instance.findByCompanyUnitId();
+    final families = await ProductFamilyRepository.instance.findByCompanyUnitId();
 
     final arguments = {
       'orderId': order.id,

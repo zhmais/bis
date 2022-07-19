@@ -12,15 +12,16 @@ class Schema {
     "CREATE TABLE 'order_item' (id INTEGER PRIMARY KEY, orderId INTEGER, productId INTEGER, productName TEXT, brandName TEXT, familyName TEXT, quantity REAL, tagPrice REAL, discountValue REAL, salePrice REAL);",
     "CREATE TABLE 'payment_term' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, paymentTermId INTEGER, name TEXT, discountPercentage REAL, mediumTerm INTEGER, maximumDiscountPercentage REAL);",
     "CREATE TABLE 'price_list' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, priceListId INTEGER, representativeId INTEGER, name TEXT, code INTEGER);",
-    "CREATE TABLE 'product' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, priceListId INTEGER, productId INTEGER, name TEXT, brandName TEXT, familyName TEXT, stock REAL, tagPrice REAL, discountValue REAL, discountPercentage REAL, maximumDiscountPercentage REAL, minimumPrice REAL);",
-    "CREATE TABLE 'product_brand' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, productBrandId INTEGER, name TEXT);",
-    "CREATE TABLE 'product_family' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, productFamilyId INTEGER, name TEXT);",
+    "CREATE TABLE 'product' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, priceListId INTEGER, productId INTEGER, name TEXT, brandName TEXT, familyName TEXT, stock REAL, tagPrice REAL, discountValue REAL, discountPercentage REAL, maximumDiscountPercentage REAL, minimumPrice REAL, urlImage1 TEXT);",
+    "CREATE TABLE 'product_brand' (id INTEGER PRIMARY KEY, productBrandId INTEGER, name TEXT);",
+    "CREATE TABLE 'product_family' (id INTEGER PRIMARY KEY, productFamilyId INTEGER, name TEXT);",
     "CREATE TABLE 'region' (id INTEGER PRIMARY KEY, name TEXT);",
+    "CREATE TABLE 'representatives' (id INTEGER PRIMARY KEY, name TEXT);",
     "CREATE TABLE 'settings' (host TEXT, port TEXT);",
   ];
 
   static final List<String> migrationScripts = [
-    "CREATE TABLE 'representatives' (id INTEGER PRIMARY KEY, name TEXT);",
-    "ALTER TABLE 'product' ADD urlImage1 TEXT",
+    "ALTER TABLE 'order' ADD customerOrderId TEXT",
+    "ALTER TABLE 'order' ADD noteInvoice TEXT",
   ];
 }

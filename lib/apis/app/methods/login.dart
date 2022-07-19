@@ -7,12 +7,16 @@ class Login {
     final url = '${api.host}${api.port}/bis_painel/api/login';
     final uri = Uri.parse(url);
 
+    final header = {
+      'Content-Type': 'application/json',
+    };
+
     final data = {
       'id_rep': user,
       'senha': password,
     };
 
-    final response = await http.post(uri, body: jsonEncode(data)).timeout(api.timeout).catchError((e) {
+    final response = await http.post(uri, headers: header, body: jsonEncode(data)).timeout(api.timeout).catchError((e) {
       throw e;
     });
 

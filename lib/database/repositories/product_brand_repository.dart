@@ -13,20 +13,20 @@ class ProductBrandRepository {
     return queryResult.isNotEmpty ? queryResult.map((e) => ProductBrand.fromMap(e)).toList() : [];
   }
 
-  Future<List<ProductBrand>> query(int companyUnitId, String? query) async {
+  Future<List<ProductBrand>> query(String? query) async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(
       tableName,
-      where: 'companyUnitId = ? AND (id LIKE ? OR name LIKE ?)',
-      whereArgs: [companyUnitId, '%${query ?? ''}%', '%${query ?? ''}%'],
+      where: '(id LIKE ? OR name LIKE ?)',
+      whereArgs: ['%${query ?? ''}%', '%${query ?? ''}%'],
       orderBy: 'name',
     );
     return queryResult.isNotEmpty ? queryResult.map((e) => ProductBrand.fromMap(e)).toList() : [];
   }
 
-  Future<List<ProductBrand>> findByCompanyUnitId(int companyUnitId) async {
+  Future<List<ProductBrand>> findByCompanyUnitId() async {
     final db = await DBProvider.instance.database;
-    var queryResult = await db.query(tableName, where: 'companyUnitId = ?', whereArgs: [companyUnitId], orderBy: 'name');
+    var queryResult = await db.query(tableName, orderBy: 'name');
     return queryResult.isNotEmpty ? queryResult.map((e) => ProductBrand.fromMap(e)).toList() : [];
   }
 
@@ -36,15 +36,13 @@ class ProductBrandRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
 
-      batch.delete(tableName,
-          where: 'companyUnitId NOT IN (${productBrands.map((e) => '\'${e.companyUnitId}\'').toSet().join(', ')}) '
-              'AND productBrandId NOT IN (${productBrands.map((e) => '\'${e.productBrandId}\'').toSet().join(', ')})');
+      batch.delete(tableName, where: 'productBrandId NOT IN (${productBrands.map((e) => '\'${e.productBrandId}\'').toSet().join(', ')})');
 
       for (final pb in productBrands) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, productBrandId, name) '
-            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND productBrandId = ?), ?, ?, ?);',
-            [pb.companyUnitId, pb.productBrandId, pb.companyUnitId, pb.productBrandId, pb.name]);
+            'INSERT OR REPLACE INTO $tableName (id, productBrandId, name) '
+            'VALUES ((SELECT id FROM $tableName WHERE productBrandId = ?), ?, ?);',
+            [pb.productBrandId, pb.productBrandId, pb.name]);
       }
       await batch.commit(noResult: true);
     });

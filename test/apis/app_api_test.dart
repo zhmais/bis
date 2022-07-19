@@ -8,8 +8,7 @@ void main() {
       host: 'http://natuflores.minhaempresa.tv',
       port: '8082',
       representativeId: 25,
-      token:
-          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiIyNSJ9.-fusLToYqwEW6zMU_3iMTThY3vLz6mqfws2QxKPIG3A',
+      token: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiIyNSJ9.-fusLToYqwEW6zMU_3iMTThY3vLz6mqfws2QxKPIG3A',
     );
   }
 
@@ -63,7 +62,7 @@ void main() {
 
   test('GET Produtos', () async {
     mockSettings();
-    var response = await AppApi.instance.getProducts(companyUnitId: 1);
+    var response = await AppApi.instance.getProducts();
     expect(response, isNotEmpty);
   });
 
@@ -106,24 +105,7 @@ void main() {
 
   test('POST Cliente', () async {
     mockSettings();
-    final data = {
-      "nome": "teste Marcos",
-      "nome_fantasia": "teste Marcos",
-      "cnpj_cpf": "01002495156",
-      "insc_estadual": "123",
-      "fone": "62999443232",
-      "email": "marcos@mail.com",
-      "cep": "74650360",
-      "logradouro": "rua r",
-      "numero": "SN",
-      "complemento": "compl",
-      "bairro": "setor",
-      "id_municipio": 4,
-      "id_grupo": 72,
-      "id_regiao": 6,
-      "observacao": "obs",
-      "id_rep": 5
-    };
+    final data = {"nome": "teste Marcos", "nome_fantasia": "teste Marcos", "cnpj_cpf": "01002495156", "insc_estadual": "123", "fone": "62999443232", "email": "marcos@mail.com", "cep": "74650360", "logradouro": "rua r", "numero": "SN", "complemento": "compl", "bairro": "setor", "id_municipio": 4, "id_grupo": 72, "id_regiao": 6, "observacao": "obs", "id_rep": 5};
 
     var response = await AppApi.instance.postCustomer(data);
     expect(response, greaterThanOrEqualTo(1));
@@ -132,8 +114,7 @@ void main() {
   test('EPOCH time', () async {
     final now = DateTime.now();
     final nowMillisecondsEpoch = now.millisecondsSinceEpoch;
-    final nowFromEpoch =
-        DateTime.fromMillisecondsSinceEpoch(nowMillisecondsEpoch);
+    final nowFromEpoch = DateTime.fromMillisecondsSinceEpoch(nowMillisecondsEpoch);
 
     expect(nowFromEpoch, equals(now));
   });

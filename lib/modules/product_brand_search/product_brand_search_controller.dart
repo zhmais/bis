@@ -16,7 +16,7 @@ class ProductBrandSearchController {
 
   void query({String? query}) async {
     _streamController.sink.add(null);
-    final result = await ProductBrandRepository.instance.query(companyUnitId, query);
+    final result = await ProductBrandRepository.instance.query(query);
     _streamController.sink.add(result);
   }
 

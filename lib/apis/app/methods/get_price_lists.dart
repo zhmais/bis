@@ -3,27 +3,19 @@ import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart' as http;
 
 class GetPriceLists {
-  static Future<List<GetPriceListResponse>> execute(
-      {required AppApi api, int? companyUnitId, int? customerId}) async {
-    final url =
-        '${api.host}${api.port}/bis_painel/api/tabelas?id_rep=${api.representativeId}&unidade=${companyUnitId ?? ''}&id_cliente=${customerId ?? ''}';
+  static Future<List<GetPriceListResponse>> execute({required AppApi api}) async {
+    final url = '${api.host}${api.port}/bis_painel/api/tabelas?id_rep=${AppApi.instance.representativeId}';
     final uri = Uri.parse(url);
 
-    final response = await http
-        .get(uri, headers: {'token': api.token})
-        .timeout(api.timeout)
-        .catchError((e) {
+    final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {
           throw e;
         });
 
     if (response.statusCode != 200) {
-      throw Exception(
-          'GET /tabelas units call failed (${response.statusCode}): ${response.body}');
+      throw Exception('GET /tabelas units call failed (${response.statusCode}): ${response.body}');
     }
 
-    return (jsonDecode(response.body) as List<dynamic>)
-        .map((e) => GetPriceListResponse.fromJson(e))
-        .toList();
+    return (jsonDecode(response.body) as List<dynamic>).map((e) => GetPriceListResponse.fromJson(e)).toList();
   }
 }
 

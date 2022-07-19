@@ -287,7 +287,7 @@ class CacheController {
 
       List<GetProductResponse> products = [];
       for (final unit in companyUnits) {
-        products = await AppApi.instance.getProducts(companyUnitId: unit.id);
+        products = await AppApi.instance.getProducts();
         print('PRODUCTS TRYING >> ${products.length} for company unit ${unit.id}');
         await ProductRepository.instance.batchInsertNewData(products);
         print('PRODUCTS TRYING DONE >> ${products.length} for company unit ${unit.id}');

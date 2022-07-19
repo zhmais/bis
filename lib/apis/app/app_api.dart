@@ -30,78 +30,122 @@ class AppApi {
   AppApi._();
   static final AppApi instance = AppApi._();
 
-  // Login
-  Future<LoginResponse> login(String user, String password) async => await Login.execute(this, user, password);
+  /*
+  |--------------------------------------------------------------------------
+  | Login
+  |--------------------------------------------------------------------------
+  */
+  Future<LoginResponse> login(String user, String password) async {
+    return await Login.execute(this, user, password);
+  }
 
-  // Regiões
-  Future<List<GetRegionResponse>> getRegions() async => await Regions.execute(api: this);
+  /*
+  |--------------------------------------------------------------------------
+  | Empresas
+  |--------------------------------------------------------------------------
+  */
+  Future<List<GetCompanyUnitResponse>> getCompanyUnits() async {
+    return await GetCompanyUnits.execute(api: this);
+  }
 
-  // Grupos
-  Future<List<GetGroupResponse>> getGroups() async => await Groups.execute(api: this);
+  /*
+  |--------------------------------------------------------------------------
+  | Clientes
+  |--------------------------------------------------------------------------
+  */
+  Future<List<GetCustomerResponse>> getCustomers() async {
+    return await GetCustomers.execute(api: this);
+  }
 
-  // Estados
-  Future<List<GetEstateResponse>> getEstates() async => await Estates.execute(api: this);
+  Future<List<GetEstateResponse>> getEstates() async {
+    return await Estates.execute(api: this);
+  }
 
-  // Municipios
-  Future<List<GetCityResponse>> getCities({String? uf}) async => await GetCities.execute(api: this, uf: uf);
+  Future<List<GetCityResponse>> getCities({String? uf}) async {
+    return await GetCities.execute(api: this, uf: uf);
+  }
 
-  // Unidades
-  Future<List<GetCompanyUnitResponse>> getCompanyUnits({int? companyUnitId}) async => await GetCompanyUnits.execute(api: this);
+  Future<List<GetGroupResponse>> getGroups() async {
+    return await Groups.execute(api: this);
+  }
 
-  // Famílias
-  Future<List<GetProductFamilyResponse>> getProductFamilies({int? companyUnit}) async => await GetProductFamilies.execute(api: this, companyUnitId: companyUnit);
+  Future<List<GetRegionResponse>> getRegions() async {
+    return await Regions.execute(api: this);
+  }
 
-  // Marcas
-  Future<List<GetProductBrandResponse>> getProductBrands({int? companyUnitId}) async => await GetProductBrands.execute(api: this, companyUnitId: companyUnitId);
+  Future<List<GetPaymentTermResponse>> getPaymentTerms() async {
+    return await GetPaymentTerms.execute(api: this);
+  }
 
-  // Tabelas de preço
-  Future<List<GetPriceListResponse>> getPriceLists({int? companyUnitId, int? customerId}) async => await GetPriceLists.execute(api: this, companyUnitId: companyUnitId, customerId: customerId);
+  Future<GetCustomerPaymentTermResponse> getCustomerPaymentTerms() async {
+    return await GetCustomerPaymentTerm.execute(api: this);
+  }
 
-  Future<GetCustomerPriceListResponse> getCustomerPriceList({int? companyUnitId}) async => await GetCustomerPriceList.execute(api: this, companyUnitId: companyUnitId);
+  /*
+  |--------------------------------------------------------------------------
+  | Produtos
+  |--------------------------------------------------------------------------
+  */
+  Future<List<GetProductResponse>> getProducts() async {
+    return await GetProducts.execute(api: this);
+  }
 
-  // Condições de pagamento
-  Future<List<GetPaymentTermResponse>> getPaymentTerms({int? companyUnitId, int? customerId}) async => await GetPaymentTerms.execute(api: this, companyUnitId: companyUnitId, customerId: customerId);
+  Future<List<GetProductBrandResponse>> getProductBrands() async {
+    return await GetProductBrands.execute(api: this);
+  }
 
-  Future<GetCustomerPaymentTermResponse> getCustomerPaymentTerms({int? companyUnitId, int? customerId}) async => await GetCustomerPaymentTerm.execute(api: this, companyUnitId: companyUnitId);
+  Future<List<GetProductFamilyResponse>> getProductFamilies() async {
+    return await GetProductFamilies.execute(api: this);
+  }
 
-  // Produtos
-  Future<List<GetProductResponse>> getProducts({int? companyUnitId, int? priceListId}) async => await GetProducts.execute(api: this, companyUnitId: companyUnitId, priceListId: priceListId);
+  Future<List<GetPriceListResponse>> getPriceLists() async {
+    return await GetPriceLists.execute(api: this);
+  }
 
-  // Clientes
-  Future<List<GetCustomerResponse>> getCustomers() async => await GetCustomers.execute(api: this);
+  Future<GetCustomerPriceListResponse> getCustomerPriceList() async {
+    return await GetCustomerPriceList.execute(api: this);
+  }
 
-  Future<PostCustomerResponse> postCustomer(Map data) async => await PostCustomer.execute(this, data);
-
-  // Pedidos
-  Future<PostOrderResponse> postOrder(Map data) async => await PostOrder.execute(this, data);
-
-  //Imagens
-  Future<PostImageResponse> sendImage(BuildContext context, String idCustomer, String fileName, String filePath) async => await PostImage.execute(context, this, idCustomer, fileName, filePath);
-
-  //Vendas
+  /*
+  |--------------------------------------------------------------------------
+  | Pedidos
+  |--------------------------------------------------------------------------
+  */
   Future<GetOrderResponse> getOrders({required int? companyUnitId, required int? customerId, required String? type, required int? representativeId, required DateTime? initDate, required DateTime? finalDate}) async {
     return await GetOrders.execute(this, companyUnitId, customerId, type, representativeId, initDate, finalDate);
   }
 
-  //Vendas Itens
   Future<GetOrderItemsResponse> getOrdersItems({required int companyUnitId, required int numPedido}) async {
     return await GetOrdersItems.execute(this, companyUnitId, numPedido);
   }
 
-  //Titulos
+  /*
+  |--------------------------------------------------------------------------
+  | Outros
+  |--------------------------------------------------------------------------
+  */
   Future<GetFinancialResponse> getFinancials({required int? companyUnitId, required int? customerId, required DateTime? initDate, required DateTime? finalDate}) async {
     return await GetFinancials.execute(this, companyUnitId, customerId, initDate, finalDate);
   }
 
-  //Metas
   Future<GetGoalslResponse> getGoals({required DateTime? initDate, required DateTime? finalDate, required int? representative}) async {
     return await GetGoals.execute(this, initDate, finalDate, representative);
   }
 
-  //Metas
   Future<GetAnaliticsResponse> getAnalitics({required DateTime? initDate, required DateTime? finalDate, int? representative}) async {
     return await GetAnalitics.execute(this, initDate, finalDate, representative);
   }
+
+  /*
+  |--------------------------------------------------------------------------
+  | Grava ERP
+  |--------------------------------------------------------------------------
+  */
+  Future<PostCustomerResponse> postCustomer(Map data) async => await PostCustomer.execute(this, data);
+
+  Future<PostOrderResponse> postOrder(Map data) async => await PostOrder.execute(this, data);
+
+  Future<PostImageResponse> sendImage(BuildContext context, String idCustomer, String fileName, String filePath) async => await PostImage.execute(context, this, idCustomer, fileName, filePath);
 
   int get representativeId => Settings.instance.representativeId!;
   String get token => Settings.instance.token;

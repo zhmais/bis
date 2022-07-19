@@ -3,27 +3,19 @@ import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart' as http;
 
 class GetCustomers {
-  static Future<List<GetCustomerResponse>> execute(
-      {required AppApi api}) async {
-    final url =
-        '${api.host}${api.port}/bis_painel/api/clientes?id_rep=${api.representativeId}';
+  static Future<List<GetCustomerResponse>> execute({required AppApi api}) async {
+    final url = '${api.host}${api.port}/bis_painel/api/clientes?id_rep=${api.representativeId}';
     final uri = Uri.parse(url);
 
-    final response = await http
-        .get(uri, headers: {'token': api.token})
-        .timeout(api.timeout)
-        .catchError((e) {
+    final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {
           throw e;
         });
 
     if (response.statusCode != 200) {
-      throw Exception(
-          'GET /clientes call failed (${response.statusCode}): ${response.body}');
+      throw Exception('GET /clientes call failed (${response.statusCode}): ${response.body}');
     }
 
-    return (jsonDecode(response.body) as List<dynamic>)
-        .map((e) => GetCustomerResponse.fromJson(e))
-        .toList();
+    return (jsonDecode(response.body) as List<dynamic>).map((e) => GetCustomerResponse.fromJson(e)).toList();
   }
 }
 
@@ -93,8 +85,7 @@ class GetCustomerResponse {
       addressComplement: json['complemento'] as String?,
       neighborhood: json['bairro'].toString().trim(),
       note: json['observacao'] as String?,
-      priceListCode:
-          json['id_tabela'] == null ? 0 : int.tryParse(json['id_tabela']) ?? 0,
+      priceListCode: json['id_tabela'] == null ? 0 : int.tryParse(json['id_tabela']) ?? 0,
     );
   }
 }

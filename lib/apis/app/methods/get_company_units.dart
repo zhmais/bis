@@ -3,26 +3,19 @@ import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/app_api.dart';
 
 class GetCompanyUnits {
-  static Future<List<GetCompanyUnitResponse>> execute(
-      {required AppApi api}) async {
-    final url = '${api.host}${api.port}/bis_painel/api/unidades';
+  static Future<List<GetCompanyUnitResponse>> execute({required AppApi api}) async {
+    final url = '${api.host}${api.port}/bis_painel/api/empresas';
     final uri = Uri.parse(url);
 
-    final response = await http
-        .get(uri, headers: {'token': api.token})
-        .timeout(api.timeout)
-        .catchError((e) {
+    final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {
           throw e;
         });
 
     if (response.statusCode != 200) {
-      throw Exception(
-          'GET /unidades call failed (${response.statusCode}): ${response.body}');
+      throw Exception('GET /unidades call failed (${response.statusCode}): ${response.body}');
     }
 
-    return (jsonDecode(response.body) as List<dynamic>)
-        .map((e) => GetCompanyUnitResponse.fromJson(e))
-        .toList();
+    return (jsonDecode(response.body) as List<dynamic>).map((e) => GetCompanyUnitResponse.fromJson(e)).toList();
   }
 }
 
@@ -40,7 +33,7 @@ class GetCompanyUnitResponse {
 
   factory GetCompanyUnitResponse.fromJson(Map<String, dynamic> json) {
     return GetCompanyUnitResponse(
-      id: int.parse(json['id_unidade']),
+      id: int.parse(json['id_empresa']),
       socialName: json['razao_social'].toString().trim(),
       fantasyName: json['nome_fantasia'].toString().trim(),
       document: json['cnpj'],

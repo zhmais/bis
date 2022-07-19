@@ -142,11 +142,15 @@ class CustomerRegisterController {
     cityController.text = city?.name ?? '';
 
     //Estados
-    estate = estates.singleWhere((element) => element.uf == city!.uf);
-    estateController.text = estate?.name ?? '';
+    if (city != null) {
+      estate = estates.singleWhere((element) => element.uf == city!.uf);
+      estateController.text = estate?.name ?? '';
+    }
 
     //Cidades
-    cities = await CityRepository.instance.findByUf(estate!.uf);
+    if (estate != null) {
+      cities = await CityRepository.instance.findByUf(estate!.uf);
+    }
 
     //Grupos
     try {

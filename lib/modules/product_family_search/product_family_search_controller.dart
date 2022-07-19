@@ -16,8 +16,7 @@ class ProdcutFamilySearchController {
 
   void query({String? query}) async {
     _streamController.sink.add(null);
-    final result =
-        await ProductFamilyRepository.instance.query(companyUnitId, query);
+    final result = await ProductFamilyRepository.instance.query(query);
     _streamController.sink.add(result);
   }
 

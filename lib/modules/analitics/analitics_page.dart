@@ -9,6 +9,7 @@ import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'analitics_controller.dart';
 import 'package:charts_flutter/flutter.dart' as charts;
 
@@ -243,7 +244,7 @@ class _AnaliticsPageState extends State<AnaliticsPage> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text('Período', style: TextStyle(fontSize: 12, color: AppColors.heading)),
-                                    Text('Primário', style: TextStyles.inputTitle),
+                                    Text('Primário', style: GoogleFonts.lexendDeca(fontSize: 16, color: Colors.blue)),
                                   ],
                                 ),
                               ),
@@ -284,7 +285,7 @@ class _AnaliticsPageState extends State<AnaliticsPage> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text('Período', style: TextStyle(fontSize: 12, color: AppColors.heading)),
-                                    Text('Comparativo', style: TextStyles.inputTitle),
+                                    Text('Comparativo', style: GoogleFonts.lexendDeca(fontSize: 16, color: Colors.red)),
                                   ],
                                 ),
                               ),

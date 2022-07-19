@@ -3,8 +3,8 @@ import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart' as http;
 
 class GetProducts {
-  static Future<List<GetProductResponse>> execute({required AppApi api, int? companyUnitId, int? priceListId}) async {
-    final url = '${api.host}${api.port}/bis_painel/api/produtos?unidade=${companyUnitId ?? ''}&id_table=${priceListId ?? ''}';
+  static Future<List<GetProductResponse>> execute({required AppApi api}) async {
+    final url = '${api.host}${api.port}/bis_painel/api/produtos?id_rep=${AppApi.instance.representativeId}';
     final uri = Uri.parse(url);
 
     final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {

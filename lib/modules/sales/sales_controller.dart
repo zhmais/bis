@@ -67,6 +67,7 @@ class SalesController {
       initDate = arguments.dateInitial;
       initDateController.text = DateFormat('dd/MM/yyyy').format(initDate ?? now);
     } else {
+      initDate = DateTime.parse(date);
       initDateController.text = DateFormat('dd/MM/yyyy').format(now);
     }
 

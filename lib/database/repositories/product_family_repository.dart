@@ -13,20 +13,20 @@ class ProductFamilyRepository {
     return queryResult.isNotEmpty ? queryResult.map((e) => ProductFamily.fromMap(e)).toList() : [];
   }
 
-  Future<List<ProductFamily>> query(int companyUnitId, String? query) async {
+  Future<List<ProductFamily>> query(String? query) async {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(
       tableName,
-      where: 'companyUnitId = ? AND (name LIKE ? OR id LIKE ?)',
-      whereArgs: [companyUnitId, '%${query ?? ''}%', '${query ?? ''}%'],
+      where: '(name LIKE ? OR id LIKE ?)',
+      whereArgs: ['%${query ?? ''}%', '${query ?? ''}%'],
       orderBy: 'name',
     );
     return queryResult.isNotEmpty ? queryResult.map((e) => ProductFamily.fromMap(e)).toList() : [];
   }
 
-  Future<List<ProductFamily>> findByCompanyUnitId(int companyUnitId) async {
+  Future<List<ProductFamily>> findByCompanyUnitId() async {
     final db = await DBProvider.instance.database;
-    var queryResult = await db.query(tableName, where: 'companyUnitId = ?', whereArgs: [companyUnitId], orderBy: 'name');
+    var queryResult = await db.query(tableName, orderBy: 'name');
     return queryResult.isNotEmpty ? queryResult.map((e) => ProductFamily.fromMap(e)).toList() : [];
   }
 
@@ -36,15 +36,13 @@ class ProductFamilyRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
 
-      batch.delete(tableName,
-          where: 'companyUnitId NOT IN (${productFamilies.map((e) => '\'${e.companyUnitId}\'').toSet().join(', ')}) '
-              'AND productFamilyId NOT IN (${productFamilies.map((e) => '\'${e.productFamilyId}\'').toSet().join(', ')})');
+      batch.delete(tableName, where: 'productFamilyId NOT IN (${productFamilies.map((e) => '\'${e.productFamilyId}\'').toSet().join(', ')})');
 
       for (final pf in productFamilies) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, productFamilyId, name) '
-            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND productFamilyId = ?), ?, ?, ?);',
-            [pf.companyUnitId, pf.productFamilyId, pf.companyUnitId, pf.productFamilyId, pf.name]);
+            'INSERT OR REPLACE INTO $tableName (id, productFamilyId, name) '
+            'VALUES ((SELECT id FROM $tableName WHERE productFamilyId = ?), ?, ?);',
+            [pf.productFamilyId, pf.productFamilyId, pf.name]);
       }
       await batch.commit(noResult: true);
     });

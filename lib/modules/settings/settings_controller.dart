@@ -18,7 +18,7 @@ class SettingsController {
     if (settings == null) {
       await showSettingsInfoDialog(context);
       settings = AppSettings();
-      hostController.text = 'http://natuflores.minhaempresa.tv';
+      hostController.text = 'http://natuflores.ddns.com.br';
       portController.text = '8082';
     } else {
       hostController.text = settings?.host ?? '';
