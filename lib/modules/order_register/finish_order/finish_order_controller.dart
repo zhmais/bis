@@ -4,12 +4,15 @@ import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/post_order.dart';
 import 'package:bis/database/repositories/company_unit_repository.dart';
 import 'package:bis/database/repositories/customer_repository.dart';
+import 'package:bis/database/repositories/discounts_respository.dart';
 import 'package:bis/database/repositories/order_item_repository.dart';
 import 'package:bis/database/repositories/order_repository.dart';
 import 'package:bis/database/repositories/payment_term_repository.dart';
 import 'package:bis/database/repositories/price_list_repository.dart';
+import 'package:bis/extensions/numeric_text_editing_controller.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
+import 'package:bis/shared/models/discounts.dart';
 import 'package:bis/shared/models/order.dart';
 import 'package:bis/shared/models/order_item.dart';
 import 'package:bis/shared/models/order_type.dart';
@@ -27,10 +30,14 @@ import 'package:intl/intl.dart';
 class FinishOrderController {
   final formKey = GlobalKey<FormState>();
   late TextEditingController noteController;
+  late TextEditingController noteInvoiceController;
+  late NumericTextEditingController customerOrderIdController;
+  late NumericTextEditingController discountPercentageController;
   final OrderService orderService = OrderService();
 
   late double totalTagPrice = 0;
   late double totalDiscount = 0;
+  late double discountPercentage = 0;
   late double total = 0;
 
   String? photoPath01;
@@ -64,6 +71,11 @@ class FinishOrderController {
   PaymentTerm? _paymentTerm;
   PaymentTerm get paymentTerm => _paymentTerm!;
 
+  List<Discounts>? _discounts;
+  List<Discounts> get discounts => _discounts!;
+
+  bool get applyPaymentTermDiscount => _discounts!.length > 0;
+
   Future<void> init(int orderId) async {
     _order = await OrderRepository.instance.findById(orderId) as Order;
     _items = await OrderItemRepository.instance.findByOrderId(orderId);
@@ -73,15 +85,20 @@ class FinishOrderController {
     _customer = await CustomerRepository.instance.findByCustomerId(order.customerId);
     _priceList = await PriceListRepository.instance.findByPriceListId(order.priceListId);
     _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.paymentTermId);
+    _discounts = await DiscountsRepository.instance.all();
 
     noteController = TextEditingController(text: order.note ?? '');
+    noteInvoiceController = TextEditingController(text: order.noteInvoice ?? '');
+    customerOrderIdController = NumericTextEditingController(text: order.customerOrderId ?? '');
+    discountPercentageController = NumericTextEditingController(text: Utils.currencyFormatTwoDigit(order.discountGeneralPercentage, showSymbol: false));
+    discountPercentage = applyPaymentTermDiscount ? order.discountGeneralPercentage : 0.0;
 
     //Get photos
     photoPath01 = photoPath01 ?? _order!.photo01;
     photoPath02 = photoPath02 ?? _order!.photo02;
 
-    totalTagPrice = sumItems;
-    totalDiscount = order.discountValue;
+    totalTagPrice = sumTagPrice;
+    totalDiscount = (sumTagPrice - sumSalePrice) + order.discountGeneralValue;
     total = totalTagPrice - totalDiscount;
   }
 
@@ -91,15 +108,19 @@ class FinishOrderController {
           : null
       : null;
 
-  double get sumItems => items.fold(0.0, (double previousValue, element) => previousValue + (element.salePrice * element.quantity).roundDecimal(4));
+  double get sumTagPrice => items.fold(0.0, (double previousValue, element) => previousValue + (element.tagPrice * element.quantity).roundDecimal(4));
+  double get sumSalePrice => items.fold(0.0, (double previousValue, element) => previousValue + (element.salePrice * element.quantity).roundDecimal(4));
 
   //double get total => (sumItems - order.discountValue).roundDecimal(2);
 
+  //Atualiza o retorno
   Future<void> onWillPop() async {
     _order = order.copyWith(note: noteController.text);
     await OrderRepository.instance.update(order);
+    updateTotals();
   }
 
+  //Salva e envia
   Future<void> saveAndSend(BuildContext context, bool send, bool finish) async {
     if (finish == true) {
       if (!formKey.currentState!.validate()) {
@@ -110,19 +131,45 @@ class FinishOrderController {
         notifyOrder(context, '💰 Valor mínimo', 'Para enviar o pedido, por gentileza realize o valor mínimo de ${Utils.currencyFormatTwoDigit(Settings.instance.orderMinimunValue)}');
         return;
       }
+
+      if (_discounts!.length > 0) {
+        bool error = false;
+        double orderTotal = (order.total + order.discountGeneralValue);
+        List<Discounts>? list = _discounts?.where((e) => orderTotal >= e.minValue! && (orderTotal <= e.maxValue! || e.maxValue == null)).toList();
+
+        if (list!.length > 0) {
+          list = list.where((e) => e.percDesc! >= order.discountGeneralPercentage).toList();
+          if (list.length == 0) {
+            error = true;
+          }
+        } else {
+          error = true;
+        }
+
+        if (error == true) {
+          await notifyOrder(context, '🚫 Desconto', 'Não encontramos nenhuma faixa de desconto disponível para o valor do pedido%');
+          return;
+        }
+      }
     }
 
+    //Atualiza os dados
     _order = order.copyWith(
       priceListCode: _priceList!.code.toString(),
       priceListName: _priceList!.name,
       companyUnitName: _companyUnit!.fantasyName,
       typeName: _orderType!.label,
       note: noteController.text,
+      noteInvoice: noteInvoiceController.text,
+      customerOrderId: customerOrderIdController.text,
       dateCreated: DateTime.now(),
       photo01: photoPath01,
       photo02: photoPath02,
     );
     await OrderRepository.instance.update(order);
+
+    //Atualiza os totais
+    updateTotals();
 
     if (finish == true) {
       //Orçamento
@@ -142,10 +189,15 @@ class FinishOrderController {
             'id_empresa': order.companyUnitId,
             'id_cliente': order.customerId,
             'id_rep': order.representativeId,
+            'id_pedido_cli': order.customerOrderId?.replaceAll('.', ''),
             'id_usuario': order.representativeId,
             'id_cond_pagto': order.paymentTermId,
-            'preco_desconto': order.discountValue,
+            'perc_desc': order.discountPercentage,
+            'preco_desc': order.discountValue,
+            'perc_desc_geral': order.discountGeneralPercentage,
+            'preco_desc_geral': order.discountGeneralValue,
             'observacao': order.note,
+            'observacao_nf': order.noteInvoice,
             'dt_pedido': DateFormat('dd-MM-yyyy HH:mm:ss').format(order.dateCreated!),
             'tipo_movimento': order.type,
             'itens': items.map((e) => {'id_produto': e.productId, 'quant': e.quantity, 'preco_tabela': e.tagPrice, 'preco_desc': e.discountValue, 'preco_liquido': e.salePrice}).toList()
@@ -164,11 +216,11 @@ class FinishOrderController {
             }
 
             if (photoPath01 != '' && photoPath01 != null) {
-              await AppApi.instance.sendImage(context, order.customerId.toString(), 'Anexo_pedido_${response.id}_1.jpg', photoPath01!);
+              await AppApi.instance.sendImage(context, response.id.toString(), 'P', 'Anexo_pedido_${response.id}_1.jpg', photoPath01!);
             }
 
             if (photoPath02 != '' && photoPath02 != null) {
-              await AppApi.instance.sendImage(context, order.customerId.toString(), 'Anexo_pedido_${response.id}_2.jpg', photoPath02!);
+              await AppApi.instance.sendImage(context, response.id.toString(), 'P', 'Anexo_pedido_${response.id}_2.jpg', photoPath02!);
             }
 
             await AlertDialogWidget.show(
@@ -204,6 +256,7 @@ class FinishOrderController {
     }
   }
 
+  //Alerta de confirmação
   Future<bool> alertConfirm(BuildContext context) async {
     return await showDialog(
       barrierDismissible: false,
@@ -221,8 +274,58 @@ class FinishOrderController {
     );
   }
 
+  //Notificação
   Future<void> notifyOrder(BuildContext context, String title, String message) async {
     AlertDialogWidget.show(context: context, title: title, message: message, positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+  }
+
+  //Atualiza o valor de desconos
+  void discountPercentageChanged(BuildContext context, String value) async {
+    double dValue = Utils.parseDouble(value);
+    double maximumDiscountPercentage = 0;
+
+    if (dValue > 100) {
+      notifyOrder(context, '🚫 Desconto', 'Não é possível informar faixa de desconto superior a 100%');
+      dValue = 0;
+      discountPercentage = 0;
+    } else if (dValue <= 0) {
+      dValue = 0;
+      discountPercentage = 0;
+    } else if (_discounts!.length > 0) {
+      double orderTotal = (order.total + order.discountGeneralValue);
+      List<Discounts>? list = _discounts?.where((e) => orderTotal >= e.minValue! && (orderTotal <= e.maxValue! || e.maxValue == null)).toList();
+
+      if (list!.length > 0) {
+        list = list.where((e) => e.percDesc! >= dValue).toList();
+        maximumDiscountPercentage = list[0].percDesc ?? 0;
+      } else {
+        maximumDiscountPercentage = 0;
+      }
+
+      if (dValue > maximumDiscountPercentage) {
+        notifyOrder(context, '🚫 Desconto', 'Não encontramos nenhuma faixa de desconto disponível para o valor do pedido%');
+        discountPercentageController.text = Utils.decimalFormat(maximumDiscountPercentage);
+        dValue = maximumDiscountPercentage;
+      }
+
+      discountPercentage = dValue;
+    }
+
+    updateTotals();
+  }
+
+  //Atualiza os totais
+  void updateTotals() {
+    final totalDesc = sumSalePrice * discountPercentage / 100;
+
+    //Grava o total do item e dos pedidos
+    _order = order.copyWith(
+      discountGeneralValue: (totalDesc).roundDecimal(2),
+      discountGeneralPercentage: discountPercentage.roundDecimal(2),
+      total: total,
+    );
+
+    OrderRepository.instance.update(order);
   }
 
   //Take Photo

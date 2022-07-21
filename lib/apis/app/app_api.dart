@@ -18,6 +18,7 @@ import 'package:bis/apis/app/methods/get_regions.dart';
 import 'package:bis/apis/app/methods/get_estates.dart';
 import 'package:bis/apis/app/methods/post_image.dart';
 import 'package:bis/apis/app/methods/post_order.dart';
+import 'package:bis/apis/app/methods/recovery.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:flutter/material.dart';
 
@@ -37,6 +38,10 @@ class AppApi {
   */
   Future<LoginResponse> login(String user, String password) async {
     return await Login.execute(this, user, password);
+  }
+
+  Future<RecoveryResponse> recovery(String user) async {
+    return await Recovery.execute(this, user);
   }
 
   /*
@@ -145,7 +150,9 @@ class AppApi {
 
   Future<PostOrderResponse> postOrder(Map data) async => await PostOrder.execute(this, data);
 
-  Future<PostImageResponse> sendImage(BuildContext context, String idCustomer, String fileName, String filePath) async => await PostImage.execute(context, this, idCustomer, fileName, filePath);
+  Future<PostImageResponse> sendImage(BuildContext context, String idKey, String type, String fileName, String filePath) async {
+    return await PostImage.execute(context, this, idKey, type, fileName, filePath);
+  }
 
   int get representativeId => Settings.instance.representativeId!;
   String get token => Settings.instance.token;

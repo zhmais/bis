@@ -1,5 +1,7 @@
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/login.dart';
+import 'package:bis/apis/app/methods/recovery.dart';
+import 'package:bis/database/repositories/discounts_respository.dart';
 import 'package:bis/database/repositories/representatives_repository.dart';
 import 'package:bis/database/repositories/app_settings_repository.dart';
 import 'package:bis/shared/models/app_settings.dart';
@@ -54,6 +56,10 @@ class LoginController {
       RepresentativesRepository.instance.delete();
       RepresentativesRepository.instance.insert(result.representatives);
 
+      //Limpa e adiciona os descontos
+      DiscountsRepository.instance.delete();
+      DiscountsRepository.instance.insert(result.discounts);
+
       //Atualiza as configs
       await AppSettingsRepository.instance.update(settings);
       Settings.instance.replaceWithAppSettings(settings);
@@ -70,5 +76,48 @@ class LoginController {
     }
   }
 
+  Future<void> recoveryPassword(BuildContext context) async {
+    if (userController.text.isEmpty) {
+      await AlertDialogWidget.show(
+        context: context,
+        title: '❌Oops',
+        message: 'É necessário informar o usuário para recuperar sua senha!',
+        positiveActionLabel: '✅ OK',
+        positiveAction: () => Navigator.pop(context),
+      );
+      return;
+    } else {
+      RecoveryResponse recovery = await AppApi.instance.recovery(userController.text);
+
+      await AlertDialogWidget.show(
+        context: context,
+        title: recovery.success == true ? '🥳 Sucesso!' : '❌Oops',
+        message: recovery.message,
+        positiveActionLabel: '✅ OK',
+        positiveAction: () => Navigator.pop(context),
+      );
+    }
+  }
+
   Future<PackageInfo> loadPackageInfo() async => await PackageInfo.fromPlatform();
+
+  void showNetworkFailDialog(BuildContext context, String message) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          elevation: 24.0,
+          title: Text('🧐 Ops!'),
+          content: Text(message),
+          actions: [
+            TextButton(
+              child: Text('✅ OK'),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }

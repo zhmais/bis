@@ -109,7 +109,7 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                           )
                         ],
                       ),
-                    )
+                    ),
                   ],
                 ),
               ],
@@ -127,14 +127,15 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                           itemBuilder: (context, index) {
                             final e = snapshot.data?[index] as Customer;
                             return CustomerListTile(
-                                customer: e,
-                                onTap: () async => controller.select(
-                                      context,
-                                      e,
-                                      route: widget.arguments?.onSelectPushToRoute,
-                                      companyUnit: widget.arguments?.companyUnit,
-                                      items: widget.arguments?.items,
-                                    ));
+                              customer: e,
+                              onTap: () async => controller.select(
+                                context,
+                                e,
+                                route: widget.arguments?.onSelectPushToRoute,
+                                companyUnit: widget.arguments?.companyUnit,
+                                items: widget.arguments?.items,
+                              ),
+                            );
                           },
                         )
                       : Center(child: Text('Nenhum cliente encontrado para a busca', style: TextStyles.emptyListText));

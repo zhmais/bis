@@ -6,7 +6,9 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/numeric_text_form_field/numeric_text_form_field.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
+import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -23,12 +25,21 @@ class FinishOrderPage extends StatefulWidget {
 class _FinishOrderPageState extends State<FinishOrderPage> {
   final controller = FinishOrderController();
   final numberFocusNode = FocusNode();
+  final customerIdFocus = FocusNode();
 
   @override
   void initState() {
     if (Platform.isIOS) {
       numberFocusNode.addListener(() {
         if (numberFocusNode.hasFocus) {
+          KeyboardOverlay.showOverlay(context);
+        } else {
+          KeyboardOverlay.removeOverlay();
+        }
+      });
+
+      customerIdFocus.addListener(() {
+        if (customerIdFocus.hasFocus) {
           KeyboardOverlay.showOverlay(context);
         } else {
           KeyboardOverlay.removeOverlay();
@@ -53,7 +64,11 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
+
+        //App bar
         appBar: AppBarWidget(title: 'Pedido', onWillPop: true),
+
+        //Corpo
         body: FutureBuilder(
           future: controller.init(widget.arguments.orderId),
           builder: (_, snapshot) {
@@ -66,6 +81,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        //Unidade
                         TextField(
                           controller: TextEditingController()..text = '${controller.companyUnit.id} - ${controller.companyUnit.fantasyName}',
                           enabled: false,
@@ -79,6 +95,8 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                             border: InputBorder.none,
                           ),
                         ),
+
+                        //Cliente
                         TextField(
                           controller: TextEditingController()..text = '${controller.customer.customerId} - ${controller.customer.fantasyName}',
                           enabled: false,
@@ -92,6 +110,8 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                             border: InputBorder.none,
                           ),
                         ),
+
+                        //Tipo de pedido
                         TextField(
                           controller: TextEditingController()..text = '${controller.orderType.value} - ${controller.orderType.label}',
                           enabled: false,
@@ -105,6 +125,8 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                             border: InputBorder.none,
                           ),
                         ),
+
+                        //Tabela de preço
                         TextField(
                           controller: TextEditingController()..text = '${controller.priceList.code} - ${controller.priceList.name}',
                           enabled: false,
@@ -118,6 +140,8 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                             border: InputBorder.none,
                           ),
                         ),
+
+                        //Condição de pagamento
                         Visibility(
                           visible: controller.orderType.value != 'B',
                           child: TextField(
@@ -134,7 +158,58 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                             ),
                           ),
                         ),
-                        SizedBox(height: 8),
+
+                        //Desconto
+                        Visibility(
+                          visible: controller.applyPaymentTermDiscount && controller.orderType.value != 'B',
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: TextFormField(
+                                  controller: controller.discountPercentageController,
+                                  textAlign: TextAlign.end,
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: [
+                                    CurrencyTextInputFormatter(
+                                      locale: 'pt_BR',
+                                      name: '',
+                                      decimalDigits: 2,
+                                    )
+                                  ],
+                                  decoration: InputDecoration(
+                                    label: Text('Desconto (%)'),
+                                    isDense: true,
+                                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                                  ),
+                                  onFieldSubmitted: (value) {
+                                    controller.discountPercentageChanged(context, value);
+                                    setState(() {});
+                                  },
+                                  onChanged: (value) {
+                                    if (value.isEmpty) controller.discountPercentageController.text = '0';
+                                  },
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              Expanded(child: Container()),
+                            ],
+                          ),
+                        ),
+
+                        //Pedido cliente
+                        SizedBox(height: 18),
+                        NumericTextFormField(
+                          focusNode: customerIdFocus,
+                          controller: controller.customerOrderIdController,
+                          labelText: 'Número pedido cliente',
+                          textAlign: TextAlign.left,
+                          decimals: 0,
+                          enabled: true,
+                        ),
+
+                        //Observação pedido
+                        SizedBox(height: 15),
                         TextFormField(
                           controller: controller.noteController,
                           textInputAction: TextInputAction.done,
@@ -142,80 +217,32 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           maxLines: 4,
                           style: TextStyles.input,
                           decoration: InputDecoration(
-                            labelText: 'Observação',
+                            labelText: 'Observação Pedido',
                             floatingLabelBehavior: FloatingLabelBehavior.always,
                             border: OutlineInputBorder(),
                           ),
                           validator: (value) => controller.noteValidator(value),
                           onChanged: (value) => controller.saveAndSend(context, false, false),
                         ),
-                        SizedBox(height: 8),
-                        Container(
-                          color: AppMaterialColors.paoloVeroneseGreen[50],
-                          padding: EdgeInsets.all(16),
-                          child: Container(
-                            child: Row(
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      'Total Tabela',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.heading,
-                                      ),
-                                    ),
-                                    Text(
-                                      Utils.currencyFormatTwoDigit(controller.totalTagPrice),
-                                      style: TextStyles.inputTitle,
-                                    )
-                                  ],
-                                ),
-                                Expanded(
-                                  child: Center(
-                                    heightFactor: 0,
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          'Total Desconto',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.heading,
-                                          ),
-                                        ),
-                                        Text(
-                                          Utils.currencyFormatTwoDigit(controller.totalDiscount),
-                                          style: TextStyles.inputTitle,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      'Total Liquido',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.heading,
-                                      ),
-                                    ),
-                                    Text(
-                                      Utils.currencyFormatTwoDigit(controller.total),
-                                      style: TextStyles.inputTitle,
-                                    )
-                                  ],
-                                ),
-                              ],
-                            ),
+
+                        //Observação nota fiscal
+                        SizedBox(height: 15),
+                        TextFormField(
+                          controller: controller.noteInvoiceController,
+                          textInputAction: TextInputAction.done,
+                          minLines: 4,
+                          maxLines: 4,
+                          style: TextStyles.input,
+                          decoration: InputDecoration(
+                            labelText: 'Observação Nota Fiscal',
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                            border: OutlineInputBorder(),
                           ),
+                          onChanged: (value) => controller.saveAndSend(context, false, false),
                         ),
+
+                        //Photo 1
+                        SizedBox(height: 8),
                         Divider(),
                         controller.hasPhoto01
                             ? ClipRRect(
@@ -234,6 +261,8 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                 ),
                               )
                             : Container(),
+
+                        //Photo 2
                         SizedBox(height: 8),
                         controller.hasPhoto02
                             ? ClipRRect(
@@ -264,15 +293,66 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
             }
           },
         ),
+
+        //Barra botões inferiores
         bottomNavigationBar: SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              //Totalizadores
+              FutureBuilder(
+                future: controller.init(widget.arguments.orderId),
+                builder: (_, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.done) {
+                    return Container(
+                      color: AppMaterialColors.paoloVeroneseGreen[50],
+                      padding: EdgeInsets.all(16),
+                      child: Container(
+                        child: Row(
+                          children: [
+                            //Total Tabela
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [Text('Total Tabela', style: TextStyle(fontSize: 12, color: AppColors.heading)), Text(Utils.currencyFormatTwoDigit(controller.totalTagPrice), style: TextStyles.inputTitle)],
+                            ),
+
+                            //Total Desconto
+                            Expanded(
+                              child: Center(
+                                heightFactor: 0,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [Text('Total Desconto', style: TextStyle(fontSize: 12, color: AppColors.heading)), Text(Utils.currencyFormatTwoDigit(controller.totalDiscount), style: TextStyles.inputTitle)],
+                                ),
+                              ),
+                            ),
+
+                            //Total Liquido
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [Text('Total Liquido', style: TextStyle(fontSize: 12, color: AppColors.heading)), Text(Utils.currencyFormatTwoDigit(controller.total), style: TextStyles.inputTitle)],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  } else {
+                    return Center();
+                  }
+                },
+              ),
+
+              //Divisão
               Divider(
                 height: 1,
                 thickness: 1,
                 color: AppColors.stroke,
               ),
+
+              //Rascunho
               Visibility(
                 visible: widget.arguments.orderType != 'O',
                 child: SetLabelButtons(
@@ -283,6 +363,8 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                   onTapSecondary: () => controller.saveAndSend(context, true, true),
                 ),
               ),
+
+              //Salvar
               Visibility(
                 visible: widget.arguments.orderType == 'O',
                 child: SetLabelButtons(
@@ -297,6 +379,8 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
             ],
           ),
         ),
+
+        //Botão para add photo
         floatingActionButton: FloatingActionButton(
           child: Icon(Icons.add_a_photo_outlined),
           onPressed: () async {

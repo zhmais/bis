@@ -33,13 +33,36 @@ class CustomerListTile extends StatelessWidget {
             ),
             SizedBox(height: 2),
             Text(
-              customer.document.toString().length == 14 && UtilBrasilFields.isCNPJValido(customer.document.toString()) ? UtilBrasilFields.obterCnpj(customer.document.toString()) : (customer.document.toString().length == 11 && UtilBrasilFields.isCPFValido(customer.document.toString()) ? UtilBrasilFields.obterCpf(customer.document.toString()) : customer.document.toString()),
+              customer.document.toString().length == 14 && UtilBrasilFields.isCNPJValido(customer.document.toString()) ? UtilBrasilFields.obterCnpj(customer.document.toString()) : (customer.document.toString().length == 11 && UtilBrasilFields.isCPFValido(customer.document.toString()) ? UtilBrasilFields.obterCpf(customer.document.toString()) : (customer.document != null ? customer.document.toString() : '')),
               style: TextStyles.listContent,
             ),
             SizedBox(height: 2),
             Text(
               '${customer.cityName} / ${customer.uf}',
               style: TextStyles.listContent,
+            ),
+            SizedBox(height: 2),
+            Visibility(
+              visible: customer.quantTitlesDelay != null && customer.quantTitlesDelay! > 0,
+              child: Align(
+                alignment: Alignment.center,
+                child: Text(
+                  'Em atraso',
+                  textAlign: TextAlign.end,
+                  style: TextStyles.listContentLargeDanger,
+                ),
+              ),
+            ),
+            Visibility(
+              visible: (customer.quantTitlesDelay == 0 || customer.quantTitlesDelay == null) && customer.quantTitlesAlert != null && customer.quantTitlesAlert! > 0,
+              child: Align(
+                alignment: Alignment.center,
+                child: Text(
+                  'Em alerta',
+                  textAlign: TextAlign.end,
+                  style: TextStyles.listContentLargeWarning,
+                ),
+              ),
             ),
           ],
         ),

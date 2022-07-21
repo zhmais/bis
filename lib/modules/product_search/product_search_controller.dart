@@ -32,7 +32,14 @@ class ProductSearchController {
   Future<void> query() async {
     _streamController.sink.add(null);
     String query = queryController.text;
-    final result = await ProductRepository.instance.query(companyUnitId: arguments['companyUnitId']!, priceListId: arguments['priceListId']!, productId: int.tryParse(query), name: query, brandName: brand?.name ?? '', familyName: family?.name ?? '');
+    final result = await ProductRepository.instance.query(
+      companyUnitId: arguments['companyUnitId']!,
+      priceListId: arguments['priceListId']!,
+      productId: int.tryParse(query),
+      name: query,
+      brandName: brand?.name ?? '',
+      familyName: family?.name ?? '',
+    );
     _streamController.sink.add(result);
   }
 

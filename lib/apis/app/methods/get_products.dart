@@ -62,7 +62,7 @@ class GetProductResponse {
       priceListId: int.parse(json['id_tabela']),
       codigoGrupoProduto: json['codgrupoprod'],
       name: json['nome_produto'].toString().trim(),
-      brandName: json['desc_marca'].toString().trim(),
+      brandName: json['nome_marca'].toString().trim(),
       familyName: json['nome_familia'].toString().trim(),
       stock: double.parse(json['quant_estoque']),
       tagPrice: double.parse(json['preco_tabela']),

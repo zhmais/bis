@@ -8,7 +8,7 @@ class Schema {
     "CREATE TABLE 'customer_price_list' (companyUnitId INTEGER, representativeId INTEGER, customerId INTEGER, code INTEGER);",
     "CREATE TABLE 'estate' (id INTEGER PRIMARY KEY, uf TEXT, name TEXT);",
     "CREATE TABLE 'group' (id INTEGER PRIMARY KEY, name TEXT);",
-    "CREATE TABLE 'order' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, representativeId INTEGER, representativeOrderId INTEGER, customerId INTEGER, customerFantasyName TEXT, userId INTEGER, priceListId INTEGER, paymentTermId INTEGER, paymentTermName TEXT, discountValue REAL, discountPercentage REAL, note TEXT, itensCount INTEGER, total REAL, draft NUMERIC, synced NUMERIC, type TEXT, dateCreated NUMERIC, typeName TEXT, companyUnitName TEXT, priceListCode TEXT, priceListName TEXT, photo01 TEXT, photo02 TEXT);",
+    "CREATE TABLE 'order' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, representativeId INTEGER, representativeOrderId INTEGER, customerId INTEGER, customerFantasyName TEXT, userId INTEGER, priceListId INTEGER, paymentTermId INTEGER, paymentTermName TEXT,  discountValue REAL, discountPercentage REAL, note TEXT, itensCount INTEGER, total REAL, draft NUMERIC, synced NUMERIC, type TEXT, dateCreated NUMERIC, typeName TEXT, companyUnitName TEXT, priceListCode TEXT, priceListName TEXT, photo01 TEXT, photo02 TEXT);",
     "CREATE TABLE 'order_item' (id INTEGER PRIMARY KEY, orderId INTEGER, productId INTEGER, productName TEXT, brandName TEXT, familyName TEXT, quantity REAL, tagPrice REAL, discountValue REAL, salePrice REAL);",
     "CREATE TABLE 'payment_term' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, paymentTermId INTEGER, name TEXT, discountPercentage REAL, mediumTerm INTEGER, maximumDiscountPercentage REAL);",
     "CREATE TABLE 'price_list' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, priceListId INTEGER, representativeId INTEGER, name TEXT, code INTEGER);",
@@ -23,5 +23,10 @@ class Schema {
   static final List<String> migrationScripts = [
     "ALTER TABLE 'order' ADD customerOrderId TEXT",
     "ALTER TABLE 'order' ADD noteInvoice TEXT",
+    "ALTER TABLE 'order' ADD discountGeneralValue REAL",
+    "ALTER TABLE 'order' ADD discountGeneralPercentage REAL",
+    "ALTER TABLE 'customer' ADD quantTitlesDelay INTEGER",
+    "ALTER TABLE 'customer' ADD quantTitlesAlert INTEGER",
+    "CREATE TABLE 'discounts' (minValue REAL, maxValue REAL, percDesc REAL);",
   ];
 }

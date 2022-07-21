@@ -8,10 +8,11 @@ import 'package:flutter/material.dart';
 
 class ProductListTile extends StatelessWidget {
   final Product product;
+  final double paymentTermDiscount;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
-  const ProductListTile({Key? key, required this.product, this.onTap, this.onLongPress}) : super(key: key);
+  const ProductListTile({Key? key, required this.product, required this.paymentTermDiscount, this.onTap, this.onLongPress}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +88,14 @@ class ProductListTile extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [Text('Desconto', style: TextStyles.listLabel), Text(Utils.currencyFormatTwoDigit(product.discountValue), style: TextStyles.listContent)],
+                    children: [
+                      Text('Desconto', style: TextStyles.listLabel),
+                      Text(
+                          Utils.currencyFormatTwoDigit(
+                            product.discountValue + (paymentTermDiscount > 0 ? product.tagPrice * paymentTermDiscount / 100 : 0),
+                          ),
+                          style: TextStyles.listContent)
+                    ],
                   ),
                 ),
                 Expanded(
@@ -99,7 +107,9 @@ class ProductListTile extends StatelessWidget {
                         style: TextStyles.listLabel,
                       ),
                       Text(
-                        Utils.currencyFormatTwoDigit(product.tagPrice - product.discountValue),
+                        Utils.currencyFormatTwoDigit(
+                          product.tagPrice - (product.discountValue + (paymentTermDiscount > 0 ? product.tagPrice * paymentTermDiscount / 100 : 0)),
+                        ),
                         style: TextStyles.listContent,
                       )
                     ],

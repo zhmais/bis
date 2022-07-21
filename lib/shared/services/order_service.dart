@@ -29,44 +29,34 @@ import 'package:share_plus/share_plus.dart';
 
 class OrderService {
   double totalGrossValue(List<OrderItem> items) {
-    return items.fold(
-        0.0,
-        (double previousValue, element) =>
-            previousValue +
-            (element.tagPrice * element.quantity).roundDecimal(4));
+    return items.fold(0.0, (double previousValue, element) => previousValue + (element.tagPrice * element.quantity).roundDecimal(4));
   }
 
   double totalItems(List<OrderItem> items) {
-    return items.fold(
-        0.0,
-        (double previousValue, element) =>
-            previousValue +
-            (element.salePrice * element.quantity).roundDecimal(4));
+    return items.fold(0.0, (double previousValue, element) => previousValue + (element.salePrice * element.quantity).roundDecimal(4));
   }
 
   double total(List<OrderItem> items, double discountPercentage) {
     double total = totalItems(items);
-    if (discountPercentage > 0)
-      total = total - ((total * discountPercentage) / 100);
+    if (discountPercentage > 0) total = total - ((total * discountPercentage) / 100);
     return total;
   }
 
   double totalTagPrice(List<OrderItem> items) {
-    return items.fold(
-        0.0,
-        (previousValue, element) =>
-            previousValue + (element.tagPrice * element.quantity));
+    return items.fold(0.0, (previousValue, element) => previousValue + (element.tagPrice * element.quantity));
   }
 
   double totalDiscount(List<OrderItem> items, double discountPercentage) {
     return totalTagPrice(items) - total(items, discountPercentage);
   }
 
+  double totalDiscountPercent(List<OrderItem> items, double discountPercentage) {
+    double totalDiscount = totalTagPrice(items) - total(items, discountPercentage);
+    return totalDiscount / totalTagPrice(items) * 100;
+  }
+
   double totalDiscountItems(List<OrderItem> items) {
-    return items.fold(
-        0.0,
-        (previousValue, element) =>
-            previousValue + (element.discountValue * element.quantity));
+    return items.fold(0.0, (previousValue, element) => previousValue + (element.discountValue * element.quantity));
   }
 
   double orderDiscount(Order order, List<OrderItem> items) {
@@ -75,8 +65,7 @@ class OrderService {
     return totalItems * (order.discountPercentage / 100);
   }
 
-  Future<void> copy(
-      BuildContext context, Order order, List<OrderItem> items) async {
+  Future<void> copy(BuildContext context, Order order, List<OrderItem> items) async {
     final choice = await CopyTypeDialog.show(context) as String;
 
     if (choice == 'CAB') {
@@ -88,36 +77,21 @@ class OrderService {
     }
   }
 
-  Future<void> goCopyItems(
-      BuildContext context, Order order, List<OrderItem> items) async {
+  Future<void> goCopyItems(BuildContext context, Order order, List<OrderItem> items) async {
     if (Settings.instance.isSingleCompany) {
       final companyUnit = await CompanyUnitRepository.instance.getSingle();
-      Navigator.pushNamedAndRemoveUntil(
-          context, '/search_customer', ModalRoute.withName('/orders'),
-          arguments: CustomerSearchArguments(
-              onSelectPushToRoute: '/search_order_type',
-              companyUnit: companyUnit,
-              items: items,
-              showAddButton: false));
+      Navigator.pushNamedAndRemoveUntil(context, '/search_customer', ModalRoute.withName('/orders'), arguments: CustomerSearchArguments(onSelectPushToRoute: '/search_order_type', companyUnit: companyUnit, items: items, showAddButton: false));
     } else {
-      Navigator.pushNamedAndRemoveUntil(
-          context, '/search_company_unit', ModalRoute.withName('/orders'),
-          arguments: CompanyUnitSearchArguments(
-              onSelectPushToRoute: '/search_customer', items: items));
+      Navigator.pushNamedAndRemoveUntil(context, '/search_company_unit', ModalRoute.withName('/orders'), arguments: CompanyUnitSearchArguments(onSelectPushToRoute: '/search_customer', items: items));
     }
   }
 
-  Future<void> goCopyAll(
-      BuildContext context, Order order, List<OrderItem> items) async {
-    final _companyUnit =
-        await CompanyUnitRepository.instance.findById(order.companyUnitId);
+  Future<void> goCopyAll(BuildContext context, Order order, List<OrderItem> items) async {
+    final _companyUnit = await CompanyUnitRepository.instance.findById(order.companyUnitId);
     final _orderType = OrderType.find(order.type ?? '');
-    final _customer =
-        await CustomerRepository.instance.findByCustomerId(order.customerId);
-    final _priceList =
-        await PriceListRepository.instance.findByPriceListId(order.priceListId);
-    final _paymentTerm = await PaymentTermRepository.instance
-        .findByPaymentTermId(order.paymentTermId);
+    final _customer = await CustomerRepository.instance.findByCustomerId(order.customerId);
+    final _priceList = await PriceListRepository.instance.findByPriceListId(order.priceListId);
+    final _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.paymentTermId);
 
     PaymentTermSearchArguments arguments = new PaymentTermSearchArguments(
       onSelectPushToRoute: '/copy',
@@ -129,68 +103,38 @@ class OrderService {
       items: items,
     );
 
-    Navigator.pushNamedAndRemoveUntil(
-        context, '/payment_term_search', ModalRoute.withName('/orders'),
-        arguments: arguments);
+    Navigator.pushNamedAndRemoveUntil(context, '/payment_term_search', ModalRoute.withName('/orders'), arguments: arguments);
   }
 
-  Future<void> share(
-      BuildContext context,
-      Order order,
-      List<OrderItem> items,
-      Customer customer,
-      CompanyUnit companyUnit,
-      PriceList priceList,
-      PaymentTerm paymentTerm,
-      {String? shareType}) async {
+  Future<void> share(BuildContext context, Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm, {String? shareType}) async {
     if (shareType == null) shareType = Settings.instance.orderShareOption;
 
     switch (shareType) {
       case 'TXT':
-        await shareAsText(
-            order, items, customer, companyUnit, priceList, paymentTerm);
+        await shareAsText(order, items, customer, companyUnit, priceList, paymentTerm);
         break;
       case 'PDF':
-        await shareAsPdf(
-            order, items, customer, companyUnit, priceList, paymentTerm);
+        await shareAsPdf(order, items, customer, companyUnit, priceList, paymentTerm);
         break;
       default:
         final choice = await ShareTypeDialog.show(context) as String;
-        await share(context, order, items, customer, companyUnit, priceList,
-            paymentTerm,
-            shareType: choice);
+        await share(context, order, items, customer, companyUnit, priceList, paymentTerm, shareType: choice);
         break;
     }
   }
 
-  Future<void> shareAsText(
-      Order order,
-      List<OrderItem> items,
-      Customer customer,
-      CompanyUnit companyUnit,
-      PriceList priceList,
-      PaymentTerm paymentTerm) async {
-    await Share.share(getTextShare(
-        order, items, customer, companyUnit, priceList, paymentTerm));
+  Future<void> shareAsText(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
+    await Share.share(getTextShare(order, items, customer, companyUnit, priceList, paymentTerm));
   }
 
-  Future<void> shareAsPdf(
-      Order order,
-      List<OrderItem> items,
-      Customer customer,
-      CompanyUnit companyUnit,
-      PriceList priceList,
-      PaymentTerm paymentTerm) async {
-    File file = await getPdfShare(
-        order, items, customer, companyUnit, priceList, paymentTerm);
+  Future<void> shareAsPdf(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
+    File file = await getPdfShare(order, items, customer, companyUnit, priceList, paymentTerm);
     await Share.shareFiles([file.path]);
     //await file.delete();
   }
 
-  String getTextShare(Order order, List<OrderItem> items, Customer customer,
-      CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) {
-    var shareText =
-        """BIS - ${order.type == 'V' ? 'Pedido de Venda' : (order.type == 'B' ? 'Bonificação' : 'Orçamento')}
+  String getTextShare(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) {
+    var shareText = """BIS - ${order.type == 'V' ? 'Pedido de Venda' : (order.type == 'B' ? 'Bonificação' : 'Orçamento')}
 ---------------------------------------
 Unidade: ${companyUnit.id} - ${companyUnit.fantasyName}
 Cliente: ${customer.customerId} - ${customer.fantasyName}
@@ -239,13 +183,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
     return shareText;
   }
 
-  Future<File> getPdfShare(
-      Order order,
-      List<OrderItem> items,
-      Customer customer,
-      CompanyUnit companyUnit,
-      PriceList priceList,
-      PaymentTerm paymentTerm) async {
+  Future<File> getPdfShare(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
     final pdf = pw.Document();
 
     pdf.addPage(
@@ -254,8 +192,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
         orientation: pw.PageOrientation.landscape,
         footer: _buildFooter,
         build: (context) => [
-          _contentHeader(
-              context, order, customer, companyUnit, priceList, paymentTerm),
+          _contentHeader(context, order, customer, companyUnit, priceList, paymentTerm),
           pw.SizedBox(height: 16),
           _contentProducts(context, order, items),
           pw.SizedBox(height: 16),
@@ -263,18 +200,15 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
         ],
       ),
     );
-    pdf.document.pdfPageList.pages
-        .forEach((page) => page.rotate = PdfPageRotation.rotate270);
+    pdf.document.pdfPageList.pages.forEach((page) => page.rotate = PdfPageRotation.rotate270);
 
     final output = await getTemporaryDirectory();
-    final file = File(join(output.path,
-        'bis_${order.type == 'V' ? 'pedido_venda' : (order.type == 'B' ? 'bonificacao' : 'orcamento')}_${order.id.toString().padLeft(8, '0')}${DateTime.now().millisecondsSinceEpoch}.pdf'));
+    final file = File(join(output.path, 'bis_${order.type == 'V' ? 'pedido_venda' : (order.type == 'B' ? 'bonificacao' : 'orcamento')}_${order.id.toString().padLeft(8, '0')}${DateTime.now().millisecondsSinceEpoch}.pdf'));
     await file.writeAsBytes(await pdf.save());
     return file;
   }
 
-  pw.Widget _contentHeader(pw.Context context, Order order, Customer customer,
-      CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) {
+  pw.Widget _contentHeader(pw.Context context, Order order, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) {
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
@@ -372,8 +306,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
     );
   }
 
-  pw.Widget _contentProducts(
-      pw.Context context, Order order, List<OrderItem> items) {
+  pw.Widget _contentProducts(pw.Context context, Order order, List<OrderItem> items) {
     const tableHeaders = [
       'Produtos',
       'Marca',
@@ -420,10 +353,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
         tableHeaders.length,
         (col) => tableHeaders[col],
       ),
-      data: List<List<String>>.generate(
-          items.length,
-          (row) => List<String>.generate(
-              tableHeaders.length, (col) => getCellValue(col, items[row]))),
+      data: List<List<String>>.generate(items.length, (row) => List<String>.generate(tableHeaders.length, (col) => getCellValue(col, items[row]))),
     );
   }
 
@@ -436,8 +366,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
       case 2:
         return item.familyName;
       case 3:
-        return Utils.decimalFormat(item.quantity,
-            decimals: Settings.instance.quantityDecimals);
+        return Utils.decimalFormat(item.quantity, decimals: Settings.instance.quantityDecimals);
       case 4:
         return Utils.currencyFormatTwoDigit(item.tagPrice * item.quantity);
       case 5:
@@ -449,8 +378,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
     }
   }
 
-  pw.Widget _contentTotals(
-      pw.Context context, Order order, List<OrderItem> items) {
+  pw.Widget _contentTotals(pw.Context context, Order order, List<OrderItem> items) {
     return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
@@ -492,8 +420,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
                     pw.Text('Total bruto:'),
-                    pw.Text(
-                        Utils.currencyFormatTwoDigit(totalGrossValue(items))),
+                    pw.Text(Utils.currencyFormatTwoDigit(totalGrossValue(items))),
                   ],
                 ),
                 pw.SizedBox(height: 5),
@@ -501,20 +428,13 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
                     pw.Text('Desconto sobre itens:'),
-                    pw.Text(Utils.currencyFormatTwoDigit(
-                        totalDiscountItems(items))),
+                    pw.Text(Utils.currencyFormatTwoDigit(totalDiscountItems(items))),
                   ],
                 ),
                 pw.SizedBox(height: 5),
                 pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [
-                    pw.Text('Desconto no pedido:'),
-                    pw.Text(
-                        '${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%'),
-                    pw.Text(
-                        '${Utils.currencyFormatTwoDigit(orderDiscount(order, items))}')
-                  ],
+                  children: [pw.Text('Desconto no pedido:'), pw.Text('${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%'), pw.Text('${Utils.currencyFormatTwoDigit(orderDiscount(order, items))}')],
                 ),
                 pw.Divider(color: _pdfAccentColor),
                 pw.DefaultTextStyle(
@@ -527,8 +447,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
                     mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                     children: [
                       pw.Text('Total:'),
-                      pw.Text(Utils.currencyFormatTwoDigit(
-                          total(items, order.discountPercentage))),
+                      pw.Text(Utils.currencyFormatTwoDigit(total(items, order.discountPercentage))),
                     ],
                   ),
                 ),

@@ -315,11 +315,21 @@ class CustomerRegisterController {
       await CustomerRepository.instance.insert(customer);
 
       if (photoPath01 != '' && photoPath01 != null) {
-        await AppApi.instance.sendImage(context, response.id.toString(), 'Anexo_cadastro_1.jpg', photoPath01!);
+        final responseImage1 = await AppApi.instance.sendImage(context, response.id.toString(), 'C', 'Anexo_cadastro_1.jpg', photoPath01!);
+
+        if (responseImage1.status == false) {
+          await AlertDialogWidget.show(context: context, title: '🚫 Oops', message: '${responseImage1.message}\n${responseImage1.details}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+          return;
+        }
       }
 
       if (photoPath02 != '' && photoPath02 != null) {
-        await AppApi.instance.sendImage(context, response.id.toString(), 'Anexo_cadastro_2.jpg', photoPath02!);
+        final responseImage2 = await AppApi.instance.sendImage(context, response.id.toString(), 'C', 'Anexo_cadastro_2.jpg', photoPath02!);
+
+        if (responseImage2.status == false) {
+          await AlertDialogWidget.show(context: context, title: '🚫 Oops', message: '${responseImage2.message}\n${responseImage2.details}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+          return;
+        }
       }
 
       await AlertDialogWidget.show(context: context, title: '📋 Cadastro de cliente', message: 'Cliente salvo com sucesso\n\nCódigo: ${response.id}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));

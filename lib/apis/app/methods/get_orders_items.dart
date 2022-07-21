@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 
 class GetOrdersItems {
   static Future<GetOrderItemsResponse> execute(AppApi api, int companyUnitId, int numPedido) async {
-    final url = '${api.host}${api.port}/bis_painel/api/pedidositens?unidade=$companyUnitId&num_pedido=$numPedido';
+    final url = '${api.host}${api.port}/bis_painel/api/pedidosItens?id_empresa=$companyUnitId&num_pedido=$numPedido';
     final uri = Uri.parse(url);
 
     try {

@@ -67,8 +67,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
         } else {
           KeyboardOverlay.removeOverlay();
 
-          controller.salePriceChanged(
-              context, controller.salePriceController.text);
+          controller.salePriceChanged(context, controller.salePriceController.text);
         }
       });
 
@@ -79,8 +78,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
           KeyboardOverlay.removeOverlay();
 
           setState(() {
-            controller.discountPercentageChanged(
-                context, controller.discountPercentageController.text);
+            controller.discountPercentageChanged(context, controller.discountPercentageController.text);
           });
         }
       });
@@ -91,8 +89,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
         } else {
           KeyboardOverlay.removeOverlay();
 
-          controller.discountValueChanged(
-              context, controller.discountPercentageController.text);
+          controller.discountValueChanged(context, controller.discountPercentageController.text);
         }
       });
     }
@@ -136,8 +133,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                     padding: const EdgeInsets.only(top: 8, bottom: 26),
                     child: Text(
                       '${controller.productId} - ${controller.name}',
-                      style: GoogleFonts.montserrat(
-                          fontSize: 16, color: AppColors.caribbeanGreen),
+                      style: GoogleFonts.montserrat(fontSize: 16, color: AppColors.caribbeanGreen),
                     ),
                   ),
                   Row(
@@ -159,8 +155,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           labelText: 'Quantidade',
                           focusNode: quantFocusNode,
                           decimals: Settings.instance.quantityDecimals,
-                          validator: (value) =>
-                              controller.quantityValidator(value),
+                          validator: (value) => controller.quantityValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.quantityChanged(value);
@@ -199,8 +194,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           labelText: 'Preço de Venda',
                           decimals: 4,
                           prefixText: 'R\$',
-                          validator: (value) =>
-                              controller.salePriceValidator(value),
+                          validator: (value) => controller.salePriceValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.salePriceChanged(context, value);
@@ -221,12 +215,10 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           focusNode: descontoFocusNode,
                           labelText: 'Desconto (%)',
                           decimals: 2,
-                          validator: (value) =>
-                              controller.discountPercentageValidator(value),
+                          validator: (value) => controller.discountPercentageValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
-                              controller.discountPercentageChanged(
-                                  context, value);
+                              controller.discountPercentageChanged(context, value);
                             });
                           },
                         ),
@@ -239,8 +231,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           focusNode: descontoFocusNode,
                           labelText: 'Desconto (R\$)',
                           decimals: 2,
-                          validator: (value) =>
-                              controller.discountValueValidator(value),
+                          validator: (value) => controller.discountValueValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
                               controller.discountValueChanged(context, value);
@@ -275,12 +266,16 @@ class _OrderItemPageState extends State<OrderItemPage> {
                   controller.urlImage1 != ''
                       ? Padding(
                           padding: const EdgeInsets.all(40.0),
-                          child: InkWell(
-                            onTap: () => Navigator.pushNamed(
-                                context, '/product_photo',
-                                arguments: controller.urlImage1),
-                            child: Center(
-                                child: Image.network(controller.urlImage1)),
+                          child: Center(
+                            child: InkWell(
+                              onTap: () => Navigator.pushNamed(context, '/product_photo', arguments: controller.urlImage1),
+                              child: Image.network(
+                                controller.urlImage1,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Center();
+                                },
+                              ),
+                            ),
                           ),
                         )
                       : Container(),

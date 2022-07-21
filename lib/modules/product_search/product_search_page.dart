@@ -12,8 +12,7 @@ import 'package:flutter/material.dart';
 
 class ProductSearchPage extends StatefulWidget {
   final Map<String, dynamic> arguments;
-  const ProductSearchPage({Key? key, required this.arguments})
-      : super(key: key);
+  const ProductSearchPage({Key? key, required this.arguments}) : super(key: key);
 
   @override
   _ProductSearchPageState createState() => _ProductSearchPageState();
@@ -127,10 +126,9 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                               final e = snapshot.data?[index] as Product;
                               return ProductListTile(
                                 product: e,
+                                paymentTermDiscount: widget.arguments['paymentTermDiscount'],
                                 onTap: () => controller.select(context, e),
-                                onLongPress: () => Navigator.pushNamed(
-                                    context, '/product_photo',
-                                    arguments: e.urlImage1),
+                                onLongPress: () => Navigator.pushNamed(context, '/product_photo', arguments: e.urlImage1),
                               );
                             },
                           )
@@ -144,9 +142,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                 } else {
                   return Expanded(
                     child: Center(
-                      child: Platform.isIOS
-                          ? CupertinoActivityIndicator()
-                          : CircularProgressIndicator(),
+                      child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
                     ),
                   );
                 }

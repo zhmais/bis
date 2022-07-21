@@ -16,18 +16,22 @@ class Login {
       'senha': password,
     };
 
-    final response = await http.post(uri, headers: header, body: jsonEncode(data)).timeout(api.timeout).catchError((e) {
-      throw e;
-    });
+    try {
+      final response = await http.post(uri, headers: header, body: jsonEncode(data)).timeout(api.timeout);
 
-    if (response.statusCode != 200) {
-      return LoginResponse.fail(
-          response.statusCode,
-          'Não conseguimos realizar o seu login\n'
-          'Se o erro persistir procure o suporte');
+      //Deleta arquivo caso envio seja concluído com sucesso!
+      if (response.statusCode == 200) {
+        return LoginResponse.fromJson(response.statusCode, jsonDecode(response.body));
+      } else if (response.statusCode == 400) {
+        final data = jsonDecode(response.body);
+        return LoginResponse.fail(response.statusCode, data['message']);
+      } else {
+        final data = jsonDecode(response.body);
+        return LoginResponse.fromJson(response.statusCode, data['message']);
+      }
+    } catch (e) {
+      return LoginResponse(statusCode: 500, success: false, message: 'Não conseguimos realizar a recuperação de senha\nSe o erro persistir procure o suporte');
     }
-
-    return LoginResponse.fromJson(response.statusCode, jsonDecode(response.body));
   }
 }
 
@@ -40,6 +44,7 @@ class LoginResponse {
   final String? message;
   final ParametersResponse? parameters;
   final List<dynamic>? representatives;
+  final List<dynamic>? discounts;
   LoginResponse({
     required this.statusCode,
     required this.success,
@@ -49,10 +54,12 @@ class LoginResponse {
     this.message,
     this.parameters,
     this.representatives,
+    this.discounts,
   });
 
   factory LoginResponse.fromJson(int statusCode, dynamic json) {
     var representatives = json['success'] == true ? json['representantes'].map((e) => RepresentativesResponse.fromJson(e)).toList() : null;
+    var discounts = json['success'] == true ? json['descontos'].map((e) => DiscountsResponse.fromJson(e)).toList() : null;
 
     return LoginResponse(
       statusCode: statusCode,
@@ -63,6 +70,7 @@ class LoginResponse {
       message: json['mensagem'],
       parameters: json['parametros'] == null ? null : ParametersResponse.fromJson(json['parametros']),
       representatives: json['representantes'] == null ? null : representatives,
+      discounts: json['descontos'] == null ? null : discounts,
     );
   }
 
@@ -113,6 +121,26 @@ class RepresentativesResponse {
     return RepresentativesResponse(
       idRep: json['id_rep'] == null ? null : int.parse(json['id_rep']),
       nameRep: json['nome_rep'] == null ? null : json['nome_rep'],
+    );
+  }
+}
+
+class DiscountsResponse {
+  final double? minValue;
+  final double? maxValue;
+  final double? percDesc;
+
+  DiscountsResponse({
+    this.minValue,
+    this.maxValue,
+    this.percDesc,
+  });
+
+  factory DiscountsResponse.fromJson(dynamic json) {
+    return DiscountsResponse(
+      minValue: json['vr_minimo'] == null ? 0 : double.parse(json['vr_minimo']),
+      maxValue: json['vr_maximo'] == null ? 0 : double.parse(json['vr_maximo']),
+      percDesc: json['perc_desc'] == null ? 0 : double.parse(json['perc_desc']),
     );
   }
 }

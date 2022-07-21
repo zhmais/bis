@@ -308,7 +308,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                       )
                                     ],
                                     decoration: InputDecoration(
-                                      label: Text('Desconto (%)'),
+                                      label: Text('Desc. cond. pagto (%)'),
                                       enabled: controller.canEdit,
                                       filled: !controller.canEdit,
                                       isDense: true,

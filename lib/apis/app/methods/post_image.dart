@@ -1,39 +1,54 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:http_parser/http_parser.dart';
 
 class PostImage {
-  static Future<PostImageResponse> execute(BuildContext context, AppApi api, String idCustomer, String fileName, String filePath) async {
+  static Future<PostImageResponse> execute(BuildContext context, AppApi api, String idKey, String type, String fileName, String filePath) async {
     final url = '${api.host}${api.port}/bis_painel/api/imagem';
     final uri = Uri.parse(url);
 
     //Abre o arquivo
     File file = File(filePath);
 
-    final request = http.MultipartRequest('POST', uri)
-      ..headers['token'] = api.token
-      ..fields['idcliente'] = idCustomer
-      ..fields['filename'] = fileName;
+    Uint8List img01Bytes = await file.readAsBytes();
+    String md5bytes = md5.convert(img01Bytes).toString();
 
-    final picture = await http.MultipartFile.fromPath('file', filePath, contentType: MediaType('image', 'jpeg'));
-    request.files.add(picture);
+    var headers = {'token': api.token};
+
+    var request = http.MultipartRequest('POST', uri);
+
+    request.fields.addAll(
+      {
+        'id_chave': idKey,
+        'tipo': type,
+        'filename': fileName,
+        'md5': md5bytes,
+      },
+    );
+
+    request.files.add(
+      await http.MultipartFile.fromPath('file', filePath),
+    );
+
+    request.headers.addAll(headers);
 
     try {
-      final response = await FutureProgressDialogWidget.show(context, request.send().timeout(api.timeout));
+      http.StreamedResponse response = await FutureProgressDialogWidget.show(context, request.send().timeout(api.timeout));
 
       //Deleta arquivo caso envio seja concluído com sucesso!
       if (response.statusCode == 200) {
         file.delete();
-      }
-
-      if (![200, 400].contains(response.statusCode)) {
+        return PostImageResponse.parse(response.statusCode, jsonDecode(await response.stream.bytesToString()));
+      } else if (response.statusCode == 400) {
+        return PostImageResponse.parse(response.statusCode, jsonDecode(await response.stream.bytesToString()));
+      } else {
         return PostImageResponse(statusCode: response.statusCode, status: false, message: 'A requisição falhou');
       }
-
-      return PostImageResponse.parse(response.statusCode, await response.stream.bytesToString());
     } catch (e) {
       return PostImageResponse(statusCode: 0, status: false, message: 'A requisição falhou', details: e.toString());
     }

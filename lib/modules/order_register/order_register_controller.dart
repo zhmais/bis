@@ -1,5 +1,6 @@
 import 'package:bis/database/repositories/company_unit_repository.dart';
 import 'package:bis/database/repositories/customer_repository.dart';
+import 'package:bis/database/repositories/discounts_respository.dart';
 import 'package:bis/database/repositories/order_item_repository.dart';
 import 'package:bis/database/repositories/order_repository.dart';
 import 'package:bis/database/repositories/payment_term_repository.dart';
@@ -15,6 +16,7 @@ import 'package:bis/modules/payment_term_search/payment_term_search_arguments.da
 import 'package:bis/modules/sales/sales_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
+import 'package:bis/shared/models/discounts.dart';
 import 'package:bis/shared/models/order.dart';
 import 'package:bis/shared/models/order_item.dart';
 import 'package:bis/shared/models/order_type.dart';
@@ -27,7 +29,6 @@ import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:bis/extensions/double_extensions.dart';
 
@@ -59,6 +60,9 @@ class OrderRegisterController {
   Representatives? _representative;
   Representatives get representative => _representative!;
 
+  List<Discounts>? _discounts;
+  List<Discounts> get discounts => _discounts!;
+
   PriceList? _priceList;
   PriceList get priceList => _priceList!;
 
@@ -88,6 +92,7 @@ class OrderRegisterController {
 
     discountPercentageController = NumericTextEditingController(text: Utils.currencyFormatTwoDigit(discountPercentage, showSymbol: false));
 
+    _discounts = await DiscountsRepository.instance.all();
     _items = await OrderItemRepository.instance.findByOrderId(order.id!);
     _companyUnit = await CompanyUnitRepository.instance.findById(order.companyUnitId);
     _customer = await CustomerRepository.instance.findByCustomerId(order.customerId);
@@ -296,7 +301,7 @@ class OrderRegisterController {
     final dValue = Utils.parseDouble(value);
     final maximumDiscountPercentage = paymentTerm.maximumDiscountPercentage ?? 0;
     if (dValue > maximumDiscountPercentage) {
-      await notifymaximumDiscountPercentageReached(context);
+      await notifymaximumDiscountPercentageReached(context, 'O desconto máximo permitido para cond. de pagamento é de ${Utils.decimalFormat(paymentTerm.maximumDiscountPercentage)}%');
       discountPercentageController.text = Utils.decimalFormat(maximumDiscountPercentage);
       return;
     }
@@ -308,11 +313,12 @@ class OrderRegisterController {
   void updateTotals() {
     updateTotalTagPrice();
     updateTotalDiscount();
+    //updatePercentDiscount();
     updateTotal();
 
     //Grava o total do item e dos pedidos
     _order = order.copyWith(
-      discountValue: (orderService.totalItems(items) - total).roundDecimal(2),
+      discountValue: (orderService.totalTagPrice(items) - total).roundDecimal(2),
       discountPercentage: discountPercentage.roundDecimal(2),
       itensCount: items.length,
       total: total,
@@ -326,6 +332,8 @@ class OrderRegisterController {
   void updateTotalTagPrice() => totalTagPrice = orderService.totalTagPrice(items);
 
   void updateTotalDiscount() => totalDiscount = orderService.totalDiscount(items, discountPercentage);
+
+  //void updatePercentDiscount() => discountPercentage = orderService.totalDiscountPercent(items, discountPercentage);
 
   Future<void> share(BuildContext context, {String? shareType}) async => await orderService.share(context, order, items, customer, companyUnit, priceList, paymentTerm);
 
@@ -346,13 +354,18 @@ class OrderRegisterController {
     Navigator.pushNamed(context, '/financials', arguments: arguments);
   }
 
-  Future<void> notifymaximumDiscountPercentageReached(BuildContext context) async {
-    AlertDialogWidget.show(
+  Future<bool> notifymaximumDiscountPercentageReached(BuildContext context, String message) async {
+    return await showDialog(
+      barrierDismissible: false,
       context: context,
-      title: '🚫 Desconto',
-      message: 'O desconto máximo permitido é de ${Utils.decimalFormat(paymentTerm.maximumDiscountPercentage)}%',
-      positiveActionLabel: '✅ OK',
-      positiveAction: () => Navigator.pop(context),
+      builder: (context) {
+        return AlertDialogWidget(
+          title: '🚫 Desconto',
+          message: message,
+          positiveActionLabel: '✅ SIM',
+          positiveAction: () => Navigator.pop(context, true),
+        );
+      },
     );
   }
 }

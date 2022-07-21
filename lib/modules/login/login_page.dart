@@ -78,7 +78,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     Positioned(
-                      bottom: (size.height * 0.30),
+                      bottom: (size.height * 0.20),
                       left: 0,
                       right: 0,
                       child: Column(
@@ -123,7 +123,17 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               ),
                             ),
-                          )
+                          ),
+                          Container(
+                            alignment: Alignment.center,
+                            child: TextButton(
+                              onPressed: () => controller.recoveryPassword(context),
+                              child: const Text(
+                                'Esqueceu sua senha?',
+                                style: TextStyle(fontSize: 14, color: Color(0xFF767775)),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),

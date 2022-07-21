@@ -23,7 +23,8 @@ class Customer {
   final String? note;
   final int? priceListCode;
   final bool synced;
-
+  final int? quantTitlesAlert;
+  final int? quantTitlesDelay;
   Customer({
     this.id,
     this.customerId,
@@ -47,6 +48,8 @@ class Customer {
     required this.note,
     required this.priceListCode,
     required this.synced,
+    this.quantTitlesAlert,
+    this.quantTitlesDelay,
   });
 
   Customer copyWith({
@@ -72,6 +75,8 @@ class Customer {
     String? note,
     int? pticeListId,
     bool? synced,
+    int? quantTitlesAlert,
+    int? quantTitlesDelay,
   }) {
     return Customer(
       id: id ?? this.id,
@@ -96,6 +101,8 @@ class Customer {
       note: note ?? this.note,
       priceListCode: priceListCode ?? this.priceListCode,
       synced: synced ?? this.synced,
+      quantTitlesAlert: quantTitlesAlert ?? this.quantTitlesAlert,
+      quantTitlesDelay: quantTitlesDelay ?? this.quantTitlesDelay,
     );
   }
 
@@ -123,6 +130,8 @@ class Customer {
       'note': note,
       'priceListCode': priceListCode,
       'synced': synced ? 1 : 0,
+      'quantTitlesAlert': quantTitlesAlert,
+      'quantTitlesDelay': quantTitlesDelay,
     };
   }
 
@@ -150,71 +159,29 @@ class Customer {
       note: map['note'],
       priceListCode: map['priceListCode'],
       synced: map['synced'] == 1,
+      quantTitlesAlert: map['quantTitlesAlert'],
+      quantTitlesDelay: map['quantTitlesDelay'],
     );
   }
 
   String toJson() => json.encode(toMap());
 
-  factory Customer.fromJson(String source) =>
-      Customer.fromMap(json.decode(source));
+  factory Customer.fromJson(String source) => Customer.fromMap(json.decode(source));
 
   @override
   String toString() {
-    return 'Customer(id: $id, customerId: $customerId, representativeId: $representativeId, cityId: $cityId, groupId: $groupId, regionId: $regionId, socialName: $socialName, fantasyName: $fantasyName, document: $document, estateRegistration: $estateRegistration, phone: $phone, email: $email, cityName: $cityName, uf: $uf, zipCode: $zipCode, address: $address, addressNumber: $addressNumber, addressComplement: $addressComplement, neighborhood: $neighborhood, note: $note, priceListCode: $priceListCode, synced: $synced)';
+    return 'Customer(id: $id, customerId: $customerId, representativeId: $representativeId, cityId: $cityId, groupId: $groupId, regionId: $regionId, socialName: $socialName, fantasyName: $fantasyName, document: $document, estateRegistration: $estateRegistration, phone: $phone, email: $email, cityName: $cityName, uf: $uf, zipCode: $zipCode, address: $address, addressNumber: $addressNumber, addressComplement: $addressComplement, neighborhood: $neighborhood, note: $note, priceListCode: $priceListCode, synced: $synced, quantTitlesAlert: $quantTitlesAlert, quantTitlesDelay: $quantTitlesDelay)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Customer &&
-        other.id == id &&
-        other.customerId == customerId &&
-        other.representativeId == representativeId &&
-        other.cityId == cityId &&
-        other.groupId == groupId &&
-        other.regionId == regionId &&
-        other.socialName == socialName &&
-        other.fantasyName == fantasyName &&
-        other.document == document &&
-        other.estateRegistration == estateRegistration &&
-        other.phone == phone &&
-        other.email == email &&
-        other.cityName == cityName &&
-        other.uf == uf &&
-        other.zipCode == zipCode &&
-        other.address == address &&
-        other.addressNumber == addressNumber &&
-        other.addressComplement == addressComplement &&
-        other.neighborhood == neighborhood &&
-        other.note == note &&
-        other.priceListCode == priceListCode &&
-        other.synced == synced;
+    return other is Customer && other.id == id && other.customerId == customerId && other.representativeId == representativeId && other.cityId == cityId && other.groupId == groupId && other.regionId == regionId && other.socialName == socialName && other.fantasyName == fantasyName && other.document == document && other.estateRegistration == estateRegistration && other.phone == phone && other.email == email && other.cityName == cityName && other.uf == uf && other.zipCode == zipCode && other.address == address && other.addressNumber == addressNumber && other.addressComplement == addressComplement && other.neighborhood == neighborhood && other.note == note && other.priceListCode == priceListCode && other.synced == synced && other.quantTitlesAlert == quantTitlesAlert && other.quantTitlesDelay == quantTitlesDelay;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^
-        customerId.hashCode ^
-        representativeId.hashCode ^
-        cityId.hashCode ^
-        groupId.hashCode ^
-        regionId.hashCode ^
-        socialName.hashCode ^
-        fantasyName.hashCode ^
-        document.hashCode ^
-        estateRegistration.hashCode ^
-        phone.hashCode ^
-        email.hashCode ^
-        cityName.hashCode ^
-        uf.hashCode ^
-        zipCode.hashCode ^
-        address.hashCode ^
-        addressNumber.hashCode ^
-        addressComplement.hashCode ^
-        neighborhood.hashCode ^
-        note.hashCode ^
-        priceListCode.hashCode ^
-        synced.hashCode;
+    return id.hashCode ^ customerId.hashCode ^ representativeId.hashCode ^ cityId.hashCode ^ groupId.hashCode ^ regionId.hashCode ^ socialName.hashCode ^ fantasyName.hashCode ^ document.hashCode ^ estateRegistration.hashCode ^ phone.hashCode ^ email.hashCode ^ cityName.hashCode ^ uf.hashCode ^ zipCode.hashCode ^ address.hashCode ^ addressNumber.hashCode ^ addressComplement.hashCode ^ neighborhood.hashCode ^ note.hashCode ^ priceListCode.hashCode ^ synced.hashCode ^ quantTitlesAlert.hashCode ^ quantTitlesDelay.hashCode;
   }
 }
