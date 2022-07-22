@@ -27,7 +27,7 @@ class _SplashPageState extends State<SplashPage> {
 
     final cacheController = CacheController();
     final authController = AuthController();
-    SchedulerBinding.instance!.addPostFrameCallback((_) async {
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
       await cacheController.updateCache();
       await authController.routerStartPage(context);
     });
@@ -76,9 +76,7 @@ class _SplashPageState extends State<SplashPage> {
             bottom: 42,
             child: DelayedDisplay(
               delay: Duration(seconds: 3),
-              child: Platform.isIOS
-                  ? SafeArea(child: CupertinoActivityIndicator(radius: 22))
-                  : SafeArea(child: Center(child: CircularProgressIndicator())),
+              child: Platform.isIOS ? SafeArea(child: CupertinoActivityIndicator(radius: 22)) : SafeArea(child: Center(child: CircularProgressIndicator())),
             ),
           ),
           Positioned(
