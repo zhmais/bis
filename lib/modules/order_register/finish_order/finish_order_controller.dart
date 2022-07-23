@@ -90,7 +90,7 @@ class FinishOrderController {
     noteController = TextEditingController(text: order.note ?? '');
     noteInvoiceController = TextEditingController(text: order.noteInvoice ?? '');
     customerOrderIdController = NumericTextEditingController(text: order.customerOrderId ?? '');
-    discountPercentageController = NumericTextEditingController(text: Utils.currencyFormatTwoDigit(order.discountGeneralPercentage, showSymbol: false));
+    discountPercentageController = NumericTextEditingController(text: Utils.decimalFormat(order.discountGeneralPercentage, decimals: 1));
     discountPercentage = applyPaymentTermDiscount ? order.discountGeneralPercentage : 0.0;
 
     //Get photos
@@ -292,19 +292,19 @@ class FinishOrderController {
       dValue = 0;
       discountPercentage = 0;
     } else if (_discounts!.length > 0) {
-      double orderTotal = (order.total + order.discountGeneralValue);
+      double orderTotal = sumSalePrice;
       List<Discounts>? list = _discounts?.where((e) => orderTotal >= e.minValue! && (orderTotal <= e.maxValue! || e.maxValue == null)).toList();
 
       if (list!.length > 0) {
         list = list.where((e) => e.percDesc! >= dValue).toList();
-        maximumDiscountPercentage = list[0].percDesc ?? 0;
+        maximumDiscountPercentage = list.length > 0 ? (list[0].percDesc ?? 0) : 0;
       } else {
         maximumDiscountPercentage = 0;
       }
 
       if (dValue > maximumDiscountPercentage) {
         notifyOrder(context, '🚫 Desconto', 'Não encontramos nenhuma faixa de desconto disponível para o valor do pedido%');
-        discountPercentageController.text = Utils.decimalFormat(maximumDiscountPercentage);
+        discountPercentageController.text = Utils.decimalFormat(maximumDiscountPercentage, decimals: 1);
         dValue = maximumDiscountPercentage;
       }
 

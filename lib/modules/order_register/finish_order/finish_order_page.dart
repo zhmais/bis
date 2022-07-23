@@ -174,7 +174,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                     CurrencyTextInputFormatter(
                                       locale: 'pt_BR',
                                       name: '',
-                                      decimalDigits: 2,
+                                      decimalDigits: 1,
                                     )
                                   ],
                                   decoration: InputDecoration(
