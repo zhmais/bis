@@ -132,7 +132,7 @@ class FinishOrderController {
         return;
       }
 
-      if (_discounts!.length > 0) {
+      if (_discounts!.length > 0 && order.discountGeneralPercentage > 0) {
         bool error = false;
         double orderTotal = (order.total + order.discountGeneralValue);
         List<Discounts>? list = _discounts?.where((e) => orderTotal >= e.minValue! && (orderTotal <= e.maxValue! || e.maxValue == null)).toList();
