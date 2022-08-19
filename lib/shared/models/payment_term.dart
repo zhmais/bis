@@ -8,6 +8,7 @@ class PaymentTerm {
   final double discountPercentage;
   final double? maximumDiscountPercentage;
   final int mediumTerm;
+  final String? grupoCondicao;
 
   PaymentTerm({
     required this.id,
@@ -17,6 +18,7 @@ class PaymentTerm {
     required this.discountPercentage,
     required this.maximumDiscountPercentage,
     required this.mediumTerm,
+    required this.grupoCondicao,
   });
 
   PaymentTerm copyWith({
@@ -27,6 +29,7 @@ class PaymentTerm {
     double? discountPercentage,
     double? maximumDiscountPercentage,
     int? mediumTerm,
+    String? grupoCondicao,
   }) {
     return PaymentTerm(
       id: id ?? this.id,
@@ -34,9 +37,9 @@ class PaymentTerm {
       paymentTermId: paymentTermId ?? this.paymentTermId,
       name: name ?? this.name,
       discountPercentage: discountPercentage ?? this.discountPercentage,
-      maximumDiscountPercentage:
-          maximumDiscountPercentage ?? this.maximumDiscountPercentage,
+      maximumDiscountPercentage: maximumDiscountPercentage ?? this.maximumDiscountPercentage,
       mediumTerm: mediumTerm ?? this.mediumTerm,
+      grupoCondicao: grupoCondicao ?? this.grupoCondicao,
     );
   }
 
@@ -49,6 +52,7 @@ class PaymentTerm {
       'discountPercentage': discountPercentage,
       'maximumDiscountPercentage': maximumDiscountPercentage,
       'mediumTerm': mediumTerm,
+      'grupoCondicao': grupoCondicao,
     };
   }
 
@@ -61,41 +65,28 @@ class PaymentTerm {
       discountPercentage: map['discountPercentage'],
       maximumDiscountPercentage: map['maximumDiscountPercentage'],
       mediumTerm: map['mediumTerm'],
+      grupoCondicao: map['grupoCondicao'],
     );
   }
 
   String toJson() => json.encode(toMap());
 
-  factory PaymentTerm.fromJson(String source) =>
-      PaymentTerm.fromMap(json.decode(source));
+  factory PaymentTerm.fromJson(String source) => PaymentTerm.fromMap(json.decode(source));
 
   @override
   String toString() {
-    return 'PaymentTerm(id: $id, companyUnitId: $companyUnitId, paymentTermId: $paymentTermId, name: $name, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, mediumTerm: $mediumTerm)';
+    return 'PaymentTerm(id: $id, companyUnitId: $companyUnitId, paymentTermId: $paymentTermId, name: $name, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, mediumTerm: $mediumTerm, grupoCondicao: $grupoCondicao)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is PaymentTerm &&
-        other.id == id &&
-        other.companyUnitId == companyUnitId &&
-        other.paymentTermId == paymentTermId &&
-        other.name == name &&
-        other.discountPercentage == discountPercentage &&
-        other.maximumDiscountPercentage == maximumDiscountPercentage &&
-        other.mediumTerm == mediumTerm;
+    return other is PaymentTerm && other.id == id && other.companyUnitId == companyUnitId && other.paymentTermId == paymentTermId && other.name == name && other.discountPercentage == discountPercentage && other.maximumDiscountPercentage == maximumDiscountPercentage && other.mediumTerm == mediumTerm && other.grupoCondicao == grupoCondicao;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^
-        companyUnitId.hashCode ^
-        paymentTermId.hashCode ^
-        name.hashCode ^
-        discountPercentage.hashCode ^
-        maximumDiscountPercentage.hashCode ^
-        mediumTerm.hashCode;
+    return id.hashCode ^ companyUnitId.hashCode ^ paymentTermId.hashCode ^ name.hashCode ^ discountPercentage.hashCode ^ maximumDiscountPercentage.hashCode ^ mediumTerm.hashCode ^ grupoCondicao.hashCode;
   }
 }

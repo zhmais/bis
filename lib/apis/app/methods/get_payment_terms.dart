@@ -26,6 +26,7 @@ class GetPaymentTermResponse {
   final double? discountPercentage;
   final double? maximumDiscountPercentage;
   final int mediumTerm;
+  final String? grupoCondicao;
 
   GetPaymentTermResponse({
     required this.companyUnitId,
@@ -34,6 +35,7 @@ class GetPaymentTermResponse {
     required this.discountPercentage,
     required this.maximumDiscountPercentage,
     required this.mediumTerm,
+    required this.grupoCondicao,
   });
 
   factory GetPaymentTermResponse.fromJson(Map<String, dynamic> json) {
@@ -44,6 +46,7 @@ class GetPaymentTermResponse {
       discountPercentage: json['perc_desc'] == null ? null : double.tryParse(json['perc_desc']),
       maximumDiscountPercentage: json['perc_desc_max'] == null ? null : double.tryParse(json['perc_desc_max']),
       mediumTerm: json['prazo_medio'] != null ? int.parse(json['prazo_medio']) : 0,
+      grupoCondicao: json['grupo_condicao'] == null ? '' : json['grupo_condicao'],
     );
   }
 }

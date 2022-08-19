@@ -266,6 +266,7 @@ class CustomerRegisterController {
     }
 
     var customer = Customer(
+      customerId: null,
       id: _customer?.id ?? null,
       representativeId: Settings.instance.representativeId!,
       cityId: city!.id,
@@ -287,6 +288,10 @@ class CustomerRegisterController {
       note: noteController.text,
       priceListCode: 0,
       synced: false,
+      grupoCondicao: '',
+      grupoDescParc: '',
+      quantTitlesAlert: 0,
+      quantTitlesDelay: 0,
     );
 
     if (customer.id == null)

@@ -45,6 +45,7 @@ class LoginResponse {
   final ParametersResponse? parameters;
   final List<dynamic>? representatives;
   final List<dynamic>? discounts;
+  final List<dynamic>? discountsGroups;
   LoginResponse({
     required this.statusCode,
     required this.success,
@@ -55,11 +56,13 @@ class LoginResponse {
     this.parameters,
     this.representatives,
     this.discounts,
+    this.discountsGroups,
   });
 
   factory LoginResponse.fromJson(int statusCode, dynamic json) {
     var representatives = json['success'] == true ? json['representantes'].map((e) => RepresentativesResponse.fromJson(e)).toList() : null;
     var discounts = json['success'] == true ? json['descontos'].map((e) => DiscountsResponse.fromJson(e)).toList() : null;
+    var discountsGroups = json['success'] == true ? json['grupos_descontos'].map((e) => DiscountsResponse.fromJson(e)).toList() : null;
 
     return LoginResponse(
       statusCode: statusCode,
@@ -71,6 +74,7 @@ class LoginResponse {
       parameters: json['parametros'] == null ? null : ParametersResponse.fromJson(json['parametros']),
       representatives: json['representantes'] == null ? null : representatives,
       discounts: json['descontos'] == null ? null : discounts,
+      discountsGroups: json['grupos_descontos'] == null ? null : discountsGroups,
     );
   }
 
@@ -87,6 +91,7 @@ class ParametersResponse {
   final bool? orderNoteRequired;
   final String? paymentTermDiscountType;
   final int? defaultPriceListCode;
+  final String? grupoDescRep;
 
   ParametersResponse({
     this.orderMinimunValue,
@@ -96,6 +101,7 @@ class ParametersResponse {
     this.orderNoteRequired,
     this.paymentTermDiscountType,
     this.defaultPriceListCode,
+    this.grupoDescRep,
   });
 
   factory ParametersResponse.fromJson(dynamic json) {
@@ -107,6 +113,7 @@ class ParametersResponse {
       orderNoteRequired: json['obrig_envio_obs_ped'] == null ? false : json['obrig_envio_obs_ped'] == 'S',
       paymentTermDiscountType: json['acatar_desc_cond_pagto'] ?? 'C',
       defaultPriceListCode: json['id_tabela_padrao'] == null ? 0 : int.tryParse(json['id_tabela_padrao']) ?? 0,
+      grupoDescRep: json['grupo_desc_rep'],
     );
   }
 }
@@ -140,6 +147,32 @@ class DiscountsResponse {
     return DiscountsResponse(
       minValue: json['vr_minimo'] == null ? 0 : double.parse(json['vr_minimo']),
       maxValue: json['vr_maximo'] == null ? 0 : double.parse(json['vr_maximo']),
+      percDesc: json['perc_desc'] == null ? 0 : double.parse(json['perc_desc']),
+    );
+  }
+}
+
+class DiscountsGroupsResponse {
+  final int? idEmpresa;
+  final String? grupoDescParc;
+  final String? grupoDescProd;
+  final String? grupoDescRep;
+  final double? percDesc;
+
+  DiscountsGroupsResponse({
+    this.idEmpresa,
+    this.grupoDescParc,
+    this.grupoDescProd,
+    this.grupoDescRep,
+    this.percDesc,
+  });
+
+  factory DiscountsGroupsResponse.fromJson(dynamic json) {
+    return DiscountsGroupsResponse(
+      idEmpresa: json['idEmpresa'] == null ? 0 : int.tryParse(json['idEmpresa']),
+      grupoDescParc: json['grupo_desc_parc'],
+      grupoDescProd: json['grupo_desc_prod'],
+      grupoDescRep: json['grupo_desc_rep'],
       percDesc: json['perc_desc'] == null ? 0 : double.parse(json['perc_desc']),
     );
   }

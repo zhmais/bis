@@ -45,12 +45,14 @@ class PaymentTermSearchController {
     if (permittedIds.isEmpty) {
       _paymentTerms = await PaymentTermRepository.instance.query(
         companyUnitId: companyUnitId,
+        grupoCondicao: _customer.grupoCondicao!,
         paymentTermId: int.tryParse(query),
         name: query,
       );
     } else {
       _paymentTerms = await PaymentTermRepository.instance.queryPermitted(
         companyUnitId: companyUnitId,
+        grupoCondicao: _customer.grupoCondicao!,
         permittedIds: permittedIds,
         paymentTermId: int.tryParse(query),
         name: query,
@@ -99,7 +101,7 @@ class PaymentTermSearchController {
 
     //Grava items
     if (items != null) {
-      double totalOrder = await createItemsOrder(context, priceList, paymentTerm, order, items);
+      double totalOrder = await createItemsOrder(context, customer, priceList, paymentTerm, order, items);
 
       order = order.copyWith(total: totalOrder);
       await OrderRepository.instance.update(order);
@@ -109,13 +111,13 @@ class PaymentTermSearchController {
     }
   }
 
-  Future<double> createItemsOrder(BuildContext context, PriceList priceList, PaymentTerm? paymentTerm, Order order, List<OrderItem> items) async {
+  Future<double> createItemsOrder(BuildContext context, Customer customer, PriceList priceList, PaymentTerm? paymentTerm, Order order, List<OrderItem> items) async {
     //Percorre lista de produtos para copiar o pedido
     double total = 0;
 
     for (var e in items) {
       //Busca produto na tabela atual
-      Product? product = await ProductRepository.instance.findByProductIdAndPriceListId(e.productId, priceList.priceListId);
+      Product? product = await ProductRepository.instance.findByProductIdAndPriceListId(e.productId, priceList.priceListId, customer.grupoDescParc!);
 
       if (product != null) {
         double salePrice = 0;

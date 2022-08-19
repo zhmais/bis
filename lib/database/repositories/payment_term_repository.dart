@@ -30,6 +30,7 @@ class PaymentTermRepository {
         discountPercentage: 0,
         maximumDiscountPercentage: 0,
         mediumTerm: 0,
+        grupoCondicao: '',
       );
     } else {
       final db = await DBProvider.instance.database;
@@ -40,38 +41,34 @@ class PaymentTermRepository {
 
   Future<List<PaymentTerm>> query({
     required int companyUnitId,
+    required String grupoCondicao,
     int? paymentTermId,
     String? name,
   }) async {
     final db = await DBProvider.instance.database;
-    final where = 'companyUnitId = ? AND (paymentTermId = ? OR name LIKE ?)';
-    final whereArgs = [
-      companyUnitId,
-      paymentTermId ?? '',
-      '%${name ?? ''}%',
-    ];
+    final where = "companyUnitId = $companyUnitId AND grupoCondicao = '$grupoCondicao' AND (paymentTermId = $paymentTermId OR name LIKE '%${name ?? ''}%')";
+    final orderBy = "name";
 
-    var queryResult = await db.query(tableName, where: where, whereArgs: whereArgs);
-
+    var queryResult = await db.query(tableName, where: where, orderBy: orderBy);
     return queryResult.isNotEmpty ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList() : [];
   }
 
   Future<List<PaymentTerm>> queryPermitted({
     required List<int> permittedIds,
     required int companyUnitId,
+    required String grupoCondicao,
     int? paymentTermId,
     String? name,
   }) async {
-    final db = await DBProvider.instance.database;
-    final where = 'paymentTermId IN (${List.filled(permittedIds.length, '?').join(',')}) AND companyUnitId = ? AND (paymentTermId = ? OR name LIKE ?)';
-    final whereArgs = [
-      companyUnitId,
-      paymentTermId ?? '',
-      '%${name ?? ''}%',
-    ];
-    permittedIds.forEach((e) => whereArgs.insert(0, e));
+    final ids = List.filled(permittedIds.length, permittedIds.forEach((e) {
+      e.toString();
+    })).join(',');
 
-    var queryResult = await db.query(tableName, where: where, whereArgs: whereArgs);
+    final db = await DBProvider.instance.database;
+    final where = "paymentTermId IN ($ids) AND companyUnitId = $companyUnitId AND grupoCondicao = '$grupoCondicao' AND (paymentTermId = $paymentTermId OR name LIKE '%${name ?? ''}%')";
+    final orderBy = "name";
+
+    var queryResult = await db.query(tableName, where: where, orderBy: orderBy);
 
     return queryResult.isNotEmpty ? queryResult.map((e) => PaymentTerm.fromMap(e)).toList() : [];
   }
@@ -88,9 +85,9 @@ class PaymentTermRepository {
 
       for (final pt in paymentTerms) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, paymentTermId, name, discountPercentage, maximumDiscountPercentage, mediumTerm) '
-            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND paymentTermId = ?), ?, ?, ?, ?, ?, ?);',
-            [pt.companyUnitId, pt.paymentTermId, pt.companyUnitId, pt.paymentTermId, pt.name, pt.discountPercentage, pt.maximumDiscountPercentage, pt.mediumTerm]);
+            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, paymentTermId, name, discountPercentage, maximumDiscountPercentage, mediumTerm, grupoCondicao) '
+            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND paymentTermId = ?), ?, ?, ?, ?, ?, ?, ?);',
+            [pt.companyUnitId, pt.paymentTermId, pt.companyUnitId, pt.paymentTermId, pt.name, pt.discountPercentage, pt.maximumDiscountPercentage, pt.mediumTerm, pt.grupoCondicao]);
       }
       await batch.commit(noResult: true);
     });

@@ -21,7 +21,7 @@ class GetProducts {
 
 class GetProductResponse {
   final int companyUnitId;
-  final int productId;
+  final String productId;
   final int brandId;
   final int priceListId;
   final String? codigoGrupoProduto;
@@ -35,13 +35,14 @@ class GetProductResponse {
   final double? maximumDiscountPercentage;
   final double? minimumPrice;
   final String? urlImage1;
+  final String? grupoDescProd;
 
   GetProductResponse({
     required this.companyUnitId,
     required this.productId,
     required this.brandId,
     required this.priceListId,
-    this.codigoGrupoProduto,
+    required this.codigoGrupoProduto,
     required this.name,
     required this.brandName,
     required this.familyName,
@@ -51,13 +52,14 @@ class GetProductResponse {
     required this.discountPercentage,
     required this.minimumPrice,
     required this.maximumDiscountPercentage,
-    this.urlImage1,
+    required this.urlImage1,
+    required this.grupoDescProd,
   });
 
   factory GetProductResponse.fromJson(Map<String, dynamic> json) {
     return GetProductResponse(
       companyUnitId: int.parse(json['id_empresa']),
-      productId: int.parse(json['id_produto']),
+      productId: json['id_produto'] ?? '',
       brandId: int.parse(json['id_marca']),
       priceListId: int.parse(json['id_tabela']),
       codigoGrupoProduto: json['codgrupoprod'],
@@ -71,6 +73,7 @@ class GetProductResponse {
       minimumPrice: json['preco_liquido'] == null ? null : double.tryParse(json['preco_liquido']),
       maximumDiscountPercentage: json['perc_desc_max'] == null ? null : double.tryParse(json['perc_desc_max']),
       urlImage1: json['url_image1'] == null ? null : json['url_image1'].toString().trim(),
+      grupoDescProd: json['grupo_desc_prod'] == null ? '' : json['grupo_desc_prod'],
     );
   }
 }

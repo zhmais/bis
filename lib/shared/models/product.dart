@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 class Product {
-  final int id;
+  final String id;
   final int companyUnitId;
-  final int productId;
+  final String productId;
   final int priceListId;
   final String name;
   final String brandName;
@@ -15,6 +15,7 @@ class Product {
   final double? maximumDiscountPercentage;
   final double? minimumPrice;
   final String? urlImage1;
+  final String? grupoDescProd;
 
   Product({
     required this.id,
@@ -31,12 +32,13 @@ class Product {
     required this.maximumDiscountPercentage,
     required this.minimumPrice,
     this.urlImage1,
+    required this.grupoDescProd,
   });
 
   Product copyWith({
-    int? id,
+    String? id,
     int? companyUnitId,
-    int? productId,
+    String? productId,
     int? priceListId,
     String? name,
     String? brandName,
@@ -48,6 +50,7 @@ class Product {
     double? maximumDiscountPercentage,
     double? minimumPrice,
     String? urlImage1,
+    String? grupoDescProd,
   }) {
     return Product(
       id: id ?? this.id,
@@ -64,6 +67,7 @@ class Product {
       maximumDiscountPercentage: maximumDiscountPercentage ?? this.maximumDiscountPercentage,
       minimumPrice: minimumPrice ?? this.minimumPrice,
       urlImage1: urlImage1 ?? this.urlImage1,
+      grupoDescProd: grupoDescProd ?? this.grupoDescProd,
     );
   }
 
@@ -83,6 +87,7 @@ class Product {
       'maximumDiscountPercentage': maximumDiscountPercentage,
       'minimumPrice': minimumPrice,
       'urlImage1': urlImage1,
+      'grupoDescProd': grupoDescProd,
     };
   }
 
@@ -102,6 +107,7 @@ class Product {
       maximumDiscountPercentage: map['maximumDiscountPercentage'],
       minimumPrice: map['minimumPrice'],
       urlImage1: map['urlImage1'],
+      grupoDescProd: map['grupoDescProd'],
     );
   }
 
@@ -111,18 +117,18 @@ class Product {
 
   @override
   String toString() {
-    return 'Product(id: $id, companyUnitId: $companyUnitId, productId: $productId, priceListId: $priceListId, name: $name, brandName: $brandName, familyName: $familyName, stock: $stock, tagPrice: $tagPrice, discountValue: $discountValue, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, minimumPrice: $minimumPrice, urlImage1: $urlImage1)';
+    return 'Product(id: $id, companyUnitId: $companyUnitId, productId: $productId, priceListId: $priceListId, name: $name, brandName: $brandName, familyName: $familyName, stock: $stock, tagPrice: $tagPrice, discountValue: $discountValue, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, minimumPrice: $minimumPrice, urlImage1: $urlImage1, grupoDescProd: $grupoDescProd)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Product && other.id == id && other.companyUnitId == companyUnitId && other.productId == productId && other.priceListId == priceListId && other.name == name && other.brandName == brandName && other.familyName == familyName && other.stock == stock && other.tagPrice == tagPrice && other.discountValue == discountValue && other.discountPercentage == discountPercentage && other.maximumDiscountPercentage == maximumDiscountPercentage && other.minimumPrice == minimumPrice && other.urlImage1 == urlImage1;
+    return other is Product && other.id == id && other.companyUnitId == companyUnitId && other.productId == productId && other.priceListId == priceListId && other.name == name && other.brandName == brandName && other.familyName == familyName && other.stock == stock && other.tagPrice == tagPrice && other.discountValue == discountValue && other.discountPercentage == discountPercentage && other.maximumDiscountPercentage == maximumDiscountPercentage && other.minimumPrice == minimumPrice && other.urlImage1 == urlImage1 && other.grupoDescProd == grupoDescProd;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^ companyUnitId.hashCode ^ productId.hashCode ^ priceListId.hashCode ^ name.hashCode ^ brandName.hashCode ^ familyName.hashCode ^ stock.hashCode ^ tagPrice.hashCode ^ discountValue.hashCode ^ discountPercentage.hashCode ^ maximumDiscountPercentage.hashCode ^ minimumPrice.hashCode ^ urlImage1.hashCode;
+    return id.hashCode ^ companyUnitId.hashCode ^ productId.hashCode ^ priceListId.hashCode ^ name.hashCode ^ brandName.hashCode ^ familyName.hashCode ^ stock.hashCode ^ tagPrice.hashCode ^ discountValue.hashCode ^ discountPercentage.hashCode ^ maximumDiscountPercentage.hashCode ^ minimumPrice.hashCode ^ urlImage1.hashCode ^ grupoDescProd.hashCode;
   }
 }

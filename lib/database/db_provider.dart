@@ -45,7 +45,7 @@ class DBProvider {
     db.delete('\'group\'');
     db.delete('region');
     db.delete('customer');
-    db.delete('\'order\'');
-    db.delete('order_item');
+    //db.delete('\'order\'');
+    //db.delete('order_item');
   }
 }

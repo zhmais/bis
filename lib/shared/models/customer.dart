@@ -25,19 +25,21 @@ class Customer {
   final bool synced;
   final int? quantTitlesAlert;
   final int? quantTitlesDelay;
+  final String? grupoDescParc;
+  final String? grupoCondicao;
   Customer({
     this.id,
-    this.customerId,
+    required this.customerId,
     required this.representativeId,
     required this.cityId,
-    this.groupId,
-    this.regionId,
+    required this.groupId,
+    required this.regionId,
     required this.socialName,
     required this.fantasyName,
     required this.document,
-    this.estateRegistration,
-    this.phone,
-    this.email,
+    required this.estateRegistration,
+    required this.phone,
+    required this.email,
     required this.cityName,
     required this.uf,
     required this.zipCode,
@@ -48,8 +50,10 @@ class Customer {
     required this.note,
     required this.priceListCode,
     required this.synced,
-    this.quantTitlesAlert,
-    this.quantTitlesDelay,
+    required this.quantTitlesAlert,
+    required this.quantTitlesDelay,
+    required this.grupoDescParc,
+    required this.grupoCondicao,
   });
 
   Customer copyWith({
@@ -77,6 +81,8 @@ class Customer {
     bool? synced,
     int? quantTitlesAlert,
     int? quantTitlesDelay,
+    String? grupoDescParc,
+    String? grupoCondicao,
   }) {
     return Customer(
       id: id ?? this.id,
@@ -103,6 +109,8 @@ class Customer {
       synced: synced ?? this.synced,
       quantTitlesAlert: quantTitlesAlert ?? this.quantTitlesAlert,
       quantTitlesDelay: quantTitlesDelay ?? this.quantTitlesDelay,
+      grupoDescParc: grupoDescParc ?? this.grupoDescParc,
+      grupoCondicao: grupoCondicao ?? this.grupoCondicao,
     );
   }
 
@@ -132,6 +140,8 @@ class Customer {
       'synced': synced ? 1 : 0,
       'quantTitlesAlert': quantTitlesAlert,
       'quantTitlesDelay': quantTitlesDelay,
+      'grupoDescParc': grupoDescParc,
+      'grupoCondicao': grupoCondicao,
     };
   }
 
@@ -161,6 +171,8 @@ class Customer {
       synced: map['synced'] == 1,
       quantTitlesAlert: map['quantTitlesAlert'],
       quantTitlesDelay: map['quantTitlesDelay'],
+      grupoDescParc: map['grupoDescParc'],
+      grupoCondicao: map['grupoCondicao'],
     );
   }
 
@@ -170,18 +182,18 @@ class Customer {
 
   @override
   String toString() {
-    return 'Customer(id: $id, customerId: $customerId, representativeId: $representativeId, cityId: $cityId, groupId: $groupId, regionId: $regionId, socialName: $socialName, fantasyName: $fantasyName, document: $document, estateRegistration: $estateRegistration, phone: $phone, email: $email, cityName: $cityName, uf: $uf, zipCode: $zipCode, address: $address, addressNumber: $addressNumber, addressComplement: $addressComplement, neighborhood: $neighborhood, note: $note, priceListCode: $priceListCode, synced: $synced, quantTitlesAlert: $quantTitlesAlert, quantTitlesDelay: $quantTitlesDelay)';
+    return 'Customer(id: $id, customerId: $customerId, representativeId: $representativeId, cityId: $cityId, groupId: $groupId, regionId: $regionId, socialName: $socialName, fantasyName: $fantasyName, document: $document, estateRegistration: $estateRegistration, phone: $phone, email: $email, cityName: $cityName, uf: $uf, zipCode: $zipCode, address: $address, addressNumber: $addressNumber, addressComplement: $addressComplement, neighborhood: $neighborhood, note: $note, priceListCode: $priceListCode, synced: $synced, quantTitlesAlert: $quantTitlesAlert, quantTitlesDelay: $quantTitlesDelay, grupoDescParc: $grupoDescParc, grupoCondicao: $grupoCondicao)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Customer && other.id == id && other.customerId == customerId && other.representativeId == representativeId && other.cityId == cityId && other.groupId == groupId && other.regionId == regionId && other.socialName == socialName && other.fantasyName == fantasyName && other.document == document && other.estateRegistration == estateRegistration && other.phone == phone && other.email == email && other.cityName == cityName && other.uf == uf && other.zipCode == zipCode && other.address == address && other.addressNumber == addressNumber && other.addressComplement == addressComplement && other.neighborhood == neighborhood && other.note == note && other.priceListCode == priceListCode && other.synced == synced && other.quantTitlesAlert == quantTitlesAlert && other.quantTitlesDelay == quantTitlesDelay;
+    return other is Customer && other.id == id && other.customerId == customerId && other.representativeId == representativeId && other.cityId == cityId && other.groupId == groupId && other.regionId == regionId && other.socialName == socialName && other.fantasyName == fantasyName && other.document == document && other.estateRegistration == estateRegistration && other.phone == phone && other.email == email && other.cityName == cityName && other.uf == uf && other.zipCode == zipCode && other.address == address && other.addressNumber == addressNumber && other.addressComplement == addressComplement && other.neighborhood == neighborhood && other.note == note && other.priceListCode == priceListCode && other.synced == synced && other.quantTitlesAlert == quantTitlesAlert && other.quantTitlesDelay == quantTitlesDelay && other.grupoDescParc == grupoDescParc && other.grupoCondicao == grupoCondicao;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^ customerId.hashCode ^ representativeId.hashCode ^ cityId.hashCode ^ groupId.hashCode ^ regionId.hashCode ^ socialName.hashCode ^ fantasyName.hashCode ^ document.hashCode ^ estateRegistration.hashCode ^ phone.hashCode ^ email.hashCode ^ cityName.hashCode ^ uf.hashCode ^ zipCode.hashCode ^ address.hashCode ^ addressNumber.hashCode ^ addressComplement.hashCode ^ neighborhood.hashCode ^ note.hashCode ^ priceListCode.hashCode ^ synced.hashCode ^ quantTitlesAlert.hashCode ^ quantTitlesDelay.hashCode;
+    return id.hashCode ^ customerId.hashCode ^ representativeId.hashCode ^ cityId.hashCode ^ groupId.hashCode ^ regionId.hashCode ^ socialName.hashCode ^ fantasyName.hashCode ^ document.hashCode ^ estateRegistration.hashCode ^ phone.hashCode ^ email.hashCode ^ cityName.hashCode ^ uf.hashCode ^ zipCode.hashCode ^ address.hashCode ^ addressNumber.hashCode ^ addressComplement.hashCode ^ neighborhood.hashCode ^ note.hashCode ^ priceListCode.hashCode ^ synced.hashCode ^ quantTitlesAlert.hashCode ^ quantTitlesDelay.hashCode ^ grupoDescParc.hashCode ^ grupoCondicao.hashCode;
   }
 }

@@ -8,9 +8,7 @@ class HomeController {
   Future<void> updateCache(BuildContext context) async {
     final cacheController = CacheController();
     if (await cacheController.shouldUpdateCache()) {
-      await FutureProgressDialogWidget.show(
-          context, cacheController.updateCache(),
-          message: 'Por favor aguarde...\nIsso pode demorar um pouco.');
+      await cacheController.updateCache(context);
     }
   }
 

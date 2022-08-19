@@ -188,6 +188,7 @@ class OrderRegisterController {
     final product = await ProductRepository.instance.findByProductIdAndPriceListId(
       result['productId'],
       priceList.priceListId,
+      customer.grupoDescParc!,
     );
 
     final orderItem = OrderItem(
@@ -208,7 +209,7 @@ class OrderRegisterController {
   }
 
   Future<void> editItem(BuildContext context, OrderItem item) async {
-    final product = await ProductRepository.instance.findByProductIdAndPriceListId(item.productId, priceList.priceListId) as Product;
+    final product = await ProductRepository.instance.findByProductIdAndPriceListId(item.productId, priceList.priceListId, customer.grupoDescParc!) as Product;
 
     final arguments = {
       'productId': product.productId,

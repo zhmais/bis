@@ -158,4 +158,5 @@ class AppApi {
   String get token => Settings.instance.token;
   String get host => Settings.instance.host;
   String get port => Settings.instance.port.isEmpty ? '' : ':${Settings.instance.port}';
+  String get grupoDescRep => Settings.instance.grupoDescRep;
 }

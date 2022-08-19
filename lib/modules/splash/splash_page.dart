@@ -28,7 +28,7 @@ class _SplashPageState extends State<SplashPage> {
     final cacheController = CacheController();
     final authController = AuthController();
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      await cacheController.updateCache();
+      await cacheController.updateCache(context);
       await authController.routerStartPage(context);
     });
   }

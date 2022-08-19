@@ -73,7 +73,8 @@ class _CompanyUnitSearchPageState extends State<CompanyUnitSearchPage> {
                               companyUnit: e,
                               onTap: () => controller.select(context, e, items: widget.arguments?.items, route: widget.arguments?.onSelectPushToRoute),
                             );
-                          })
+                          },
+                        )
                       : Center(
                           child: Text('Nenhuma unidade encontrada', style: TextStyles.emptyListText),
                         );

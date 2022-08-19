@@ -50,6 +50,7 @@ class LoginController {
         paymentTermDiscountType: result.parameters?.paymentTermDiscountType,
         defaultPriceListCode: result.parameters?.defaultPriceListCode,
         loggedIn: true,
+        grupoDescRep: result.parameters?.grupoDescRep,
       );
 
       //Limpa e adicione os representantes

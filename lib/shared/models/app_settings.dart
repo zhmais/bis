@@ -16,6 +16,7 @@ class AppSettings {
   final bool? isSingleCompany;
   final String? paymentTermDiscountType;
   final int? defaultPriceListCode;
+  final String? grupoDescRep;
 
   AppSettings({
     this.id,
@@ -33,6 +34,7 @@ class AppSettings {
     this.isSingleCompany,
     this.paymentTermDiscountType,
     this.defaultPriceListCode,
+    this.grupoDescRep,
   });
 
   AppSettings copyWith({
@@ -51,6 +53,7 @@ class AppSettings {
     bool? isSingleCompany,
     String? paymentTermDiscountType,
     int? defaultPriceListCode,
+    String? grupoDescRep,
   }) {
     return AppSettings(
       id: id ?? this.id,
@@ -66,18 +69,14 @@ class AppSettings {
       orderShareOption: orderShareOption ?? this.orderShareOption,
       quantityDecimals: quantityDecimals ?? this.quantityDecimals,
       isSingleCompany: isSingleCompany ?? this.isSingleCompany,
-      paymentTermDiscountType:
-          paymentTermDiscountType ?? this.paymentTermDiscountType,
+      paymentTermDiscountType: paymentTermDiscountType ?? this.paymentTermDiscountType,
       defaultPriceListCode: defaultPriceListCode ?? this.defaultPriceListCode,
+      grupoDescRep: grupoDescRep ?? this.grupoDescRep,
     );
   }
 
   factory AppSettings.clearFrom(AppSettings appSettings) {
-    return AppSettings(
-        id: appSettings.id,
-        host: appSettings.host,
-        port: appSettings.port,
-        loggedIn: false);
+    return AppSettings(id: appSettings.id, host: appSettings.host, port: appSettings.port, loggedIn: false);
   }
 
   Map<String, dynamic> toMap() {
@@ -97,6 +96,7 @@ class AppSettings {
       'isSingleCompany': isSingleCompany ?? false ? 1 : 0,
       'paymentTermDiscountType': paymentTermDiscountType,
       'defaultPriceListCode': defaultPriceListCode,
+      'grupoDescRep': grupoDescRep,
     };
   }
 
@@ -117,57 +117,28 @@ class AppSettings {
       isSingleCompany: map['isSingleCompany'] == 1,
       paymentTermDiscountType: map['paymentTermDiscountType'],
       defaultPriceListCode: map['defaultPriceListCode'],
+      grupoDescRep: map['grupoDescRep'],
     );
   }
 
   String toJson() => json.encode(toMap());
 
-  factory AppSettings.fromJson(String source) =>
-      AppSettings.fromMap(json.decode(source));
+  factory AppSettings.fromJson(String source) => AppSettings.fromMap(json.decode(source));
 
   @override
   String toString() {
-    return 'AppSettings(id: $id, host: $host, port: $port, loggedIn: $loggedIn, token: $token, representativeId: $representativeId, representativeName: $representativeName, orderMinimunValue: $orderMinimunValue, orderNoteRequired: $orderNoteRequired, rejectOutOfStockSale: $rejectOutOfStockSale, orderShareOption: $orderShareOption, quantityDecimals: $quantityDecimals, isSingleCompany: $isSingleCompany, paymentTermDiscountType: $paymentTermDiscountType, defaultPriceListCode: $defaultPriceListCode)';
+    return 'AppSettings(id: $id, host: $host, port: $port, loggedIn: $loggedIn, token: $token, representativeId: $representativeId, representativeName: $representativeName, orderMinimunValue: $orderMinimunValue, orderNoteRequired: $orderNoteRequired, rejectOutOfStockSale: $rejectOutOfStockSale, orderShareOption: $orderShareOption, quantityDecimals: $quantityDecimals, isSingleCompany: $isSingleCompany, paymentTermDiscountType: $paymentTermDiscountType, defaultPriceListCode: $defaultPriceListCode, grupoDescRep: $grupoDescRep)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is AppSettings &&
-        other.id == id &&
-        other.host == host &&
-        other.port == port &&
-        other.loggedIn == loggedIn &&
-        other.token == token &&
-        other.representativeId == representativeId &&
-        other.representativeName == representativeName &&
-        other.orderMinimunValue == orderMinimunValue &&
-        other.orderNoteRequired == orderNoteRequired &&
-        other.rejectOutOfStockSale == rejectOutOfStockSale &&
-        other.orderShareOption == orderShareOption &&
-        other.quantityDecimals == quantityDecimals &&
-        other.isSingleCompany == isSingleCompany &&
-        other.paymentTermDiscountType == paymentTermDiscountType &&
-        other.defaultPriceListCode == defaultPriceListCode;
+    return other is AppSettings && other.id == id && other.host == host && other.port == port && other.loggedIn == loggedIn && other.token == token && other.representativeId == representativeId && other.representativeName == representativeName && other.orderMinimunValue == orderMinimunValue && other.orderNoteRequired == orderNoteRequired && other.rejectOutOfStockSale == rejectOutOfStockSale && other.orderShareOption == orderShareOption && other.quantityDecimals == quantityDecimals && other.isSingleCompany == isSingleCompany && other.paymentTermDiscountType == paymentTermDiscountType && other.defaultPriceListCode == defaultPriceListCode && other.grupoDescRep == grupoDescRep;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^
-        host.hashCode ^
-        port.hashCode ^
-        loggedIn.hashCode ^
-        token.hashCode ^
-        representativeId.hashCode ^
-        representativeName.hashCode ^
-        orderMinimunValue.hashCode ^
-        orderNoteRequired.hashCode ^
-        rejectOutOfStockSale.hashCode ^
-        orderShareOption.hashCode ^
-        quantityDecimals.hashCode ^
-        isSingleCompany.hashCode ^
-        paymentTermDiscountType.hashCode ^
-        defaultPriceListCode.hashCode;
+    return id.hashCode ^ host.hashCode ^ port.hashCode ^ loggedIn.hashCode ^ token.hashCode ^ representativeId.hashCode ^ representativeName.hashCode ^ orderMinimunValue.hashCode ^ orderNoteRequired.hashCode ^ rejectOutOfStockSale.hashCode ^ orderShareOption.hashCode ^ quantityDecimals.hashCode ^ isSingleCompany.hashCode ^ paymentTermDiscountType.hashCode ^ defaultPriceListCode.hashCode ^ grupoDescRep.hashCode;
   }
 }

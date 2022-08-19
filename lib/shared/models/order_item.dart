@@ -3,7 +3,7 @@ import 'dart:convert';
 class OrderItem {
   final int? id;
   final int orderId;
-  final int productId;
+  final String productId;
   final String productName;
   final String brandName;
   final String familyName;
@@ -27,7 +27,7 @@ class OrderItem {
   OrderItem copyWith({
     int? id,
     int? orderId,
-    int? productId,
+    String? productId,
     String? productName,
     String? brandName,
     String? familyName,

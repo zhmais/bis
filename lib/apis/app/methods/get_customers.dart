@@ -40,6 +40,10 @@ class GetCustomerResponse {
   final String neighborhood;
   final String? note;
   final int? priceListCode;
+  final String? grupoCondicao;
+  final String? grupoDescParc;
+  final int? quantTitlesDelay;
+  final int? quantTitlesAlert;
 
   GetCustomerResponse({
     required this.customerId,
@@ -62,6 +66,10 @@ class GetCustomerResponse {
     required this.neighborhood,
     required this.note,
     required this.priceListCode,
+    required this.grupoCondicao,
+    required this.grupoDescParc,
+    required this.quantTitlesDelay,
+    required this.quantTitlesAlert,
   });
 
   factory GetCustomerResponse.fromJson(dynamic json) {
@@ -86,6 +94,10 @@ class GetCustomerResponse {
       neighborhood: json['bairro'].toString().trim(),
       note: json['observacao'] as String?,
       priceListCode: json['id_tabela'] == null ? 0 : int.tryParse(json['id_tabela']) ?? 0,
+      grupoCondicao: json['grupo_condicao'] == null ? '' : json['grupo_condicao'],
+      grupoDescParc: json['grupo_desc_parc'] == null ? '' : json['grupo_desc_parc'],
+      quantTitlesDelay: json['qtd_titulos_atraso'] == null ? 0 : int.tryParse(json['qtd_titulos_atraso']) ?? 0,
+      quantTitlesAlert: json['qtd_titulos_alerta'] == null ? 0 : int.tryParse(json['qtd_titulos_alerta']) ?? 0,
     );
   }
 }

@@ -17,6 +17,8 @@ import 'package:bis/database/repositories/region_repository.dart';
 import 'package:bis/database/repositories/estate_repository.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock/wakelock.dart';
 
@@ -60,25 +62,25 @@ class CacheController {
   final String _customersLastUpdatedAtKey = 'customers_last_updated_at';
   final Duration _customersUpdateCacheDuration = Duration(hours: 12); // twice a day
 
-  Future<void> updateCache() async {
+  Future<void> updateCache(BuildContext context) async {
     if (!Settings.instance.loggedIn) return;
 
     final timeStarted = DateTime.now();
 
     await Wakelock.enable();
-    await _updateStates();
-    await _updateCities();
-    await _updateGroups();
-    await _updateRegions();
-    await _updateCustomers();
-    await _updateCompanyUnits();
-    await _updatePriceLists();
-    await _updateCustomerPriceLists();
-    await _updatePaymentTerms();
-    await _updateCustomerPaymentTerm();
-    await _updateProductFamilies();
-    await _updateProductBrands();
-    await _updateProducts();
+    await FutureProgressDialogWidget.show(context, _updateStates(), message: '1/13 Atualizado estados...');
+    await FutureProgressDialogWidget.show(context, _updateCities(), message: '2/13 Atualizado cidades...');
+    await FutureProgressDialogWidget.show(context, _updateGroups(), message: '3/13 Atualizado grupos...');
+    await FutureProgressDialogWidget.show(context, _updateRegions(), message: '4/13 Atualizado regiões...');
+    await FutureProgressDialogWidget.show(context, _updateCustomers(), message: '5/13 Atualizado clientes...');
+    await FutureProgressDialogWidget.show(context, _updateCompanyUnits(), message: '6/13 Atualizado empresas...');
+    await FutureProgressDialogWidget.show(context, _updatePriceLists(), message: '7/13 Atualizado tabelas de preços...');
+    await FutureProgressDialogWidget.show(context, _updateCustomerPriceLists(), message: '8/13 Atualizado tabelas de preços clientes...');
+    await FutureProgressDialogWidget.show(context, _updatePaymentTerms(), message: '9/13 Atualizado condições de pagamento...');
+    await FutureProgressDialogWidget.show(context, _updateCustomerPaymentTerm(), message: '10/13 Atualizado condições de pagamento clientes...');
+    await FutureProgressDialogWidget.show(context, _updateProductFamilies(), message: '11/13 Atualizado familias de produto...');
+    await FutureProgressDialogWidget.show(context, _updateProductBrands(), message: '12/13 Atualizado marcas de produto...');
+    await FutureProgressDialogWidget.show(context, _updateProducts(), message: '13/13 Atualizado produtos...');
     await Wakelock.disable();
 
     final timeFinished = DateTime.now();

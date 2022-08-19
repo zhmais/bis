@@ -56,6 +56,9 @@ class Settings {
   int? _defaultPriceListCode;
   int get defaultPriceListCode => _defaultPriceListCode ?? 0;
 
+  String? _grupoDescRep;
+  String get grupoDescRep => _grupoDescRep ?? '';
+
   void init(AppSettings settings) => replaceWithAppSettings(settings);
 
   void replaceWithAppSettings(AppSettings settings) {
@@ -73,6 +76,7 @@ class Settings {
     _isSingleCompany = settings.isSingleCompany;
     _paymentTermDiscountType = settings.paymentTermDiscountType;
     _defaultPriceListCode = settings.defaultPriceListCode;
+    _grupoDescRep = settings.grupoDescRep;
   }
 
   void updateWith({
@@ -90,6 +94,7 @@ class Settings {
     bool? isSingleCompany,
     String? paymentTermDiscountType,
     int? defaultPriceListCode,
+    String? grupoDescRep,
   }) {
     _host = host ?? _host;
     _port = port ?? _port;
@@ -103,8 +108,8 @@ class Settings {
     _orderShareOption = orderShareOption ?? _orderShareOption;
     _quantityDecimals = quantityDecimals ?? _quantityDecimals;
     _isSingleCompany = isSingleCompany ?? _isSingleCompany;
-    _paymentTermDiscountType =
-        paymentTermDiscountType ?? _paymentTermDiscountType;
+    _paymentTermDiscountType = paymentTermDiscountType ?? _paymentTermDiscountType;
     _defaultPriceListCode = defaultPriceListCode ?? _defaultPriceListCode;
+    _grupoDescRep = grupoDescRep ?? _grupoDescRep;
   }
 }

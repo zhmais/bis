@@ -35,7 +35,7 @@ class ProductSearchController {
     final result = await ProductRepository.instance.query(
       companyUnitId: arguments['companyUnitId']!,
       priceListId: arguments['priceListId']!,
-      productId: int.tryParse(query),
+      productId: query,
       name: query,
       brandName: brand?.name ?? '',
       familyName: family?.name ?? '',
