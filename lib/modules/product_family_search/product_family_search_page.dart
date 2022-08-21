@@ -67,7 +67,7 @@ class _ProductFamilySearchPageState extends State<ProductFamilySearchPage> {
                             final e = snapshot.data?[index];
                             return ListTile(
                               title: Text(
-                                e?.name != null ? '${e?.id} - ${e?.name}' : '',
+                                e?.name != null ? '${e?.productFamilyId} - ${e?.name}' : '',
                                 style: TextStyles.listTitle,
                               ),
                               onTap: () => Navigator.pop(context, e),

@@ -22,7 +22,7 @@ class RegionListTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${region.id} - ${region.name}',
+              '${region.regionId} - ${region.name}',
               style: TextStyles.listTitle,
             ),
           ],

@@ -16,7 +16,7 @@ class RepresentativesRepository {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(
       table,
-      where: 'id LIKE ? OR name LIKE ?',
+      where: 'idRep LIKE ? OR name LIKE ?',
       whereArgs: ['%${query ?? ''}%', '%${query ?? ''}%'],
       orderBy: 'name',
     );
@@ -25,7 +25,7 @@ class RepresentativesRepository {
 
   Future<Representatives?> findById(int representativeId) async {
     final db = await DBProvider.instance.database;
-    var queryResult = await db.query(table, where: 'id = ?', whereArgs: [representativeId]);
+    var queryResult = await db.query(table, where: 'idRep = ?', whereArgs: [representativeId]);
     return queryResult.isNotEmpty ? Representatives.fromMap(queryResult.first) : null;
   }
 
@@ -37,7 +37,7 @@ class RepresentativesRepository {
         final batch = txn.batch();
         for (final representantive in representantives) {
           batch.insert(table, {
-            'id': representantive.idRep,
+            'idRep': representantive.idRep,
             'name': representantive.nameRep,
           });
         }

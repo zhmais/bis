@@ -23,7 +23,7 @@ class RepresentativeListTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${representative.id} - ${representative.name}',
+              '${representative.idRep} - ${representative.name}',
               style: TextStyles.listTitle,
             ),
           ],

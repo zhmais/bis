@@ -90,8 +90,8 @@ class OrderService {
     final _companyUnit = await CompanyUnitRepository.instance.findById(order.companyUnitId);
     final _orderType = OrderType.find(order.type ?? '');
     final _customer = await CustomerRepository.instance.findByCustomerId(order.customerId);
-    final _priceList = await PriceListRepository.instance.findByPriceListId(order.priceListId);
-    final _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.paymentTermId);
+    final _priceList = await PriceListRepository.instance.findByPriceListId(order.companyUnitId, int.parse(order.priceListCode ?? '0'));
+    final _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.companyUnitId, order.paymentTermId);
 
     PaymentTermSearchArguments arguments = new PaymentTermSearchArguments(
       onSelectPushToRoute: '/copy',
@@ -108,7 +108,6 @@ class OrderService {
 
   Future<void> share(BuildContext context, Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm, {String? shareType}) async {
     if (shareType == null) shareType = Settings.instance.orderShareOption;
-
     switch (shareType) {
       case 'TXT':
         await shareAsText(order, items, customer, companyUnit, priceList, paymentTerm);
@@ -134,49 +133,62 @@ class OrderService {
   }
 
   String getTextShare(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) {
-    var shareText = """BIS - ${order.type == 'V' ? 'Pedido de Venda' : (order.type == 'B' ? 'Bonificação' : 'Orçamento')}
----------------------------------------
-Unidade: ${companyUnit.id} - ${companyUnit.fantasyName}
-Cliente: ${customer.customerId} - ${customer.fantasyName}
-Tabela de Preço: ${priceList.priceListId} - ${priceList.name}
-Condição de Pagamento: ${paymentTerm.paymentTermId} - ${paymentTerm.name}
-Desconto: ${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%
+    var shareText = """BIS - ${order.type == 'V' ? 'Pedido de Venda' : (order.type == 'B' ? 'Bonificação' : 'Orçamento')}    *${order.id}*
+---------------------------------------------------
+```Unidade.....: ${companyUnit.id} - ${companyUnit.fantasyName}
 
----------------------------------------
+Ped.Cliente.: ${order.customerOrderId}
+
+Cliente.....: ${customer.customerId} - ${customer.fantasyName}
+
+Tabela Preço: ${priceList.priceListId} - ${priceList.name}
+
+Cond. Pagto.: ${paymentTerm.paymentTermId} - ${paymentTerm.name} ${Utils.decimalFormat(paymentTerm.discountPercentage, decimals: 2)}%
+
+Desconto....: ${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%```
+
+---------------------------------------------------
+Observação Nota
+---------------------------------------------------
+${order.noteInvoice ?? '-'}
+
+---------------------------------------------------
 Observação
----------------------------------------
+---------------------------------------------------
 ${order.note ?? '-'}
 
----------------------------------------
+---------------------------------------------------
 Itens
----------------------------------------
+---------------------------------------------------
 """;
 
     for (final i in items) {
       shareText += """${i.quantity}x ${i.productId} - ${i.productName}
-Marca: ${i.brandName}
-Familia: ${i.familyName}
 
-Preço de Tabela:   ${Utils.currencyFormatTwoDigit(i.tagPrice * i.quantity)}
-Valor de Desconto: ${Utils.currencyFormatTwoDigit(i.discountValue * i.quantity)}
-Preço Liquido:     ${Utils.currencyFormatTwoDigit((i.tagPrice * i.quantity) - (i.discountValue * i.quantity))}
+```Marca...: ${i.brandName}
+Familia.: ${i.familyName}```
+
+```Pr.Tab..: ${Utils.currencyFormatTwoDigit(i.tagPrice * i.quantity)}
+Vr.Desc.: ${Utils.currencyFormatTwoDigit(i.discountValue * i.quantity)}
+Pr.Liq..: ${Utils.currencyFormatTwoDigit((i.tagPrice * i.quantity) - (i.discountValue * i.quantity))}```
 
 """;
 
       if (items.last != i) {
-        shareText += """---------------------------------------
+        shareText += """---------------------------------------------------
 
 """;
       }
     }
 
-    shareText += """---------------------------------------
-Total
----------------------------------------
-Tabela Bruto: ${Utils.currencyFormatTwoDigit(totalGrossValue(items))}
-Desconto Sobre Itens: ${(Utils.currencyFormatTwoDigit(totalDiscountItems(items)))}
-Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${Utils.currencyFormatTwoDigit(orderDiscount(order, items))}
----------------------------------------
+    shareText += """---------------------------------------------------
+*Total*
+---------------------------------------------------
+```
+Tab.Bruto..: ${Utils.currencyFormatTwoDigit(totalGrossValue(items))}
+Desc.Itens.: ${(Utils.currencyFormatTwoDigit(totalDiscountItems(items)))}
+Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${Utils.currencyFormatTwoDigit(orderDiscount(order, items))}```
+---------------------------------------------------
 = ${Utils.currencyFormatTwoDigit(total(items, order.discountPercentage))}
 """;
 
@@ -212,12 +224,28 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Text(
-          'BIS - ${order.type == 'V' ? 'Pedido de Venda' : (order.type == 'B' ? 'Bonificação' : 'Orçamento')}',
-          style: pw.TextStyle(
-            fontSize: 18,
-            fontWeight: pw.FontWeight.bold,
-          ),
+        pw.Row(
+          children: [
+            pw.Expanded(
+              child: pw.Text(
+                'BIS - ${order.type == 'V' ? 'Pedido de Venda' : (order.type == 'B' ? 'Bonificação' : 'Orçamento')}',
+                style: pw.TextStyle(
+                  fontSize: 18,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ),
+            pw.Expanded(
+              child: pw.Text(
+                '${order.id}',
+                textAlign: pw.TextAlign.right,
+                style: pw.TextStyle(
+                  fontSize: 18,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
         ),
         pw.Divider(height: 0.5),
         pw.SizedBox(height: 16),
@@ -243,6 +271,27 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
                 ],
               ),
             ),
+            pw.SizedBox(width: 2),
+            pw.Expanded(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    'Pedido Cliente',
+                    style: pw.TextStyle(
+                      fontSize: 8,
+                      fontWeight: pw.FontWeight.bold,
+                      color: _pdfBaseColor,
+                    ),
+                  ),
+                  pw.Text(
+                    '${order.customerOrderId}',
+                    style: pw.TextStyle(fontSize: 10),
+                  ),
+                ],
+              ),
+            ),
+            pw.SizedBox(width: 2),
             pw.Expanded(
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -262,6 +311,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
                 ],
               ),
             ),
+            pw.SizedBox(width: 2),
             pw.Expanded(
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -281,6 +331,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
                 ],
               ),
             ),
+            pw.SizedBox(width: 2),
             pw.Expanded(
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -294,7 +345,7 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
                     ),
                   ),
                   pw.Text(
-                    '${paymentTerm.paymentTermId} ${paymentTerm.name}',
+                    '${paymentTerm.paymentTermId} ${paymentTerm.name} ${Utils.decimalFormat(paymentTerm.discountPercentage, decimals: 2)}%',
                     style: pw.TextStyle(fontSize: 10),
                   ),
                 ],
@@ -382,6 +433,31 @@ Desconto no Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2
     return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
+        pw.Expanded(
+          flex: 2,
+          child: pw.Column(
+            mainAxisAlignment: pw.MainAxisAlignment.start,
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 4),
+                child: pw.Text(
+                  'Observação Nota',
+                  style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                ),
+              ),
+              pw.Text(
+                order.noteInvoice ?? '',
+                style: const pw.TextStyle(
+                  fontSize: 10,
+                  lineSpacing: 5,
+                  // color: _darkColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+        pw.SizedBox(width: 2),
         pw.Expanded(
           flex: 2,
           child: pw.Column(

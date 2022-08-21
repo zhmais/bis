@@ -37,7 +37,7 @@ class GoalsController {
     String date = '';
 
     //Representante
-    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representative = new Representatives(idRep: Settings.instance.representativeId, name: Settings.instance.representativeName);
     representativeController.text = representative!.name ?? '';
 
     //Data inicial
@@ -57,7 +57,7 @@ class GoalsController {
 
   Future<void> search() async {
     _streamController.sink.add(null);
-    final result = await AppApi.instance.getGoals(initDate: initDate, finalDate: finalDate, representative: representative!.id);
+    final result = await AppApi.instance.getGoals(initDate: initDate, finalDate: finalDate, representative: representative!.idRep);
 
     _results = result.orders.length;
     _totalGross = result.orders.fold(0, (previousValue, element) => previousValue += element.valueForeseen ?? 0.0);
@@ -121,7 +121,7 @@ class GoalsController {
   }
 
   void clearRepresentative() {
-    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representative = new Representatives(idRep: Settings.instance.representativeId, name: Settings.instance.representativeName);
     representativeController.text = representative!.name ?? '';
     search();
   }

@@ -1,11 +1,9 @@
 import 'dart:convert';
 
 class ProductBrand {
-  final int id;
   final int productBrandId;
   final String name;
   ProductBrand({
-    required this.id,
     required this.productBrandId,
     required this.name,
   });
@@ -16,7 +14,6 @@ class ProductBrand {
     String? name,
   }) {
     return ProductBrand(
-      id: id ?? this.id,
       productBrandId: productBrandId ?? this.productBrandId,
       name: name ?? this.name,
     );
@@ -24,7 +21,6 @@ class ProductBrand {
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
       'productBrandId': productBrandId,
       'name': name,
     };
@@ -32,7 +28,6 @@ class ProductBrand {
 
   factory ProductBrand.fromMap(Map<String, dynamic> map) {
     return ProductBrand(
-      id: map['id'],
       productBrandId: map['productBrandId'],
       name: map['name'],
     );
@@ -44,18 +39,18 @@ class ProductBrand {
 
   @override
   String toString() {
-    return 'ProductBrand(id: $id, productBrandId: $productBrandId, name: $name)';
+    return 'ProductBrand(productBrandId: $productBrandId, name: $name)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is ProductBrand && other.id == id && other.productBrandId == productBrandId && other.name == name;
+    return other is ProductBrand && other.productBrandId == productBrandId && other.name == name;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^ productBrandId.hashCode ^ name.hashCode;
+    return productBrandId.hashCode ^ name.hashCode;
   }
 }

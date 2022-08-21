@@ -50,7 +50,7 @@ class AnaliticsController {
     String date = DateFormat('yyyy-MM-dd').format(now);
 
     //Representante
-    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representative = new Representatives(idRep: Settings.instance.representativeId, name: Settings.instance.representativeName);
     representativeController.text = representative!.name ?? '';
 
     //Data inicial
@@ -82,8 +82,8 @@ class AnaliticsController {
 
   Future<void> search() async {
     _streamController.sink.add(null);
-    final result = await AppApi.instance.getAnalitics(initDate: initDate, finalDate: finalDate, representative: representative!.id);
-    final resultComparative = await AppApi.instance.getAnalitics(initDate: initDateComparative, finalDate: finalDateComparative, representative: representative!.id);
+    final result = await AppApi.instance.getAnalitics(initDate: initDate, finalDate: finalDate, representative: representative!.idRep);
+    final resultComparative = await AppApi.instance.getAnalitics(initDate: initDateComparative, finalDate: finalDateComparative, representative: representative!.idRep);
 
     _total = result.orders.fold(0, (previousValue, element) => previousValue += element.total ?? 0.0);
     _quant = result.orders.fold(0, (previousValue, element) => previousValue += element.totalPositive ?? 0.0);
@@ -185,7 +185,7 @@ class AnaliticsController {
   }
 
   void clearRepresentative() {
-    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representative = new Representatives(idRep: Settings.instance.representativeId, name: Settings.instance.representativeName);
     representativeController.text = representative!.name ?? '';
     search();
   }

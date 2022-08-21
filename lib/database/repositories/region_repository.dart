@@ -17,7 +17,7 @@ class RegionRepository {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(
       tableName,
-      where: 'id LIKE ? OR name LIKE ?',
+      where: 'regionId LIKE ? OR name LIKE ?',
       whereArgs: ['%${query ?? ''}%', '%${query ?? ''}%'],
       orderBy: 'name',
     );
@@ -26,7 +26,7 @@ class RegionRepository {
 
   Future<Region?> findById(int id) async {
     final db = await DBProvider.instance.database;
-    final queryResult = await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    final queryResult = await db.query(tableName, where: 'regionId = ?', whereArgs: [id]);
     return queryResult.isNotEmpty ? Region.fromMap(queryResult.first) : null;
   }
 
@@ -38,7 +38,7 @@ class RegionRepository {
 
       batch.delete(tableName);
 
-      for (final r in regions) batch.insert(tableName, {'id': r.id, 'name': r.name});
+      for (final r in regions) batch.insert(tableName, {'regionId': r.regionId, 'name': r.name});
       await batch.commit(noResult: true);
     });
   }

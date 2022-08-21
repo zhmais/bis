@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 class Product {
-  final String id;
   final int companyUnitId;
   final String productId;
   final int priceListId;
@@ -18,7 +17,6 @@ class Product {
   final String? grupoDescProd;
 
   Product({
-    required this.id,
     required this.companyUnitId,
     required this.productId,
     required this.priceListId,
@@ -36,7 +34,6 @@ class Product {
   });
 
   Product copyWith({
-    String? id,
     int? companyUnitId,
     String? productId,
     int? priceListId,
@@ -53,7 +50,6 @@ class Product {
     String? grupoDescProd,
   }) {
     return Product(
-      id: id ?? this.id,
       companyUnitId: companyUnitId ?? this.companyUnitId,
       productId: productId ?? this.productId,
       priceListId: priceListId ?? this.priceListId,
@@ -73,7 +69,6 @@ class Product {
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
       'companyUnitId': companyUnitId,
       'productId': productId,
       'priceListId': priceListId,
@@ -93,7 +88,6 @@ class Product {
 
   factory Product.fromMap(Map<String, dynamic> map) {
     return Product(
-      id: map['id'],
       companyUnitId: map['companyUnitId'],
       productId: map['productId'],
       priceListId: map['priceListId'],
@@ -117,18 +111,18 @@ class Product {
 
   @override
   String toString() {
-    return 'Product(id: $id, companyUnitId: $companyUnitId, productId: $productId, priceListId: $priceListId, name: $name, brandName: $brandName, familyName: $familyName, stock: $stock, tagPrice: $tagPrice, discountValue: $discountValue, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, minimumPrice: $minimumPrice, urlImage1: $urlImage1, grupoDescProd: $grupoDescProd)';
+    return 'Product(companyUnitId: $companyUnitId, productId: $productId, priceListId: $priceListId, name: $name, brandName: $brandName, familyName: $familyName, stock: $stock, tagPrice: $tagPrice, discountValue: $discountValue, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, minimumPrice: $minimumPrice, urlImage1: $urlImage1, grupoDescProd: $grupoDescProd)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Product && other.id == id && other.companyUnitId == companyUnitId && other.productId == productId && other.priceListId == priceListId && other.name == name && other.brandName == brandName && other.familyName == familyName && other.stock == stock && other.tagPrice == tagPrice && other.discountValue == discountValue && other.discountPercentage == discountPercentage && other.maximumDiscountPercentage == maximumDiscountPercentage && other.minimumPrice == minimumPrice && other.urlImage1 == urlImage1 && other.grupoDescProd == grupoDescProd;
+    return other is Product && other.companyUnitId == companyUnitId && other.productId == productId && other.priceListId == priceListId && other.name == name && other.brandName == brandName && other.familyName == familyName && other.stock == stock && other.tagPrice == tagPrice && other.discountValue == discountValue && other.discountPercentage == discountPercentage && other.maximumDiscountPercentage == maximumDiscountPercentage && other.minimumPrice == minimumPrice && other.urlImage1 == urlImage1 && other.grupoDescProd == grupoDescProd;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^ companyUnitId.hashCode ^ productId.hashCode ^ priceListId.hashCode ^ name.hashCode ^ brandName.hashCode ^ familyName.hashCode ^ stock.hashCode ^ tagPrice.hashCode ^ discountValue.hashCode ^ discountPercentage.hashCode ^ maximumDiscountPercentage.hashCode ^ minimumPrice.hashCode ^ urlImage1.hashCode ^ grupoDescProd.hashCode;
+    return companyUnitId.hashCode ^ productId.hashCode ^ priceListId.hashCode ^ name.hashCode ^ brandName.hashCode ^ familyName.hashCode ^ stock.hashCode ^ tagPrice.hashCode ^ discountValue.hashCode ^ discountPercentage.hashCode ^ maximumDiscountPercentage.hashCode ^ minimumPrice.hashCode ^ urlImage1.hashCode ^ grupoDescProd.hashCode;
   }
 }

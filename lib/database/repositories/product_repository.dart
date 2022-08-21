@@ -11,34 +11,35 @@ class ProductRepository {
   String sql(String grupoDescParc) {
     final String grupoDescRep = AppApi.instance.grupoDescRep;
 
-    var query = "SELECT P.id, P.companyUnitId, P.priceListId, P.productId, P.name, P.brandName, P.familyName, P.stock, ";
-    query += "P.tagPrice - (ISNULL(DG.percDesc, 0) * P.tagPrice / 100) AS tagPrice, P.discountValue, ";
-    query += "P.discountPercentage, P.maximumDiscountPercentage, P.minimumPrice, P.urlImage1 P.grupoDescProd ";
-    query += "FROM product ";
-    query += "LEFT JOIN discountsGroups DG ON P.companyUnitId = DG.idEmpresa AND '$grupoDescParc' = DG.grupoDescParc AND P.grupoDescProd = DG.grupoDescProd AND '$grupoDescRep' = DG.grupoDescRep";
+    var query = "SELECT P.companyUnitId, P.priceListId, P.productId, P.name, P.brandName, P.familyName, P.stock, DG.percDesc,";
+    query += " P.tagPrice - ROUND((IFNULL(DG.percDesc, 0) * P.tagPrice / 100), 2) AS tagPrice, P.discountValue,";
+    query += " P.discountPercentage, P.maximumDiscountPercentage, P.minimumPrice - ROUND((IFNULL(DG.percDesc, 0) * P.minimumPrice / 100), 2) AS minimumPrice,";
+    query += " P.urlImage1, P.grupoDescProd";
+    query += " FROM product P";
+    query += " LEFT JOIN discountsGroups DG ON P.companyUnitId = DG.idEmpresa AND '$grupoDescParc' = DG.grupoDescParc AND P.grupoDescProd = DG.grupoDescProd AND '$grupoDescRep' = DG.grupoDescRep";
 
     return query;
   }
 
-  Future<List<Product>> all(String grupoDescParc) async {
+  Future<List<Product>> all(int idEmpresa, String grupoDescParc) async {
     final db = await DBProvider.instance.database;
-    var query = sql(grupoDescParc) + " ORDER BY name, brandName";
+    var query = sql(grupoDescParc) + " WHERE P.companyUnitId = $idEmpresa AND ORDER BY name, brandName";
 
     var queryResult = await db.rawQuery(query);
     return queryResult.isNotEmpty ? queryResult.map((e) => Product.fromMap(e)).toList() : [];
   }
 
-  Future<Product?> findById(int id, String grupoDescParc) async {
+  Future<Product?> findById(int idEmpresa, String idProduto, String grupoDescParc) async {
     final db = await DBProvider.instance.database;
-    var query = sql(grupoDescParc) + " WHERE id = $id";
+    var query = sql(grupoDescParc) + " WHERE P.companyUnitId = $idEmpresa AND P.productId = '$idProduto'";
 
     var queryResult = await db.rawQuery(query);
     return queryResult.isNotEmpty ? Product.fromMap(queryResult.single) : null;
   }
 
-  Future<Product?> findByProductIdAndPriceListId(String productId, int priceListId, String grupoDescParc) async {
+  Future<Product?> findByProductIdAndPriceListId(int idEmpresa, String productId, int priceListId, String grupoDescParc) async {
     final db = await DBProvider.instance.database;
-    var query = sql(grupoDescParc) + " WHERE id = '$priceListId' AND priceListId = $priceListId ORDER BY name";
+    var query = sql(grupoDescParc) + " WHERE P.companyUnitId = $idEmpresa AND P.productId = '$productId' AND P.priceListId = $priceListId ORDER BY name";
 
     var queryResult = await db.rawQuery(query);
     return queryResult.isNotEmpty ? Product.fromMap(queryResult.single) : null;
@@ -48,21 +49,24 @@ class ProductRepository {
     required int companyUnitId,
     required int priceListId,
     String? productId,
-    String? name,
+    String? productName,
     String? brandName,
     String? familyName,
+    required String grupoDescParc,
   }) async {
     final db = await DBProvider.instance.database;
 
-    var queryResult = await db.query(tableName,
-        where: '(companyUnitId = ? AND priceListId = ?) AND (productId = ? OR name LIKE ?) '
-            'AND ((? = \'\''
-            ') OR (brandname = ?)) '
-            'AND ((? = \'\''
-            ') OR (familyname = ?))',
-        whereArgs: [companyUnitId, priceListId, productId ?? '', '%$name%', brandName ?? '', brandName ?? '', familyName ?? '', familyName ?? ''],
-        orderBy: 'name, brandName, familyName');
-    return queryResult.isNotEmpty ? queryResult.map((e) => Product.fromMap(e)).toList() : [];
+    var query = sql(grupoDescParc);
+    query += " WHERE P.companyUnitId = $companyUnitId ";
+    query += " AND P.priceListId = $priceListId ";
+    query += " AND (P.productId = '${productId ?? ''}' OR P.name LIKE '%${productName ?? ''}%')";
+    query += " AND P.brandName LIKE '%${brandName ?? ''}%'";
+    query += " AND P.familyName LIKE '%${familyName ?? ''}%'";
+    query += " ORDER BY name, brandName, familyName";
+
+    var queryResult = await db.rawQuery(query);
+    List<Product> products = queryResult.isNotEmpty ? queryResult.map((e) => Product.fromMap(e)).toList() : [];
+    return products;
   }
 
   Future<void> deleteAll() async {

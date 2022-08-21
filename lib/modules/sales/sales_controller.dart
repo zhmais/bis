@@ -52,7 +52,7 @@ class SalesController {
     }
 
     //Representante
-    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representative = new Representatives(idRep: Settings.instance.representativeId, name: Settings.instance.representativeName);
     representativeController.text = representative!.name ?? '';
 
     //Get date now
@@ -79,7 +79,7 @@ class SalesController {
 
   Future<void> search() async {
     _streamController.sink.add(null);
-    final result = await AppApi.instance.getOrders(companyUnitId: companyUnit?.id, customerId: customer?.customerId, type: orderType?.value, representativeId: representative!.id, initDate: initDate, finalDate: finalDate);
+    final result = await AppApi.instance.getOrders(companyUnitId: companyUnit?.id, customerId: customer?.customerId, type: orderType?.value, representativeId: representative!.idRep, initDate: initDate, finalDate: finalDate);
 
     _results = result.orders.length;
     _totalGross = result.orders.fold(0, (previousValue, element) => previousValue += element.grossValue ?? 0.0);
@@ -137,7 +137,7 @@ class SalesController {
   }
 
   void clearRepresentative() {
-    representative = new Representatives(id: Settings.instance.representativeId, name: Settings.instance.representativeName);
+    representative = new Representatives(idRep: Settings.instance.representativeId, name: Settings.instance.representativeName);
     representativeController.text = representative!.name ?? '';
     search();
   }

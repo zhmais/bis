@@ -162,7 +162,7 @@ class CustomerRegisterController {
 
     //Regiões
     try {
-      region = regions.singleWhere((element) => element.id == customer.regionId);
+      region = regions.singleWhere((element) => element.regionId == customer.regionId);
       regionController.text = region?.name ?? '';
     } catch (e) {
       region = null;
@@ -271,7 +271,7 @@ class CustomerRegisterController {
       representativeId: Settings.instance.representativeId!,
       cityId: city!.id,
       groupId: group?.id,
-      regionId: region?.id,
+      regionId: region?.regionId,
       socialName: socialNameController.text,
       fantasyName: fantasyNameController.text,
       document: documentController.text,

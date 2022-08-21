@@ -1,6 +1,7 @@
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/login.dart';
 import 'package:bis/apis/app/methods/recovery.dart';
+import 'package:bis/database/repositories/discounts_groups_respository.dart';
 import 'package:bis/database/repositories/discounts_respository.dart';
 import 'package:bis/database/repositories/representatives_repository.dart';
 import 'package:bis/database/repositories/app_settings_repository.dart';
@@ -60,6 +61,10 @@ class LoginController {
       //Limpa e adiciona os descontos
       DiscountsRepository.instance.delete();
       DiscountsRepository.instance.insert(result.discounts);
+
+      //Limpa e adiciona os grupos de descontos
+      DiscountsGroupsRepository.instance.delete();
+      DiscountsGroupsRepository.instance.insert(result.discountsGroups);
 
       //Atualiza as configs
       await AppSettingsRepository.instance.update(settings);

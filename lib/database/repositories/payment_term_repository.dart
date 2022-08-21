@@ -19,11 +19,10 @@ class PaymentTermRepository {
     return queryResult.isNotEmpty ? PaymentTerm.fromMap(queryResult.single) : null;
   }
 
-  Future<PaymentTerm?> findByPaymentTermId(int paymentTermId) async {
+  Future<PaymentTerm?> findByPaymentTermId(int idEmpresa, int paymentTermId) async {
     //Caso seja bonificação cria uma condição zero.
     if (paymentTermId == 0) {
       return PaymentTerm(
-        id: 0,
         companyUnitId: 0,
         paymentTermId: 0,
         name: 'Bonificação',
@@ -34,7 +33,7 @@ class PaymentTermRepository {
       );
     } else {
       final db = await DBProvider.instance.database;
-      final queryResult = await db.query(tableName, where: 'paymentTermId = ?', whereArgs: [paymentTermId]);
+      final queryResult = await db.query(tableName, where: 'companyUnitId = $idEmpresa AND paymentTermId = $paymentTermId');
       return queryResult.isNotEmpty ? PaymentTerm.fromMap(queryResult.single) : null;
     }
   }
@@ -79,15 +78,21 @@ class PaymentTermRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
 
-      batch.delete(tableName,
-          where: 'companyUnitId NOT IN (${paymentTerms.map((e) => '\'${e.companyUnitId}\'').toSet().join(', ')}) '
-              'AND paymentTermId NOT IN (${paymentTerms.map((e) => '\'${e.paymentTermId}\'').toSet().join(', ')})');
+      batch.delete(tableName);
 
       for (final pt in paymentTerms) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, paymentTermId, name, discountPercentage, maximumDiscountPercentage, mediumTerm, grupoCondicao) '
-            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND paymentTermId = ?), ?, ?, ?, ?, ?, ?, ?);',
-            [pt.companyUnitId, pt.paymentTermId, pt.companyUnitId, pt.paymentTermId, pt.name, pt.discountPercentage, pt.maximumDiscountPercentage, pt.mediumTerm, pt.grupoCondicao]);
+            'INSERT INTO $tableName (companyUnitId, paymentTermId, name, discountPercentage, maximumDiscountPercentage, mediumTerm, grupoCondicao) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?);',
+            [
+              pt.companyUnitId,
+              pt.paymentTermId,
+              pt.name,
+              pt.discountPercentage,
+              pt.maximumDiscountPercentage,
+              pt.mediumTerm,
+              pt.grupoCondicao,
+            ]);
       }
       await batch.commit(noResult: true);
     });

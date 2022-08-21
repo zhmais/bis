@@ -10,14 +10,14 @@ class Schema {
     "CREATE TABLE 'estate' (id INTEGER PRIMARY KEY, uf TEXT, name TEXT);",
     "CREATE TABLE 'group' (id INTEGER PRIMARY KEY, name TEXT);",
     "CREATE TABLE 'order' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, representativeId INTEGER, representativeOrderId INTEGER, customerId INTEGER, customerFantasyName TEXT, userId INTEGER, priceListId INTEGER, paymentTermId INTEGER, paymentTermName TEXT,  discountValue REAL, discountPercentage REAL, note TEXT, itensCount INTEGER, total REAL, draft NUMERIC, synced NUMERIC, type TEXT, dateCreated NUMERIC, typeName TEXT, companyUnitName TEXT, priceListCode TEXT, priceListName TEXT, photo01 TEXT, photo02 TEXT, customerOrderId TEXT, noteInvoice TEXT, discountGeneralValue REAL, discountGeneralPercentage REAL);",
-    "CREATE TABLE 'order_item' (id INTEGER PRIMARY KEY, orderId INTEGER, productId INTEGER, productName TEXT, brandName TEXT, familyName TEXT, quantity REAL, tagPrice REAL, discountValue REAL, salePrice REAL);",
-    "CREATE TABLE 'payment_term' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, paymentTermId INTEGER, name TEXT, discountPercentage REAL, mediumTerm INTEGER, maximumDiscountPercentage REAL);",
-    "CREATE TABLE 'price_list' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, priceListId INTEGER, representativeId INTEGER, name TEXT, code INTEGER);",
-    "CREATE TABLE 'product' (id INTEGER PRIMARY KEY, companyUnitId INTEGER, priceListId INTEGER, productId INTEGER, name TEXT, brandName TEXT, familyName TEXT, stock REAL, tagPrice REAL, discountValue REAL, discountPercentage REAL, maximumDiscountPercentage REAL, minimumPrice REAL, urlImage1 TEXT);",
-    "CREATE TABLE 'product_brand' (id INTEGER PRIMARY KEY, productBrandId INTEGER, name TEXT);",
-    "CREATE TABLE 'product_family' (id INTEGER PRIMARY KEY, productFamilyId INTEGER, name TEXT);",
-    "CREATE TABLE 'region' (id INTEGER PRIMARY KEY, name TEXT);",
-    "CREATE TABLE 'representatives' (id INTEGER PRIMARY KEY, name TEXT);",
+    "CREATE TABLE 'order_item' (id INTEGER PRIMARY KEY, orderId INTEGER, productId TEXT, productName TEXT, brandName TEXT, familyName TEXT, quantity REAL, tagPrice REAL, discountValue REAL, salePrice REAL);",
+    "CREATE TABLE 'payment_term' (companyUnitId INTEGER, paymentTermId INTEGER, name TEXT, discountPercentage REAL, mediumTerm INTEGER, maximumDiscountPercentage REAL);",
+    "CREATE TABLE 'price_list' (companyUnitId INTEGER, priceListId INTEGER, representativeId INTEGER, code INTEGER, name TEXT);",
+    "CREATE TABLE 'product' (companyUnitId INTEGER, priceListId INTEGER, productId TEXT, name TEXT, brandName TEXT, familyName TEXT, stock REAL, tagPrice REAL, discountValue REAL, discountPercentage REAL, maximumDiscountPercentage REAL, minimumPrice REAL, urlImage1 TEXT);",
+    "CREATE TABLE 'product_brand' (productBrandId INTEGER, name TEXT);",
+    "CREATE TABLE 'product_family' (productFamilyId INTEGER, name TEXT);",
+    "CREATE TABLE 'region' (regionId, name TEXT);",
+    "CREATE TABLE 'representatives' (idRep INTEGER, name TEXT);",
     "CREATE TABLE 'settings' (host TEXT, port TEXT);",
   ];
 
@@ -27,9 +27,6 @@ class Schema {
     "ALTER TABLE 'customer' ADD grupoCondicao TEXT",
     "ALTER TABLE 'product' ADD grupoDescProd TEXT",
     "ALTER TABLE 'payment_term' ADD grupoCondicao TEXT",
-    "ALTER TABLE 'product' ALTER COLUMN productId TEXT",
-    "ALTER TABLE 'product' ALTER COLUMN id TEXT",
-    "ALTER TABLE 'order_item' ALTER COLUMN productId TEXT",
     "CREATE TABLE 'discountsGroups' (idEmpresa INTEGER, grupoDescParc TEXT, grupoDescProd TEXT, grupoDescRep TEXT, percDesc REAL);",
   ];
 }

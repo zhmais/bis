@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 class PaymentTerm {
-  final int id;
   final int companyUnitId;
   final int paymentTermId;
   final String name;
@@ -11,7 +10,6 @@ class PaymentTerm {
   final String? grupoCondicao;
 
   PaymentTerm({
-    required this.id,
     required this.companyUnitId,
     required this.paymentTermId,
     required this.name,
@@ -22,7 +20,6 @@ class PaymentTerm {
   });
 
   PaymentTerm copyWith({
-    int? id,
     int? companyUnitId,
     int? paymentTermId,
     String? name,
@@ -32,7 +29,6 @@ class PaymentTerm {
     String? grupoCondicao,
   }) {
     return PaymentTerm(
-      id: id ?? this.id,
       companyUnitId: companyUnitId ?? this.companyUnitId,
       paymentTermId: paymentTermId ?? this.paymentTermId,
       name: name ?? this.name,
@@ -45,7 +41,6 @@ class PaymentTerm {
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
       'companyUnitId': companyUnitId,
       'paymentTermId': paymentTermId,
       'name': name,
@@ -58,7 +53,6 @@ class PaymentTerm {
 
   factory PaymentTerm.fromMap(Map<String, dynamic> map) {
     return PaymentTerm(
-      id: map['id'],
       companyUnitId: map['companyUnitId'],
       paymentTermId: map['paymentTermId'],
       name: map['name'],
@@ -75,18 +69,18 @@ class PaymentTerm {
 
   @override
   String toString() {
-    return 'PaymentTerm(id: $id, companyUnitId: $companyUnitId, paymentTermId: $paymentTermId, name: $name, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, mediumTerm: $mediumTerm, grupoCondicao: $grupoCondicao)';
+    return 'PaymentTerm(companyUnitId: $companyUnitId, paymentTermId: $paymentTermId, name: $name, discountPercentage: $discountPercentage, maximumDiscountPercentage: $maximumDiscountPercentage, mediumTerm: $mediumTerm, grupoCondicao: $grupoCondicao)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is PaymentTerm && other.id == id && other.companyUnitId == companyUnitId && other.paymentTermId == paymentTermId && other.name == name && other.discountPercentage == discountPercentage && other.maximumDiscountPercentage == maximumDiscountPercentage && other.mediumTerm == mediumTerm && other.grupoCondicao == grupoCondicao;
+    return other is PaymentTerm && other.companyUnitId == companyUnitId && other.paymentTermId == paymentTermId && other.name == name && other.discountPercentage == discountPercentage && other.maximumDiscountPercentage == maximumDiscountPercentage && other.mediumTerm == mediumTerm && other.grupoCondicao == grupoCondicao;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^ companyUnitId.hashCode ^ paymentTermId.hashCode ^ name.hashCode ^ discountPercentage.hashCode ^ maximumDiscountPercentage.hashCode ^ mediumTerm.hashCode ^ grupoCondicao.hashCode;
+    return companyUnitId.hashCode ^ paymentTermId.hashCode ^ name.hashCode ^ discountPercentage.hashCode ^ maximumDiscountPercentage.hashCode ^ mediumTerm.hashCode ^ grupoCondicao.hashCode;
   }
 }

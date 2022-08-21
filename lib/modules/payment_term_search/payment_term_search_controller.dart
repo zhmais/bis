@@ -117,7 +117,7 @@ class PaymentTermSearchController {
 
     for (var e in items) {
       //Busca produto na tabela atual
-      Product? product = await ProductRepository.instance.findByProductIdAndPriceListId(e.productId, priceList.priceListId, customer.grupoDescParc!);
+      Product? product = await ProductRepository.instance.findByProductIdAndPriceListId(order.companyUnitId, e.productId, priceList.priceListId, customer.grupoDescParc!);
 
       if (product != null) {
         double salePrice = 0;

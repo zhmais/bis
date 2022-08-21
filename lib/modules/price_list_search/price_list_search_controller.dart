@@ -27,7 +27,7 @@ class PriceListSearchController {
     final validPriceListCodes = customerPriceLists.isEmpty ? [Settings.instance.defaultPriceListCode] : customerPriceLists.map((e) => e.code).toList();
 
     final query = queryController.text;
-    _priceLists = await PriceListRepository.instance.query(companyUnitId: companyUnitId, validCodes: validPriceListCodes, code: int.tryParse(query), name: query);
+    _priceLists = await PriceListRepository.instance.query(companyUnitId: companyUnitId, validCodes: validPriceListCodes, query: query);
   }
 
   void select(BuildContext context, PriceList select, {String? route, CompanyUnit? companyUnit, Customer? customer, OrderType? orderType, List<OrderItem>? items}) async {

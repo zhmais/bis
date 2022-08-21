@@ -35,8 +35,9 @@ class ProductSearchController {
     final result = await ProductRepository.instance.query(
       companyUnitId: arguments['companyUnitId']!,
       priceListId: arguments['priceListId']!,
+      grupoDescParc: arguments['grupoDescParc']!,
       productId: query,
-      name: query,
+      productName: query,
       brandName: brand?.name ?? '',
       familyName: family?.name ?? '',
     );
@@ -86,6 +87,7 @@ class ProductSearchController {
       'orderDiscountPercentage': this.arguments['orderDiscountPercentage'],
       'paymentTermDiscount': this.arguments['paymentTermDiscount'],
       'urlImage1': selection.urlImage1,
+      'grupoDescProd': selection.grupoDescProd,
     };
 
     if (Settings.instance.rejectOutOfStockSale && selection.stock <= 0) {

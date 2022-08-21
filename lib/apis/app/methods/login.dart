@@ -62,7 +62,7 @@ class LoginResponse {
   factory LoginResponse.fromJson(int statusCode, dynamic json) {
     var representatives = json['success'] == true ? json['representantes'].map((e) => RepresentativesResponse.fromJson(e)).toList() : null;
     var discounts = json['success'] == true ? json['descontos'].map((e) => DiscountsResponse.fromJson(e)).toList() : null;
-    var discountsGroups = json['success'] == true ? json['grupos_descontos'].map((e) => DiscountsResponse.fromJson(e)).toList() : null;
+    var discountsGroups = json['success'] == true ? json['grupos_descontos'].map((e) => DiscountsGroupsResponse.fromJson(e)).toList() : null;
 
     return LoginResponse(
       statusCode: statusCode,
@@ -169,7 +169,7 @@ class DiscountsGroupsResponse {
 
   factory DiscountsGroupsResponse.fromJson(dynamic json) {
     return DiscountsGroupsResponse(
-      idEmpresa: json['idEmpresa'] == null ? 0 : int.tryParse(json['idEmpresa']),
+      idEmpresa: json['id_empresa'] == null ? 0 : int.tryParse(json['id_empresa']),
       grupoDescParc: json['grupo_desc_parc'],
       grupoDescProd: json['grupo_desc_prod'],
       grupoDescRep: json['grupo_desc_rep'],

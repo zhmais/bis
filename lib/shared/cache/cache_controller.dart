@@ -68,19 +68,19 @@ class CacheController {
     final timeStarted = DateTime.now();
 
     await Wakelock.enable();
-    await FutureProgressDialogWidget.show(context, _updateStates(), message: '1/13 Atualizado estados...');
-    await FutureProgressDialogWidget.show(context, _updateCities(), message: '2/13 Atualizado cidades...');
-    await FutureProgressDialogWidget.show(context, _updateGroups(), message: '3/13 Atualizado grupos...');
-    await FutureProgressDialogWidget.show(context, _updateRegions(), message: '4/13 Atualizado regiões...');
-    await FutureProgressDialogWidget.show(context, _updateCustomers(), message: '5/13 Atualizado clientes...');
-    await FutureProgressDialogWidget.show(context, _updateCompanyUnits(), message: '6/13 Atualizado empresas...');
-    await FutureProgressDialogWidget.show(context, _updatePriceLists(), message: '7/13 Atualizado tabelas de preços...');
-    await FutureProgressDialogWidget.show(context, _updateCustomerPriceLists(), message: '8/13 Atualizado tabelas de preços clientes...');
-    await FutureProgressDialogWidget.show(context, _updatePaymentTerms(), message: '9/13 Atualizado condições de pagamento...');
-    await FutureProgressDialogWidget.show(context, _updateCustomerPaymentTerm(), message: '10/13 Atualizado condições de pagamento clientes...');
-    await FutureProgressDialogWidget.show(context, _updateProductFamilies(), message: '11/13 Atualizado familias de produto...');
-    await FutureProgressDialogWidget.show(context, _updateProductBrands(), message: '12/13 Atualizado marcas de produto...');
-    await FutureProgressDialogWidget.show(context, _updateProducts(), message: '13/13 Atualizado produtos...');
+    await FutureProgressDialogWidget.show(context, _updateStates(), message: 'Etapa: 1/13\nAtualizado estados...');
+    await FutureProgressDialogWidget.show(context, _updateCities(), message: 'Etapa: 2/13\nAtualizado cidades...');
+    await FutureProgressDialogWidget.show(context, _updateGroups(), message: 'Etapa: 3/13\nAtualizado grupos...');
+    await FutureProgressDialogWidget.show(context, _updateRegions(), message: 'Etapa: 4/13\nAtualizado regiões...');
+    await FutureProgressDialogWidget.show(context, _updateCustomers(), message: 'Etapa: 5/13\nAtualizado clientes...');
+    await FutureProgressDialogWidget.show(context, _updateCompanyUnits(), message: 'Etapa: 6/13\nAtualizado empresas...');
+    await FutureProgressDialogWidget.show(context, _updatePriceLists(), message: 'Etapa: 7/13\nAtualizado tabelas de preços...');
+    await FutureProgressDialogWidget.show(context, _updateCustomerPriceLists(), message: 'Etapa: 8/13\nAtualizado tabelas de preços clientes...');
+    await FutureProgressDialogWidget.show(context, _updatePaymentTerms(), message: 'Etapa: 9/13\nAtualizado condições de pagamento...');
+    await FutureProgressDialogWidget.show(context, _updateCustomerPaymentTerm(), message: 'Etapa: 10/13\nAtualizado condições de pagamento clientes...');
+    await FutureProgressDialogWidget.show(context, _updateProductFamilies(), message: 'Etapa: 11/13\nAtualizado familias de produto...');
+    await FutureProgressDialogWidget.show(context, _updateProductBrands(), message: 'Etapa: 12/13\nAtualizado marcas de produto...');
+    await FutureProgressDialogWidget.show(context, _updateProducts(), message: 'Etapa: 13/13\nAtualizado produtos...');
     await Wakelock.disable();
 
     final timeFinished = DateTime.now();

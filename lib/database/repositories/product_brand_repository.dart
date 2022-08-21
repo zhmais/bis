@@ -17,7 +17,7 @@ class ProductBrandRepository {
     final db = await DBProvider.instance.database;
     final queryResult = await db.query(
       tableName,
-      where: '(id LIKE ? OR name LIKE ?)',
+      where: '(productBrandId LIKE ? OR name LIKE ?)',
       whereArgs: ['%${query ?? ''}%', '%${query ?? ''}%'],
       orderBy: 'name',
     );
@@ -36,13 +36,13 @@ class ProductBrandRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
 
-      batch.delete(tableName, where: 'productBrandId NOT IN (${productBrands.map((e) => '\'${e.productBrandId}\'').toSet().join(', ')})');
+      batch.delete(tableName);
 
       for (final pb in productBrands) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, productBrandId, name) '
-            'VALUES ((SELECT id FROM $tableName WHERE productBrandId = ?), ?, ?);',
-            [pb.productBrandId, pb.productBrandId, pb.name]);
+            'INSERT INTO $tableName (productBrandId, name) '
+            'VALUES (?, ?);',
+            [pb.productBrandId, pb.name]);
       }
       await batch.commit(noResult: true);
     });

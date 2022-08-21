@@ -98,8 +98,8 @@ class OrderRegisterController {
     _customer = await CustomerRepository.instance.findByCustomerId(order.customerId);
     _orderType = OrderType.find(order.type.toString());
     _representative = await RepresentativesRepository.instance.findById(order.representativeId);
-    _priceList = await PriceListRepository.instance.findByPriceListId(order.priceListId);
-    _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.paymentTermId);
+    _priceList = await PriceListRepository.instance.findByPriceListId(order.companyUnitId, int.parse(order.priceListCode ?? '0'));
+    _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.companyUnitId, order.paymentTermId);
     discountPercentage = applyPaymentTermDiscount ? _paymentTerm!.discountPercentage : 0.0;
     discountPercentageController.text = Utils.decimalFormat(discountPercentage);
 
@@ -161,7 +161,7 @@ class OrderRegisterController {
   }
 
   Future<void> _orderRepresentativeChanged(Representatives newRepresentative) async {
-    _order = _order!.copyWith(representativeId: newRepresentative.id);
+    _order = _order!.copyWith(representativeId: newRepresentative.idRep);
     await OrderRepository.instance.update(_order!);
     _representative = newRepresentative;
   }
@@ -179,6 +179,7 @@ class OrderRegisterController {
       'brands': brands,
       'families': families,
       'paymentTermDiscount': paymentTerm.discountPercentage,
+      'grupoDescParc': customer.grupoDescParc,
     };
 
     final result = await Navigator.pushNamed(context, '/product_search', arguments: arguments) as Map<String, dynamic>?;
@@ -186,6 +187,7 @@ class OrderRegisterController {
     if (result == null) return;
 
     final product = await ProductRepository.instance.findByProductIdAndPriceListId(
+      order.companyUnitId,
       result['productId'],
       priceList.priceListId,
       customer.grupoDescParc!,
@@ -209,9 +211,10 @@ class OrderRegisterController {
   }
 
   Future<void> editItem(BuildContext context, OrderItem item) async {
-    final product = await ProductRepository.instance.findByProductIdAndPriceListId(item.productId, priceList.priceListId, customer.grupoDescParc!) as Product;
+    final product = await ProductRepository.instance.findByProductIdAndPriceListId(order.companyUnitId, item.productId, priceList.priceListId, customer.grupoDescParc!) as Product;
 
     final arguments = {
+      'companyUnitId': product.companyUnitId,
       'productId': product.productId,
       'name': product.name,
       'stock': product.stock,

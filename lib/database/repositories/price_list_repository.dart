@@ -7,58 +7,37 @@ class PriceListRepository {
   static final PriceListRepository instance = PriceListRepository._();
   final String tableName = 'price_list';
 
-  Future<List<PriceList>> all() async {
+  Future<List<PriceList>> all(int idEmpresa) async {
     final db = await DBProvider.instance.database;
-    var queryResult = await db.query(tableName, orderBy: 'name');
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => PriceList.fromMap(e)).toList()
-        : [];
+    var queryResult = await db.query(tableName, where: 'companyUnitId = $idEmpresa', orderBy: 'name');
+    return queryResult.isNotEmpty ? queryResult.map((e) => PriceList.fromMap(e)).toList() : [];
   }
 
-  Future<PriceList?> findById(int id) async {
+  Future<PriceList?> findByPriceListId(int idEmpresa, int priceListId) async {
     final db = await DBProvider.instance.database;
-    final queryResult =
-        await db.query(tableName, where: 'id = ?', whereArgs: [id]);
+    final queryResult = await db.query(tableName, where: 'companyUnitId = $idEmpresa AND code = $priceListId');
     return queryResult.isEmpty ? null : PriceList.fromMap(queryResult.single);
   }
 
-  Future<PriceList?> findByCode(int code) async {
+  /*Future<PriceList?> findByCode(int idEmpresa, int code) async {
     final db = await DBProvider.instance.database;
-    final queryResult =
-        await db.query(tableName, where: 'code = ?', whereArgs: [code]);
+    final queryResult = await db.query(tableName, where: 'companyUnitId = $idEmpresa AND code = $code');
     return queryResult.isEmpty ? null : PriceList.fromMap(queryResult.single);
-  }
-
-  Future<PriceList?> findByPriceListId(int priceListId) async {
-    final db = await DBProvider.instance.database;
-    final queryResult = await db
-        .query(tableName, where: 'priceListId = ?', whereArgs: [priceListId]);
-    return queryResult.isNotEmpty
-        ? PriceList.fromMap(queryResult.single)
-        : null;
-  }
+  }*/
 
   Future<List<PriceList>> query({
     required int companyUnitId,
     required List<int> validCodes,
-    int? code,
-    String? name,
+    String? query,
   }) async {
     final db = await DBProvider.instance.database;
-    var queryResult = await db.query(tableName,
-        where:
-            'companyUnitId = ? AND code IN (?) AND (code = ? OR name LIKE ?)',
-        whereArgs: [
-          companyUnitId,
-          validCodes.map((e) => e).join(', '),
-          code ?? '',
-          '%${name ?? ''}%',
-        ],
-        orderBy: 'name');
+    var where = "companyUnitId = $companyUnitId AND code IN (${validCodes.map((e) => e).join(', ')})";
+    if (query!.isNotEmpty) {
+      where += " AND (code LIKE '%$query%' OR name LIKE '%$query%')";
+    }
 
-    return queryResult.isNotEmpty
-        ? queryResult.map((e) => PriceList.fromMap(e)).toList()
-        : [];
+    var queryResult = await db.query(tableName, where: where, orderBy: 'name');
+    return queryResult.isNotEmpty ? queryResult.map((e) => PriceList.fromMap(e)).toList() : [];
   }
 
   Future<void> batchUpdateData(List<GetPriceListResponse> priceLists) async {
@@ -67,25 +46,18 @@ class PriceListRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
 
-      batch.delete(tableName,
-          where:
-              'companyUnitId NOT IN (${priceLists.map((e) => '\'${e.companyUnitId}\'').toSet().join(', ')}) '
-              'AND priceListId NOT IN (${priceLists.map((e) => '\'${e.priceListId}\'').toSet().join(', ')}) '
-              'AND representativeId NOT IN (${priceLists.map((e) => '\'${e.representativeId}\'').toSet().join(', ')})');
+      batch.delete(tableName);
 
       for (final pl in priceLists) {
         batch.execute(
-            'INSERT OR REPLACE INTO $tableName (id, companyUnitId, priceListId, representativeId, name, code) '
-            'VALUES ((SELECT id FROM $tableName WHERE companyUnitId = ? AND priceListId = ? AND representativeId = ?), ?, ?, ?, ?, ?);',
+            'INSERT INTO $tableName (companyUnitId, priceListId, representativeId, code, name) '
+            'VALUES (?, ?, ?, ?, ?);',
             [
               pl.companyUnitId,
               pl.priceListId,
               pl.representativeId,
-              pl.companyUnitId,
-              pl.priceListId,
-              pl.representativeId,
-              pl.name,
               pl.code,
+              pl.name,
             ]);
       }
       await batch.commit(noResult: true);

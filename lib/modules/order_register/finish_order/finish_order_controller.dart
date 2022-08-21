@@ -83,8 +83,8 @@ class FinishOrderController {
     _companyUnit = await CompanyUnitRepository.instance.findById(order.companyUnitId);
     _orderType = OrderType.find(_order!.type ?? '');
     _customer = await CustomerRepository.instance.findByCustomerId(order.customerId);
-    _priceList = await PriceListRepository.instance.findByPriceListId(order.priceListId);
-    _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.paymentTermId);
+    _priceList = await PriceListRepository.instance.findByPriceListId(order.companyUnitId, int.parse(order.priceListCode ?? '0'));
+    _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.companyUnitId, order.paymentTermId);
     _discounts = await DiscountsRepository.instance.all();
 
     noteController = TextEditingController(text: order.note ?? '');
@@ -200,7 +200,15 @@ class FinishOrderController {
             'observacao_nf': order.noteInvoice,
             'dt_pedido': DateFormat('dd-MM-yyyy HH:mm:ss').format(order.dateCreated!),
             'tipo_movimento': order.type,
-            'itens': items.map((e) => {'id_produto': e.productId, 'quant': e.quantity, 'preco_tabela': e.tagPrice, 'preco_desc': e.discountValue, 'preco_liquido': e.salePrice}).toList()
+            'itens': items
+                .map((e) => {
+                      'id_produto': e.productId,
+                      'quant': e.quantity,
+                      'preco_tabela': e.tagPrice,
+                      'preco_desc': e.discountValue,
+                      'preco_liquido': e.salePrice,
+                    })
+                .toList()
           };
 
           final response = await FutureProgressDialogWidget.show(context, AppApi.instance.postOrder(data)) as PostOrderResponse;

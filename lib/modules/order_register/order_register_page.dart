@@ -47,6 +47,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
           //showBackButton: !controller.canEdit,
           onWillPop: true,
           actions: [
+            //Copy
             Visibility(
               visible: !controller.canEdit,
               child: IconButton(
@@ -57,6 +58,8 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                 onPressed: () async => await controller.copy(context),
               ),
             ),
+
+            //Pdf
             Visibility(
               visible: !controller.canEdit,
               child: IconButton(
@@ -67,6 +70,8 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                 onPressed: () async => await controller.share(context),
               ),
             ),
+
+            //Vendas
             Visibility(
               visible: controller.canEdit,
               child: IconButton(
@@ -77,6 +82,8 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                 onPressed: () async => await controller.sales(context),
               ),
             ),
+
+            //Financeiro
             Visibility(
               visible: controller.canEdit,
               child: IconButton(
@@ -218,7 +225,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            '${controller.representative.id} - ${controller.representative.name}',
+                                            '${controller.representative.idRep} - ${controller.representative.name}',
                                             style: TextStyles.listContentLarge,
                                           ),
                                         ),

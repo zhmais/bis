@@ -1,33 +1,33 @@
 import 'dart:convert';
 
 class Region {
-  final int id;
+  final int regionId;
   final String name;
   Region({
-    required this.id,
+    required this.regionId,
     required this.name,
   });
 
   Region copyWith({
-    int? id,
+    int? regionId,
     String? name,
   }) {
     return Region(
-      id: id ?? this.id,
+      regionId: regionId ?? this.regionId,
       name: name ?? this.name,
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
+      'regionId': regionId,
       'name': name,
     };
   }
 
   factory Region.fromMap(Map<String, dynamic> map) {
     return Region(
-      id: map['id'],
+      regionId: map['regionId'],
       name: map['name'],
     );
   }
@@ -37,15 +37,15 @@ class Region {
   factory Region.fromJson(String source) => Region.fromMap(json.decode(source));
 
   @override
-  String toString() => 'Region(id: $id, name: $name)';
+  String toString() => 'Region(regionId: $regionId, name: $name)';
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Region && other.id == id && other.name == name;
+    return other is Region && other.regionId == regionId && other.name == name;
   }
 
   @override
-  int get hashCode => id.hashCode ^ name.hashCode;
+  int get hashCode => regionId.hashCode ^ name.hashCode;
 }

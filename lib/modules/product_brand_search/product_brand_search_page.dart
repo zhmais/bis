@@ -67,7 +67,7 @@ class _ProductBrandSearchPageState extends State<ProductBrandSearchPage> {
                             final e = snapshot.data?[index];
                             return ListTile(
                               title: Text(
-                                e?.name != null ? '${e?.id} - ${e?.name}' : '',
+                                e?.name != null ? '${e?.productBrandId} - ${e?.name}' : '',
                                 style: TextStyles.listTitle,
                               ),
                               onTap: () => Navigator.pop(context, e),

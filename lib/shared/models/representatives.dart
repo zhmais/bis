@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 class Representatives {
-  final int? id;
+  final int? idRep;
   final String? name;
 
   Representatives({
-    this.id,
+    this.idRep,
     this.name,
   });
 
@@ -14,25 +14,25 @@ class Representatives {
     String? name,
   }) {
     return Representatives(
-      id: id ?? this.id,
+      idRep: id ?? this.idRep,
       name: name ?? this.name,
     );
   }
 
   factory Representatives.clearFrom(Representatives represensentatives) {
-    return Representatives(id: represensentatives.id, name: represensentatives.name);
+    return Representatives(idRep: represensentatives.idRep, name: represensentatives.name);
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
+      'idRep': idRep,
       'name': name,
     };
   }
 
   factory Representatives.fromMap(Map<String, dynamic> map) {
     return Representatives(
-      id: map['id'],
+      idRep: map['idRep'],
       name: map['name'],
     );
   }
@@ -43,18 +43,18 @@ class Representatives {
 
   @override
   String toString() {
-    return 'Representatives(id: $id, name: $name)';
+    return 'Representatives(idRep: $idRep, name: $name)';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other is Representatives && other.id == id && other.name == name;
+    return other is Representatives && other.idRep == idRep && other.name == name;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^ name.hashCode;
+    return idRep.hashCode ^ name.hashCode;
   }
 }
