@@ -510,7 +510,12 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
                 pw.SizedBox(height: 5),
                 pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [pw.Text('Desconto no pedido:'), pw.Text('${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%'), pw.Text('${Utils.currencyFormatTwoDigit(orderDiscount(order, items))}')],
+                  children: [pw.Text('Desconto no pedido:'), pw.Text('${Utils.currencyFormatTwoDigit(orderDiscount(order, items))}')],
+                ),
+                pw.SizedBox(height: 5),
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [pw.Text('Percentual desconto:'), pw.Text('${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%')],
                 ),
                 pw.Divider(color: _pdfAccentColor),
                 pw.DefaultTextStyle(
