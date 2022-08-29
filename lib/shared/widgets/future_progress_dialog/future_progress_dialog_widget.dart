@@ -1,6 +1,4 @@
 import 'dart:io';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:future_progress_dialog/future_progress_dialog.dart';
 
@@ -16,18 +14,10 @@ class FutureProgressDialogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (Platform.isIOS) {
-      return FutureProgressDialog(
-        future,
-        progress: CupertinoActivityIndicator(radius: 22),
-        decoration: BoxDecoration(backgroundBlendMode: null),
-      );
-    } else {
-      return FutureProgressDialog(
-        future,
-        message: Text(message == null ? 'Aguarde...' : message!),
-      );
-    }
+    return FutureProgressDialog(
+      future,
+      message: Text(message == null ? 'Aguarde...' : message!),
+    );
   }
 
   static Future<dynamic> show(BuildContext context, Future<dynamic> future,

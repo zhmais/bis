@@ -18,7 +18,8 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => controller.updateCache(context));
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => controller.updateCache(context));
   }
 
   @override
@@ -30,12 +31,15 @@ class _HomePageState extends State<HomePage> {
           HomeHeader(context: context),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 70.0, vertical: 20.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 70.0, vertical: 20.0),
               children: [
                 DashboardItem(
                   imageAssetPath: AppImages.people,
                   label: 'Clientes',
-                  onTap: () => Navigator.pushNamed(context, '/search_customer', arguments: CustomerSearchArguments(onSelectPushToRoute: '/customer_register')),
+                  onTap: () => Navigator.pushNamed(context, '/search_customer',
+                      arguments: CustomerSearchArguments(
+                          onSelectPushToRoute: '/customer_register')),
                 ),
                 DashboardItem(
                   imageAssetPath: AppImages.list,

@@ -18,7 +18,7 @@ import 'package:bis/database/repositories/estate_repository.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock/wakelock.dart';
 
@@ -27,7 +27,8 @@ class CacheController {
   final Duration _estateUpdateCacheDuration = Duration(days: 365); // ~ one year
 
   final String _citiesLastUpdatedAtKey = 'cities_last_updated_at';
-  final Duration _citiesUpdateCacheDuration = Duration(days: 90); // ~ three months
+  final Duration _citiesUpdateCacheDuration =
+      Duration(days: 90); // ~ three months
 
   final String _groupsLastUpdatedAtKey = 'groups_last_updated_at';
   final Duration _groupsUpdateCacheDuration = Duration(days: 7); // once a week
@@ -36,31 +37,40 @@ class CacheController {
   final Duration _regionsUpdateCacheDuration = Duration(days: 7); // once a week
 
   final String _companyUnitsLastUpdatedAtKey = 'company_units_last_updated_at';
-  final Duration _companyUnitsUpdateCacheDuration = Duration(days: 7); // once a week
+  final Duration _companyUnitsUpdateCacheDuration =
+      Duration(days: 7); // once a week
 
   final String _priceListLastUpdatedAtKey = 'price_list_last_updated_at';
   final Duration _priceListUpdateCacheDuration = Duration(hours: 24); // daily
 
-  final String _customerPriceListLastUpdatedAtKey = 'customer_price_list_last_updated_at';
-  final Duration _customerPriceListUpdateCacheDuration = Duration(hours: 24); // daily
+  final String _customerPriceListLastUpdatedAtKey =
+      'customer_price_list_last_updated_at';
+  final Duration _customerPriceListUpdateCacheDuration =
+      Duration(hours: 24); // daily
 
   final String _paymentTermLastUpdatedAtKey = 'payment_term_last_updated_at';
   final Duration _paymentTermUpdateCacheDuration = Duration(hours: 24); // daily
 
-  final String _customerPaymentTermLastUpdatedAtKey = 'customer_payment_term_last_updated_at';
-  final Duration _customerPaymentTermUpdateCacheDuration = Duration(hours: 24); // daily
+  final String _customerPaymentTermLastUpdatedAtKey =
+      'customer_payment_term_last_updated_at';
+  final Duration _customerPaymentTermUpdateCacheDuration =
+      Duration(hours: 24); // daily
 
-  final String _productFamilyLastUpdatedAtKey = 'product_family_last_updated_at';
-  final Duration _productFamilyUpdateCacheDuration = Duration(hours: 24); // daily
+  final String _productFamilyLastUpdatedAtKey =
+      'product_family_last_updated_at';
+  final Duration _productFamilyUpdateCacheDuration =
+      Duration(hours: 24); // daily
 
   final String _productBrandLastUpdatedAtKey = 'product_brand_last_updated_at';
-  final Duration _productBrandUpdateCacheDuration = Duration(hours: 24); // daily
+  final Duration _productBrandUpdateCacheDuration =
+      Duration(hours: 24); // daily
 
   final String _productsLastUpdatedAtKey = 'products_last_updated_at';
   final Duration _productsUpdateCacheDuration = Duration(hours: 24); // daily
 
   final String _customersLastUpdatedAtKey = 'customers_last_updated_at';
-  final Duration _customersUpdateCacheDuration = Duration(hours: 12); // twice a day
+  final Duration _customersUpdateCacheDuration =
+      Duration(hours: 12); // twice a day
 
   Future<void> updateCache(BuildContext context) async {
     if (!Settings.instance.loggedIn) return;
@@ -68,24 +78,39 @@ class CacheController {
     final timeStarted = DateTime.now();
 
     await Wakelock.enable();
-    await FutureProgressDialogWidget.show(context, _updateStates(), message: 'Etapa: 1/13\nAtualizado estados...');
-    await FutureProgressDialogWidget.show(context, _updateCities(), message: 'Etapa: 2/13\nAtualizado cidades...');
-    await FutureProgressDialogWidget.show(context, _updateGroups(), message: 'Etapa: 3/13\nAtualizado grupos...');
-    await FutureProgressDialogWidget.show(context, _updateRegions(), message: 'Etapa: 4/13\nAtualizado regiões...');
-    await FutureProgressDialogWidget.show(context, _updateCustomers(), message: 'Etapa: 5/13\nAtualizado clientes...');
-    await FutureProgressDialogWidget.show(context, _updateCompanyUnits(), message: 'Etapa: 6/13\nAtualizado empresas...');
-    await FutureProgressDialogWidget.show(context, _updatePriceLists(), message: 'Etapa: 7/13\nAtualizado tabelas de preços...');
-    await FutureProgressDialogWidget.show(context, _updateCustomerPriceLists(), message: 'Etapa: 8/13\nAtualizado tabelas de preços clientes...');
-    await FutureProgressDialogWidget.show(context, _updatePaymentTerms(), message: 'Etapa: 9/13\nAtualizado condições de pagamento...');
-    await FutureProgressDialogWidget.show(context, _updateCustomerPaymentTerm(), message: 'Etapa: 10/13\nAtualizado condições de pagamento clientes...');
-    await FutureProgressDialogWidget.show(context, _updateProductFamilies(), message: 'Etapa: 11/13\nAtualizado familias de produto...');
-    await FutureProgressDialogWidget.show(context, _updateProductBrands(), message: 'Etapa: 12/13\nAtualizado marcas de produto...');
-    await FutureProgressDialogWidget.show(context, _updateProducts(), message: 'Etapa: 13/13\nAtualizado produtos...');
+
+    await FutureProgressDialogWidget.show(context, _updateStates(),
+        message: 'Etapa: 1/13\nAtualizado estados...');
+    await FutureProgressDialogWidget.show(context, _updateCities(),
+        message: 'Etapa: 2/13\nAtualizado cidades...');
+    await FutureProgressDialogWidget.show(context, _updateGroups(),
+        message: 'Etapa: 3/13\nAtualizado grupos...');
+    await FutureProgressDialogWidget.show(context, _updateRegions(),
+        message: 'Etapa: 4/13\nAtualizado regiões...');
+    await FutureProgressDialogWidget.show(context, _updateCustomers(),
+        message: 'Etapa: 5/13\nAtualizado clientes...');
+    await FutureProgressDialogWidget.show(context, _updateCompanyUnits(),
+        message: 'Etapa: 6/13\nAtualizado empresas...');
+    await FutureProgressDialogWidget.show(context, _updatePriceLists(),
+        message: 'Etapa: 7/13\nAtualizado tabelas de preços...');
+    await FutureProgressDialogWidget.show(context, _updateCustomerPriceLists(),
+        message: 'Etapa: 8/13\nAtualizado tabelas de preços clientes...');
+    await FutureProgressDialogWidget.show(context, _updatePaymentTerms(),
+        message: 'Etapa: 9/13\nAtualizado condições de pagamento...');
+    await FutureProgressDialogWidget.show(context, _updateCustomerPaymentTerm(),
+        message: 'Etapa: 10/13\nAtualizado condições de pagamento clientes...');
+    await FutureProgressDialogWidget.show(context, _updateProductFamilies(),
+        message: 'Etapa: 11/13\nAtualizado familias de produto...');
+    await FutureProgressDialogWidget.show(context, _updateProductBrands(),
+        message: 'Etapa: 12/13\nAtualizado marcas de produto...');
+    await FutureProgressDialogWidget.show(context, _updateProducts(),
+        message: 'Etapa: 13/13\nAtualizado produtos...');
     await Wakelock.disable();
 
     final timeFinished = DateTime.now();
     final difference = timeFinished.difference(timeStarted);
-    print('time to first load: ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
+    print(
+        'time to first load: ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
   }
 
   Future<void> clearData() async {
@@ -96,7 +121,8 @@ class CacheController {
   }
 
   Future<void> _updateStates() async {
-    if (!await _shouldUpdateCache(key: _estatesLastUpdatedAtKey, duration: _estateUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _estatesLastUpdatedAtKey, duration: _estateUpdateCacheDuration)) {
       return;
     }
 
@@ -110,7 +136,8 @@ class CacheController {
   }
 
   Future<void> _updateCities() async {
-    if (!await _shouldUpdateCache(key: _citiesLastUpdatedAtKey, duration: _citiesUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _citiesLastUpdatedAtKey, duration: _citiesUpdateCacheDuration)) {
       return;
     }
 
@@ -124,7 +151,8 @@ class CacheController {
   }
 
   Future<void> _updateGroups() async {
-    if (!await _shouldUpdateCache(key: _groupsLastUpdatedAtKey, duration: _groupsUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _groupsLastUpdatedAtKey, duration: _groupsUpdateCacheDuration)) {
       return;
     }
 
@@ -138,7 +166,8 @@ class CacheController {
   }
 
   Future<void> _updateRegions() async {
-    if (!await _shouldUpdateCache(key: _regionsLastUpdatedAtKey, duration: _regionsUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _regionsLastUpdatedAtKey, duration: _regionsUpdateCacheDuration)) {
       return;
     }
 
@@ -152,12 +181,15 @@ class CacheController {
   }
 
   Future<void> _updateCustomers() async {
-    if (!await _shouldUpdateCache(key: _customersLastUpdatedAtKey, duration: _customersUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _customersLastUpdatedAtKey,
+        duration: _customersUpdateCacheDuration)) {
       return;
     }
 
     try {
-      final customersToUpdate = await CustomerRepository.instance.findByNotSynced();
+      final customersToUpdate =
+          await CustomerRepository.instance.findByNotSynced();
       for (var customer in customersToUpdate) {
         final data = _buildCustomerData(customer);
         final response = await AppApi.instance.postCustomer(data);
@@ -175,7 +207,9 @@ class CacheController {
   }
 
   Future<void> _updateCompanyUnits() async {
-    if (!await _shouldUpdateCache(key: _companyUnitsLastUpdatedAtKey, duration: _companyUnitsUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _companyUnitsLastUpdatedAtKey,
+        duration: _companyUnitsUpdateCacheDuration)) {
       return;
     }
 
@@ -194,7 +228,9 @@ class CacheController {
   }
 
   Future<void> _updatePriceLists() async {
-    if (!await _shouldUpdateCache(key: _priceListLastUpdatedAtKey, duration: _priceListUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _priceListLastUpdatedAtKey,
+        duration: _priceListUpdateCacheDuration)) {
       return;
     }
 
@@ -208,13 +244,16 @@ class CacheController {
   }
 
   Future<void> _updateCustomerPriceLists() async {
-    if (!await _shouldUpdateCache(key: _customerPriceListLastUpdatedAtKey, duration: _customerPriceListUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _customerPriceListLastUpdatedAtKey,
+        duration: _customerPriceListUpdateCacheDuration)) {
       return;
     }
 
     try {
       final customerPriceList = await AppApi.instance.getCustomerPriceList();
-      await CustomerPriceListRepository.instance.batchUpdateData(customerPriceList.items);
+      await CustomerPriceListRepository.instance
+          .batchUpdateData(customerPriceList.items);
       await _setLastUpdatedAt(_customerPriceListLastUpdatedAtKey);
     } catch (e) {
       print('Não foi possível atualizar as tabelas de preços dos clientes: $e');
@@ -222,7 +261,9 @@ class CacheController {
   }
 
   Future<void> _updatePaymentTerms() async {
-    if (!await _shouldUpdateCache(key: _paymentTermLastUpdatedAtKey, duration: _paymentTermUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _paymentTermLastUpdatedAtKey,
+        duration: _paymentTermUpdateCacheDuration)) {
       return;
     }
 
@@ -236,21 +277,28 @@ class CacheController {
   }
 
   Future<void> _updateCustomerPaymentTerm() async {
-    if (!await _shouldUpdateCache(key: _customerPaymentTermLastUpdatedAtKey, duration: _customerPaymentTermUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _customerPaymentTermLastUpdatedAtKey,
+        duration: _customerPaymentTermUpdateCacheDuration)) {
       return;
     }
 
     try {
-      final customerPaymentTerms = await AppApi.instance.getCustomerPaymentTerms();
-      await CustomerPaymentTermRepository.instance.batchUpdateData(customerPaymentTerms.items);
+      final customerPaymentTerms =
+          await AppApi.instance.getCustomerPaymentTerms();
+      await CustomerPaymentTermRepository.instance
+          .batchUpdateData(customerPaymentTerms.items);
       await _setLastUpdatedAt(_customerPaymentTermLastUpdatedAtKey);
     } catch (e) {
-      print('Não foi possível atualizar as condições de pagamento dos clientes: $e');
+      print(
+          'Não foi possível atualizar as condições de pagamento dos clientes: $e');
     }
   }
 
   Future<void> _updateProductFamilies() async {
-    if (!await _shouldUpdateCache(key: _productFamilyLastUpdatedAtKey, duration: _productFamilyUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _productFamilyLastUpdatedAtKey,
+        duration: _productFamilyUpdateCacheDuration)) {
       return;
     }
 
@@ -264,7 +312,9 @@ class CacheController {
   }
 
   Future<void> _updateProductBrands() async {
-    if (!await _shouldUpdateCache(key: _productBrandLastUpdatedAtKey, duration: _productBrandUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _productBrandLastUpdatedAtKey,
+        duration: _productBrandUpdateCacheDuration)) {
       return;
     }
 
@@ -278,7 +328,9 @@ class CacheController {
   }
 
   Future<void> _updateProducts() async {
-    if (!await _shouldUpdateCache(key: _productsLastUpdatedAtKey, duration: _productsUpdateCacheDuration)) {
+    if (!await _shouldUpdateCache(
+        key: _productsLastUpdatedAtKey,
+        duration: _productsUpdateCacheDuration)) {
       return;
     }
 
@@ -290,9 +342,11 @@ class CacheController {
       List<GetProductResponse> products = [];
       for (final unit in companyUnits) {
         products = await AppApi.instance.getProducts();
-        print('PRODUCTS TRYING >> ${products.length} for company unit ${unit.id}');
+        print(
+            'PRODUCTS TRYING >> ${products.length} for company unit ${unit.id}');
         await ProductRepository.instance.batchInsertNewData(products);
-        print('PRODUCTS TRYING DONE >> ${products.length} for company unit ${unit.id}');
+        print(
+            'PRODUCTS TRYING DONE >> ${products.length} for company unit ${unit.id}');
       }
 
       await _setLastUpdatedAt(_productsLastUpdatedAtKey);
@@ -302,17 +356,36 @@ class CacheController {
   }
 
   Map<String, dynamic> _buildCustomerData(Customer customer) {
-    return {'nome': customer.socialName, 'nome_fantasia': customer.fantasyName, 'cnpj_cpf': customer.document, 'insc_estadual': customer.estateRegistration, 'fone': customer.phone, 'email': customer.email, 'cep': customer.zipCode, 'logradouro': customer.address, 'numero': customer.addressNumber, 'complemento': customer.addressComplement, 'bairro': customer.neighborhood, 'id_municipio': customer.cityId, 'id_grupo': customer.groupId, 'id_regiao': customer.regionId, 'observacao': customer.note, 'id_rep': customer.representativeId};
+    return {
+      'nome': customer.socialName,
+      'nome_fantasia': customer.fantasyName,
+      'cnpj_cpf': customer.document,
+      'insc_estadual': customer.estateRegistration,
+      'fone': customer.phone,
+      'email': customer.email,
+      'cep': customer.zipCode,
+      'logradouro': customer.address,
+      'numero': customer.addressNumber,
+      'complemento': customer.addressComplement,
+      'bairro': customer.neighborhood,
+      'id_municipio': customer.cityId,
+      'id_grupo': customer.groupId,
+      'id_regiao': customer.regionId,
+      'observacao': customer.note,
+      'id_rep': customer.representativeId
+    };
   }
 
-  Future<bool> _shouldUpdateCache({required String key, required Duration duration}) async {
+  Future<bool> _shouldUpdateCache(
+      {required String key, required Duration duration}) async {
     final instance = await SharedPreferences.getInstance();
 
     if (!instance.containsKey(key)) {
       return true;
     }
 
-    final lastUpdatedAt = DateTime.fromMillisecondsSinceEpoch(instance.getInt(key)!);
+    final lastUpdatedAt =
+        DateTime.fromMillisecondsSinceEpoch(instance.getInt(key)!);
     return lastUpdatedAt.add(duration).isBefore(DateTime.now());
   }
 
@@ -322,6 +395,20 @@ class CacheController {
   }
 
   Future<bool> shouldUpdateCache() async {
-    return await _shouldUpdateCache(key: _estatesLastUpdatedAtKey, duration: _estateUpdateCacheDuration) || await _shouldUpdateCache(key: _citiesLastUpdatedAtKey, duration: _citiesUpdateCacheDuration) || await _shouldUpdateCache(key: _groupsLastUpdatedAtKey, duration: _groupsUpdateCacheDuration) || await _shouldUpdateCache(key: _regionsLastUpdatedAtKey, duration: _regionsUpdateCacheDuration) || await _shouldUpdateCache(key: _customersLastUpdatedAtKey, duration: _customersUpdateCacheDuration);
+    return await _shouldUpdateCache(
+            key: _estatesLastUpdatedAtKey,
+            duration: _estateUpdateCacheDuration) ||
+        await _shouldUpdateCache(
+            key: _citiesLastUpdatedAtKey,
+            duration: _citiesUpdateCacheDuration) ||
+        await _shouldUpdateCache(
+            key: _groupsLastUpdatedAtKey,
+            duration: _groupsUpdateCacheDuration) ||
+        await _shouldUpdateCache(
+            key: _regionsLastUpdatedAtKey,
+            duration: _regionsUpdateCacheDuration) ||
+        await _shouldUpdateCache(
+            key: _customersLastUpdatedAtKey,
+            duration: _customersUpdateCacheDuration);
   }
 }
