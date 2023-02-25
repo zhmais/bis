@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:bis/modules/order_register/order_item/order_item_controller.dart';
-import 'package:bis/shared/models/product_stock.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
@@ -10,7 +9,6 @@ import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/numeric_text_form_field/numeric_text_form_field.dart';
 import 'package:bis/shared/widgets/product_stock_list_tile/product_stock_list_tile.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 

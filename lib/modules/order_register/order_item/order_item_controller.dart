@@ -73,7 +73,6 @@ class OrderItemController {
 
   Future<void> query(String productId) async {
     productStock = await ProductStockRepository.instance.query(productId);
-    final product = productStock;
   }
 
   OrderItemController(Map<String, dynamic> arguments) {

@@ -1,6 +1,5 @@
 import 'package:bis/shared/models/product_stock.dart';
 import 'package:bis/shared/settings.dart';
-import 'package:bis/shared/themes/app_symbols.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:flutter/material.dart';
