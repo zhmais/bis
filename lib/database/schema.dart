@@ -28,5 +28,6 @@ class Schema {
     "ALTER TABLE 'product' ADD grupoDescProd TEXT",
     "ALTER TABLE 'payment_term' ADD grupoCondicao TEXT",
     "CREATE TABLE 'discountsGroups' (idEmpresa INTEGER, grupoDescParc TEXT, grupoDescProd TEXT, grupoDescRep TEXT, percDesc REAL);",
+    "CREATE TABLE 'product_stock' (companyUnitId INTEGER, depositId TEXT, productId TEXT, productBatch TEXT, batchDate TEXT, stock REAL)",
   ];
 }

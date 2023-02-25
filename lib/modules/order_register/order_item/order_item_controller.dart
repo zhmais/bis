@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:bis/database/repositories/product_stock_repository.dart';
 import 'package:bis/extensions/numeric_text_editing_controller.dart';
+import 'package:bis/shared/models/product_stock.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
@@ -65,6 +69,12 @@ class OrderItemController {
   late NumericTextEditingController discountPercentageController;
   late NumericTextEditingController discountValueController;
   late TextEditingController totalController;
+  late List<ProductStock> productStock;
+
+  Future<void> query(String productId) async {
+    productStock = await ProductStockRepository.instance.query(productId);
+    final product = productStock;
+  }
 
   OrderItemController(Map<String, dynamic> arguments) {
     _productId = arguments['productId'].toString();

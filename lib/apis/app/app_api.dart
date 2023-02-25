@@ -12,6 +12,7 @@ import 'package:bis/apis/app/methods/get_product_brands.dart';
 import 'package:bis/apis/app/methods/get_product_families.dart';
 import 'package:bis/apis/app/methods/get_groups.dart';
 import 'package:bis/apis/app/methods/get_products.dart';
+import 'package:bis/apis/app/methods/get_products_stock.dart';
 import 'package:bis/apis/app/methods/login.dart';
 import 'package:bis/apis/app/methods/post_customer.dart';
 import 'package:bis/apis/app/methods/get_regions.dart';
@@ -93,6 +94,10 @@ class AppApi {
   */
   Future<List<GetProductResponse>> getProducts() async {
     return await GetProducts.execute(api: this);
+  }
+
+  Future<List<GetProductStockResponse>> getProductsStock() async {
+    return await GetProductStock.execute(api: this);
   }
 
   Future<List<GetProductBrandResponse>> getProductBrands() async {
