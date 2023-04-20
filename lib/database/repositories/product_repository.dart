@@ -11,7 +11,7 @@ class ProductRepository {
   String sql(String grupoDescParc) {
     final String grupoDescRep = AppApi.instance.grupoDescRep;
 
-    var query = "SELECT P.companyUnitId, P.priceListId, P.productId, P.name, P.brandName, P.familyName, P.stock, DG.percDesc,";
+    var query = "SELECT DISTINCT P.companyUnitId, P.priceListId, P.productId, P.name, P.brandName, P.familyName, P.stock, DG.percDesc,";
     query += " P.tagPrice - ROUND((IFNULL(DG.percDesc, 0) * P.tagPrice / 100), 2) AS tagPrice, P.discountValue,";
     query += " P.discountPercentage, P.maximumDiscountPercentage, P.minimumPrice - ROUND((IFNULL(DG.percDesc, 0) * P.minimumPrice / 100), 2) AS minimumPrice,";
     query += " P.urlImage1, P.grupoDescProd";
@@ -31,7 +31,7 @@ class ProductRepository {
 
   Future<Product?> findById(int idEmpresa, String idProduto, String grupoDescParc) async {
     final db = await DBProvider.instance.database;
-    var query = sql(grupoDescParc) + " WHERE P.companyUnitId = $idEmpresa AND P.productId = '$idProduto'";
+    var query = sql(grupoDescParc) + " WHERE P.companyUnitId = $idEmpresa AND P.productId = '$idProduto' LIMIT 1;";
 
     var queryResult = await db.rawQuery(query);
     return queryResult.isNotEmpty ? Product.fromMap(queryResult.single) : null;
@@ -39,7 +39,7 @@ class ProductRepository {
 
   Future<Product?> findByProductIdAndPriceListId(int idEmpresa, String productId, int priceListId, String grupoDescParc) async {
     final db = await DBProvider.instance.database;
-    var query = sql(grupoDescParc) + " WHERE P.companyUnitId = $idEmpresa AND P.productId = '$productId' AND P.priceListId = $priceListId ORDER BY name";
+    var query = sql(grupoDescParc) + " WHERE P.companyUnitId = $idEmpresa AND P.productId = '$productId' AND P.priceListId = $priceListId  ORDER BY name LIMIT 1;";
 
     var queryResult = await db.rawQuery(query);
     return queryResult.isNotEmpty ? Product.fromMap(queryResult.single) : null;

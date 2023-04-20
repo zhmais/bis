@@ -184,7 +184,9 @@ class OrderRegisterController {
 
     final result = await Navigator.pushNamed(context, '/product_search', arguments: arguments) as Map<String, dynamic>?;
 
-    if (result == null) return;
+    if (result == null) {
+      return;
+    }
 
     final product = await ProductRepository.instance.findByProductIdAndPriceListId(
       order.companyUnitId,

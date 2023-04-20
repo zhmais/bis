@@ -293,12 +293,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           child: Center(
                             child: InkWell(
                               onTap: () => Navigator.pushNamed(context, '/product_photo', arguments: controller.urlImage1),
-                              child: Image.network(
-                                controller.urlImage1,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Center();
-                                },
-                              ),
+                              child: Image.network(controller.urlImage1),
                             ),
                           ),
                         )
