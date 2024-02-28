@@ -50,7 +50,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                 await controller.query();
                 setState(() {});
               },
-              decoration: InputDecoration(hintText: 'Id ou nome'),
+              decoration: InputDecoration(hintText: 'Id, nome ou cód. barras'),
             ),
           ),
           Padding(

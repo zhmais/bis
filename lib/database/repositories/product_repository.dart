@@ -11,7 +11,7 @@ class ProductRepository {
   String sql(String grupoDescParc) {
     final String grupoDescRep = AppApi.instance.grupoDescRep;
 
-    var query = "SELECT DISTINCT P.companyUnitId, P.priceListId, P.productId, P.name, P.brandName, P.familyName, P.stock, DG.percDesc,";
+    var query = "SELECT DISTINCT P.companyUnitId, P.priceListId, P.productId, P.barCode, P.name, P.brandName, P.familyName, P.stock, DG.percDesc,";
     query += " P.tagPrice - ROUND((IFNULL(DG.percDesc, 0) * P.tagPrice / 100), 2) AS tagPrice, P.discountValue,";
     query += " P.discountPercentage, P.maximumDiscountPercentage, P.minimumPrice - ROUND((IFNULL(DG.percDesc, 0) * P.minimumPrice / 100), 2) AS minimumPrice,";
     query += " P.urlImage1, P.grupoDescProd";
@@ -49,6 +49,7 @@ class ProductRepository {
     required int companyUnitId,
     required int priceListId,
     String? productId,
+    String? barCode,
     String? productName,
     String? brandName,
     String? familyName,
@@ -59,7 +60,7 @@ class ProductRepository {
     var query = sql(grupoDescParc);
     query += " WHERE P.companyUnitId = $companyUnitId ";
     query += " AND P.priceListId = $priceListId ";
-    query += " AND (P.productId = '${productId ?? ''}' OR P.name LIKE '%${productName ?? ''}%')";
+    query += " AND (P.productId = '${productId ?? ''}' OR P.name LIKE '%${productName ?? ''}%' OR P.barCode LIKE '%${barCode ?? ''}%')";
     query += " AND P.brandName LIKE '%${brandName ?? ''}%'";
     query += " AND P.familyName LIKE '%${familyName ?? ''}%'";
     query += " ORDER BY name, brandName, familyName";
@@ -83,6 +84,7 @@ class ProductRepository {
         batch.insert(tableName, {
           'companyUnitId': product.companyUnitId,
           'productId': product.productId,
+          'barCode': product.barCode,
           'priceListId': product.priceListId,
           'name': product.name,
           'brandName': product.brandName,

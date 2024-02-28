@@ -50,6 +50,7 @@ class OrderItemListTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyles.listTitle,
             ),
+            Text(orderItem.barCode),
             SizedBox(height: 2),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -49,6 +49,7 @@ class ProductListTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyles.listTitle,
             ),
+            Text(product.barCode),
             SizedBox(height: 2),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

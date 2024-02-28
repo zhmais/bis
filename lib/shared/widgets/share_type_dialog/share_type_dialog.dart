@@ -25,7 +25,7 @@ class ShareTypeDialog extends StatelessWidget {
                 style: TextStyles.dialogTitleBackgroundDense,
               ),
               style: ElevatedButton.styleFrom(
-                primary: AppColors.caribbeanGreen,
+                backgroundColor: AppColors.caribbeanGreen,
               ),
             ),
           ),
@@ -38,7 +38,7 @@ class ShareTypeDialog extends StatelessWidget {
                 style: TextStyles.dialogTitleBackgroundDense,
               ),
               style: ElevatedButton.styleFrom(
-                primary: AppColors.caribbeanGreen,
+                backgroundColor: AppColors.caribbeanGreen,
               ),
             ),
           )

@@ -128,7 +128,8 @@ class OrderService {
 
   Future<void> shareAsPdf(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
     File file = await getPdfShare(order, items, customer, companyUnit, priceList, paymentTerm);
-    await Share.shareFiles([file.path]);
+    List<XFile> files = [XFile(file.path)];
+    await Share.shareXFiles(files);
     //await file.delete();
   }
 
@@ -368,7 +369,7 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
       'Preço Liquido',
     ];
 
-    return pw.Table.fromTextArray(
+    return pw.TableHelper.fromTextArray(
       border: null,
       cellAlignment: pw.Alignment.centerLeft,
       headerDecoration: pw.BoxDecoration(

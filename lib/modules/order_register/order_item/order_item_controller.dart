@@ -8,6 +8,7 @@ import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:bis/extensions/double_extensions.dart';
+//import 'package:pdf/widgets.dart';
 
 class OrderItemController {
   final formKey = GlobalKey<FormState>();
@@ -17,6 +18,9 @@ class OrderItemController {
 
   late String _name;
   String get name => _name;
+
+  late String _barCode;
+  String get barCode => _barCode;
 
   late double _stock;
   double get stock => _stock;
@@ -78,6 +82,7 @@ class OrderItemController {
   OrderItemController(Map<String, dynamic> arguments) {
     _productId = arguments['productId'].toString();
     _name = arguments['name'];
+    _barCode = arguments['barCode'];
     _stock = arguments['stock'] as double;
     _tagPrice = arguments['tagPrice'] as double;
     _quantity = arguments['quantity'] as double? ?? 0.0;

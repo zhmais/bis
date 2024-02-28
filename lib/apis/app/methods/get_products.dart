@@ -22,6 +22,7 @@ class GetProducts {
 class GetProductResponse {
   final int companyUnitId;
   final String productId;
+  final String? barCode;
   final int brandId;
   final int priceListId;
   final String? codigoGrupoProduto;
@@ -40,6 +41,7 @@ class GetProductResponse {
   GetProductResponse({
     required this.companyUnitId,
     required this.productId,
+    required this.barCode,
     required this.brandId,
     required this.priceListId,
     required this.codigoGrupoProduto,
@@ -60,6 +62,7 @@ class GetProductResponse {
     return GetProductResponse(
       companyUnitId: int.parse(json['id_empresa']),
       productId: json['id_produto'] ?? '',
+      barCode: json['cod_barra'] ?? '',
       brandId: int.parse(json['id_marca']),
       priceListId: int.parse(json['id_tabela']),
       codigoGrupoProduto: json['codgrupoprod'],

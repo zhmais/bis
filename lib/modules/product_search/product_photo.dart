@@ -26,7 +26,9 @@ class ProductPhotoPage extends StatelessWidget {
                     child: InteractiveViewer(
                       minScale: 0.1,
                       maxScale: 4.0,
-                      child: Image.network(link),
+                      child: Image.network(link, errorBuilder: (context, exception, stackTrace) {
+                        return Center(child: Text('Erro ao carregar imagem'));
+                      },),
                     ),
                   ),
                 ),

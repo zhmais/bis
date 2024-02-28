@@ -198,6 +198,7 @@ class OrderRegisterController {
     final orderItem = OrderItem(
       orderId: order.id!,
       productId: product!.productId,
+      barCode: product.barCode,
       productName: product.name,
       brandName: product.brandName,
       familyName: product.familyName,
@@ -218,6 +219,7 @@ class OrderRegisterController {
     final arguments = {
       'companyUnitId': product.companyUnitId,
       'productId': product.productId,
+      'barCode': product.barCode,
       'name': product.name,
       'stock': product.stock,
       'tagPrice': product.tagPrice,

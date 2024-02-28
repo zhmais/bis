@@ -15,7 +15,7 @@ class PhotoPreviewController {
   Future<void> fixExifRotation() async {
     await Future.delayed(Duration(milliseconds: 500));
     final originalFile = File(photoPath);
-    List<int> imageBytes = await originalFile.readAsBytes();
+    Uint8List imageBytes = await originalFile.readAsBytes();
 
     final originalImage = img.decodeImage(imageBytes)!;
     final exifData = await readExifFromBytes(imageBytes);
@@ -24,15 +24,15 @@ class PhotoPreviewController {
 
     // rotate
     if (exifData['Image Orientation']?.printable.contains('Vertical') ?? false) {
-      fixedImage = img.copyRotate(originalImage, -90);
+      fixedImage = img.copyRotate(originalImage, angle: -90);
     } else if (exifData['Image Orientation']?.printable.contains('90') ?? false) {
-      fixedImage = img.copyRotate(originalImage, -90);
+      fixedImage = img.copyRotate(originalImage, angle: -90);
     } else {
-      fixedImage = img.copyRotate(originalImage, 0);
+      fixedImage = img.copyRotate(originalImage, angle: 0);
     }
 
     if (Platform.isAndroid && fixedImage.height > fixedImage.width) {
-      fixedImage = img.copyRotate(originalImage, -90);
+      fixedImage = img.copyRotate(originalImage, angle: -90);
     }
 
     final fixedFile = await originalFile.writeAsBytes(img.encodeJpg(fixedImage), flush: true);

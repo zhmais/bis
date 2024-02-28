@@ -10,8 +10,9 @@ import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 import 'analitics_controller.dart';
-import 'package:charts_flutter/flutter.dart' as charts;
+//import 'package:charts_flutter/flutter.dart' as charts;
 
 class AnaliticsPage extends StatefulWidget {
   const AnaliticsPage({Key? key}) : super(key: key);
@@ -20,13 +21,22 @@ class AnaliticsPage extends StatefulWidget {
   _AnaliticsPageState createState() => _AnaliticsPageState();
 }
 
+class _SalesData {
+  _SalesData(this.legend, this.value, this.compartive, this.color);
+
+  final String legend;
+  final double value;
+  final double compartive;
+  final Color color;
+}
+
 class _AnaliticsPageState extends State<AnaliticsPage> {
   final controller = AnaliticsController();
 
   @override
   void initState() {
     controller.init();
-    super.initState();
+    super.initState();    
   }
 
   @override
@@ -34,41 +44,49 @@ class _AnaliticsPageState extends State<AnaliticsPage> {
     super.dispose();
   }
 
-  /// Create series list with multiple series
-  static List<charts.Series<OrdinalAnalitics, String>> createChart(double quant, double quantComparative, double result, double resultComparative) {
-    double quantPercent = quant > 0 ? quantComparative / quant * 100 : 100;
-    double resultPercent = result > 0 ? resultComparative / result * 100 : 100;
+  static SfCartesianChart createChart(double quant, double quantComparative, double result, double resultComparative) {
+    //double quantPercent = quant > 0 ? quantComparative / quant * 100 : 100;
+    //double resultPercent = result > 0 ? resultComparative / result * 100 : 100;
 
-    final resultSales = [
-      new OrdinalAnalitics('Valor', result > 0 ? 100 : 0),
-      new OrdinalAnalitics('Positivação', quant > 0 ? 100 : 0),
+    List<_SalesData> data = [
+      _SalesData('Atual', result, quant, Colors.blue),
+      _SalesData('Comparativo', resultComparative, quantComparative, Colors.red),  
     ];
 
-    final comparativeSales = [
-      new OrdinalAnalitics('Valor', resultPercent.round()),
-      new OrdinalAnalitics('Positivação', quantPercent.round()),
-    ];
-
-    return [
-      new charts.Series<OrdinalAnalitics, String>(
-        id: 'Desktop A',
-        seriesCategory: 'A',
-        domainFn: (OrdinalAnalitics sales, _) => sales.title,
-        measureFn: (OrdinalAnalitics sales, _) => sales.value,
-        data: resultSales,
-      ),
-      new charts.Series<OrdinalAnalitics, String>(
-        id: 'Desktop B',
-        seriesCategory: 'B',
-        domainFn: (OrdinalAnalitics sales, _) => sales.title,
-        measureFn: (OrdinalAnalitics sales, _) => sales.value,
-        data: comparativeSales,
-      ),
-    ];
+    //Initialize the chart widget
+    return SfCartesianChart(
+      primaryXAxis: CategoryAxis(),
+      // Chart title
+      title: ChartTitle(text: 'Vendas'),
+      tooltipBehavior: TooltipBehavior(enable: true),
+      enableSideBySideSeriesPlacement: false,
+      series: <CartesianSeries<_SalesData, String>>[
+        ColumnSeries<_SalesData, String>(
+          dataSource: data,
+          xValueMapper: (_SalesData sales, _) => sales.legend,
+          yValueMapper: (_SalesData sales, _) => sales.value,
+          pointColorMapper: (_SalesData sales, _) => sales.color,
+          name: 'Vendas',
+          // Enable data label
+          dataLabelSettings: DataLabelSettings(isVisible: true),
+        ),
+        
+        ColumnSeries<_SalesData, String>(
+          dataSource: data,
+          xValueMapper: (_SalesData sales, _) => sales.legend,
+          yValueMapper: (_SalesData sales, _) => sales.compartive,
+          name: 'Vendas',
+          // Enable data label
+          dataLabelSettings: DataLabelSettings(isVisible: true),
+        ),
+    ],);
   }
-
+  
+  
   @override
   Widget build(BuildContext context) {
+    
+
     return Scaffold(
       appBar: AppBarWidget(title: 'Análises'),
       body: Column(
@@ -224,14 +242,8 @@ class _AnaliticsPageState extends State<AnaliticsPage> {
                 if (snapshot.hasData) {
                   if (snapshot.data?.isNotEmpty == true && (controller.quant > 0 || controller.quantComparative > 0)) {
                     return Column(
-                      children: [
-                        Expanded(
-                          child: new charts.BarChart(
-                            createChart(controller.quant, controller.quantComparative, controller.total, controller.totalComparative),
-                            animate: false,
-                            barGroupingType: charts.BarGroupingType.grouped,
-                          ),
-                        ),
+                      children: [                        
+                        createChart(controller.quant, controller.quantComparative, controller.total, controller.totalComparative),
                         Container(
                           color: AppMaterialColors.paoloVeroneseGreen[50],
                           padding: EdgeInsets.all(8),

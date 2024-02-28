@@ -131,12 +131,14 @@ class _OrderItemPageState extends State<OrderItemPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 26),
+                    padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       '${controller.productId} - ${controller.name}',
                       style: GoogleFonts.montserrat(fontSize: 16, color: AppColors.caribbeanGreen),
                     ),
                   ),
+                  Text(controller.barCode),
+                  SizedBox(height: 26),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -293,7 +295,9 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           child: Center(
                             child: InkWell(
                               onTap: () => Navigator.pushNamed(context, '/product_photo', arguments: controller.urlImage1),
-                              child: Image.network(controller.urlImage1),
+                              child: Image.network(controller.urlImage1, errorBuilder: (context, exception, stackTrace) {
+                                  return Text('Erro ao carregar imagem');
+                              },),
                             ),
                           ),
                         )

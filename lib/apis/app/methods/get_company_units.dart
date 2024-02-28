@@ -24,11 +24,15 @@ class GetCompanyUnitResponse {
   final String socialName;
   final String fantasyName;
   final String document;
+  final String city;
+  final String uf;
   GetCompanyUnitResponse({
     required this.id,
     required this.socialName,
     required this.fantasyName,
     required this.document,
+    required this.city,
+    required this.uf,
   });
 
   factory GetCompanyUnitResponse.fromJson(Map<String, dynamic> json) {
@@ -37,6 +41,8 @@ class GetCompanyUnitResponse {
       socialName: json['razao_social'].toString().trim(),
       fantasyName: json['nome_fantasia'].toString().trim(),
       document: json['cnpj'],
+      city: json['nome_municipio'],
+      uf: json['uf'],
     );
   }
 }

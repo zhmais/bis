@@ -1,4 +1,4 @@
-import 'package:bis/shared/themes/app_text_styles.dart';
+//import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 
@@ -41,23 +41,24 @@ class DropdownSearchWidget<T> extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           DropdownSearch<T>(
-            label: label,
+            //label: label,
             enabled: enabled ?? true,
-            mode: mode ?? Mode.MENU,
-            items: items,
+            //mode: mode ?? Mode.MENU,
+            items: items!,
             selectedItem: selectedItem,
             itemAsString: itemAsString,
-            hint: hint,
+            //hint: hint,
             onChanged: onChanged,
             validator: validator,
-            showSelectedItem: true,
-            showSearchBox: true,
+            //showSelectedItem: true,
+            //showSearchBox: true,
             compareFn: (item, selectedItem) => item == selectedItem,
-            dropdownSearchDecoration: InputDecoration(
+            /*dropdownSearchDecoration: InputDecoration(
               border: UnderlineInputBorder(),
               floatingLabelBehavior: FloatingLabelBehavior.always,
               labelStyle: TextStyles.input,
             ),
+            */
             // popupTitle: Padding(
             //   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
             //   child: Text(
@@ -65,9 +66,9 @@ class DropdownSearchWidget<T> extends StatelessWidget {
             //     style: TextStyles.dialogTitle,
             //   ),
             // ),
-            emptyBuilder: (_, __) => Center(
+            /*emptyBuilder: (_, __) => Center(
               child: Material(child: Text('Nenhum resultado para a busca')),
-            ),
+            ),*/
           ),
         ],
       ),

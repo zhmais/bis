@@ -94,13 +94,12 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: true,
+      onPopInvoked: (did) async {
         if (controller.canEdit) {
           await controller.cancel(context);
         }
-
-        return true;
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
@@ -339,7 +338,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                 floatingLabelBehavior:
                                     FloatingLabelBehavior.always,
                                 errorStyle: TextStyle(
-                                    color: Theme.of(context).errorColor),
+                                    color: Theme.of(context).colorScheme.error),
                               ),
                               validator: (_) =>
                                   controller.estateValidator(controller.estate),
@@ -362,7 +361,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                 floatingLabelBehavior:
                                     FloatingLabelBehavior.always,
                                 errorStyle: TextStyle(
-                                    color: Theme.of(context).errorColor),
+                                    color: Theme.of(context).colorScheme.error),
                               ),
                               validator: (_) =>
                                   controller.cityValidator(controller.city),

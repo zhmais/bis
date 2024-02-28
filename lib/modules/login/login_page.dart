@@ -114,7 +114,7 @@ class _LoginPageState extends State<LoginPage> {
                               },
                               child: Text('Entrar'),
                               style: ElevatedButton.styleFrom(
-                                primary: AppColors.caribbeanGreen,
+                                backgroundColor: AppColors.caribbeanGreen,
                                 textStyle: TextStyles.buttonBackgroundLarge,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                                 padding: EdgeInsets.symmetric(

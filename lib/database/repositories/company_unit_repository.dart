@@ -61,9 +61,9 @@ class CompanyUnitRepository {
 
       for (final u in companyUnits) {
         batch.execute(
-            'INSERT OR REPLACE INTO $table (id, socialName, fantasyName, document) '
-            'VALUES ((SELECT id FROM $table WHERE id = ?), ?, ?, ?);',
-            [u.id, u.socialName, u.fantasyName, u.document]);
+            'INSERT OR REPLACE INTO $table (id, socialName, fantasyName, document, city, uf) '
+            'VALUES ((SELECT id FROM $table WHERE id = ?), ?, ?, ?, ?, ?);',
+            [u.id, u.socialName, u.fantasyName, u.document, u.city, u.uf]);
       }
       await batch.commit(noResult: true);
     });

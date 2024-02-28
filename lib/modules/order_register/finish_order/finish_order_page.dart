@@ -57,10 +57,10 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
 
   @override
   Widget build(BuildContext context) {
-    return new WillPopScope(
-      onWillPop: () async {
-        await controller.onWillPop();
-        return true;
+    return new PopScope(
+      canPop: true,
+      onPopInvoked: (did) async {
+        await controller.onWillPop();       
       },
       child: Scaffold(
         backgroundColor: AppColors.background,

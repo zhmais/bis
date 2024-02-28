@@ -33,13 +33,12 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: true,
+      onPopInvoked: (did) async {
         if (controller.canEdit) {
           await controller.cancel(context);
         }
-
-        return true;
       },
       child: Scaffold(
         appBar: AppBarWidget(
@@ -49,7 +48,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
           actions: [
             //Copy
             Visibility(
-              visible: !controller.canEdit,
+              visible: !controller.canEdit || widget.arguments.order.type == 'O',
               child: IconButton(
                 icon: Icon(
                   Icons.copy_sharp,

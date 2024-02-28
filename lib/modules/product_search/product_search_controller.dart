@@ -37,6 +37,7 @@ class ProductSearchController {
       priceListId: arguments['priceListId']!,
       grupoDescParc: arguments['grupoDescParc']!,
       productId: query,
+      barCode: query,
       productName: query,
       brandName: brand?.name ?? '',
       familyName: family?.name ?? '',
@@ -78,6 +79,7 @@ class ProductSearchController {
     final arguments = {
       'orderId': this.arguments['orderId'],
       'productId': selection.productId,
+      'barCode': selection.barCode,
       'name': selection.name,
       'stock': selection.stock,
       'tagPrice': selection.tagPrice,

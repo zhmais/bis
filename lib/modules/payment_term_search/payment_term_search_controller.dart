@@ -137,6 +137,7 @@ class PaymentTermSearchController {
         OrderItem orderItem = OrderItem(
           orderId: order.id!,
           productId: product.productId,
+          barCode: product.barCode,
           productName: product.name,
           brandName: product.brandName,
           familyName: product.familyName,
