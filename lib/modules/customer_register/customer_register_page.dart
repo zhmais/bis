@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bis/modules/customer_register/customer_register_controller.dart';
+import 'package:bis/modules/customer_search/customer_search_arguments.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
@@ -99,6 +100,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
       onPopInvoked: (did) async {
         if (controller.canEdit) {
           await controller.cancel(context);
+        }
+        else{
+          Navigator.pushNamedAndRemoveUntil(context, '/search_customer', ModalRoute.withName('/home'), arguments: CustomerSearchArguments(onSelectPushToRoute: '/customer_register'));
         }
       },
       child: Scaffold(
