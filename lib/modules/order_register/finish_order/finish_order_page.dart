@@ -58,7 +58,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
   @override
   Widget build(BuildContext context) {
     return new PopScope(
-      canPop: true,
+      canPop: false,
       onPopInvoked: (did) async {
         await controller.onWillPop();       
       },

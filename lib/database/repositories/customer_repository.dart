@@ -34,9 +34,10 @@ class CustomerRepository {
     String? fantasyName,
     String? uf,
     String? cityName,
+    String? document,
   }) async {
     final db = await DBProvider.instance.database;
-    final queryResult = await db.query(tableName, where: '(customerId = ? OR socialName LIKE ? OR fantasyName LIKE ?) AND (uf LIKE ? AND cityName LIKE ?)', whereArgs: [customerId ?? '', '%${socialName ?? ''}%', '%${fantasyName ?? ''}%', '${uf ?? ''}%', '${cityName ?? ''}%'], orderBy: 'fantasyName');
+    final queryResult = await db.query(tableName, where: '(customerId = ? OR socialName LIKE ? OR fantasyName LIKE ? OR document LIKE ?) AND (uf LIKE ? AND cityName LIKE ?)', whereArgs: [customerId ?? '', '%${socialName ?? ''}%', '%${fantasyName ?? ''}%', '%${document ?? ''}%', '${uf ?? ''}%', '${cityName ?? ''}%'], orderBy: 'fantasyName');
 
     return queryResult.isNotEmpty ? queryResult.map((e) => Customer.fromMap(e)).toList() : [];
   }

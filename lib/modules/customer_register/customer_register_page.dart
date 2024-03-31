@@ -95,7 +95,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: true,
+      canPop: false,
       onPopInvoked: (did) async {
         if (controller.canEdit) {
           await controller.cancel(context);

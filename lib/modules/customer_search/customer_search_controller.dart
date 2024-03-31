@@ -28,6 +28,7 @@ class CustomerSearchController {
       cityName: city?.name,
       socialName: query,
       fantasyName: query,
+      document: query != null ? query.replaceAll('.', '').replaceAll('/', '').replaceAll('-', '') : '',
     );
     _streamController.sink.add(result);
   }
