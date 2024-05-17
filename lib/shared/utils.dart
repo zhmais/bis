@@ -21,13 +21,12 @@ class Utils {
     ).format(value);
   }
 
-  static String currencyFormatFourDigit(dynamic value,
-      {bool showSymbol = true}) {
+  static String currencyFormatFourDigit(dynamic value, {bool showSymbol = true, int decimalDigits = 4}) {
     return NumberFormat.currency(
       locale: 'pt_BR',
       name: '',
       symbol: showSymbol ? 'R\$' : '',
-      decimalDigits: 4,
+      decimalDigits: decimalDigits,
     ).format(value);
   }
 

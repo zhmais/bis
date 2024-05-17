@@ -183,7 +183,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           controller: controller.tagPriceController,
                           focusNode: precoTabelaFocusNode,
                           labelText: 'Preço de Tabela',
-                          decimals: 4,
+                          decimals: Settings.instance.currencyDecimals,
                           enabled: false,
                           prefixText: 'R\$',
                         ),
@@ -195,7 +195,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           focusNode: precoVendaFocusNode,
                           enabled: controller.isDiscountAllowed,
                           labelText: 'Preço de Venda',
-                          decimals: 4,
+                          decimals: Settings.instance.currencyDecimals,
                           prefixText: 'R\$',
                           validator: (value) => controller.salePriceValidator(value),
                           onFieldSubmitted: (value) {
@@ -233,7 +233,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           enabled: controller.isDiscountAllowed,
                           focusNode: descontoFocusNode,
                           labelText: 'Desconto (R\$)',
-                          decimals: 2,
+                          decimals: Settings.instance.currencyDecimals,
                           validator: (value) => controller.discountValueValidator(value),
                           onFieldSubmitted: (value) {
                             setState(() {
@@ -296,7 +296,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                             child: InkWell(
                               onTap: () => Navigator.pushNamed(context, '/product_photo', arguments: controller.urlImage1),
                               child: Image.network(controller.urlImage1, errorBuilder: (context, exception, stackTrace) {
-                                  return Text('Erro ao carregar imagem');
+                                  return Text('Imagem não encontrada');
                               },),
                             ),
                           ),

@@ -46,6 +46,7 @@ class OrderItemController {
 
   late double? _minimumPrice;
   double get minimumPrice => _minimumPrice!;
+  set minimumPrice(double value) => _minimumPrice = value;
 
   late double? _discountValue;
   double get discountValue => _discountValue!;
@@ -88,14 +89,15 @@ class OrderItemController {
     _quantity = arguments['quantity'] as double? ?? 0.0;
     _salePrice = arguments['salePrice'] as double? ?? tagPrice;
     _discountPercentage = arguments['discountPercentage'] as double? ?? 0;
-    _maximumDiscountPercentage = arguments['maximumDiscountPercentage'] as double? ?? 10;
-    _minimumPrice = arguments['minimumPrice'] as double? ?? 7.35;
+    _maximumDiscountPercentage = arguments['maximumDiscountPercentage'] as double? ?? 0;
+    //_minimumPrice = arguments['minimumPrice'] as double? ?? tagPrice;
     _discountValue = arguments['discountValue'] as double? ?? 0;
     _totalOrder = arguments['totalOrder'] as double? ?? 0.0;
     _orderDiscountPercentage = arguments['orderDiscountPercentage'] as double? ?? 0.0;
     _totalItemOrigin = arguments['totalItemOrigin'] as double? ?? 0.0;
     _urlImage1 = arguments['urlImage1'] ?? '';
 
+    //Aplica desconto cond pagto
     if (applyPaymentTermDiscount) {
       double paymentTermDiscount = arguments['paymentTermDiscount'];
       if (paymentTermDiscount != 0) {
@@ -105,12 +107,18 @@ class OrderItemController {
       }
     }
 
+    //Aplica preço minimo correto
+    minimumPrice = salePrice;
+    if (maximumDiscountPercentage > 0){
+      minimumPrice = minimumPrice - (minimumPrice * maximumDiscountPercentage / 100).roundDecimal(Settings.instance.currencyDecimals);
+    }
+
     stockController = NumericTextEditingController(text: Utils.decimalFormat(this.stock, decimals: Settings.instance.quantityDecimals));
     quantityController = NumericTextEditingController(text: Utils.decimalFormat(this.quantity, decimals: Settings.instance.quantityDecimals));
-    tagPriceController = NumericTextEditingController(text: Utils.currencyFormatFourDigit(this.tagPrice, showSymbol: false));
-    salePriceController = NumericTextEditingController(text: Utils.currencyFormatFourDigit(this.salePrice, showSymbol: false));
+    tagPriceController = NumericTextEditingController(text: Utils.currencyFormatFourDigit(this.tagPrice, showSymbol: false, decimalDigits: Settings.instance.currencyDecimals));
+    salePriceController = NumericTextEditingController(text: Utils.currencyFormatFourDigit(this.salePrice, showSymbol: false, decimalDigits: Settings.instance.currencyDecimals));
     discountPercentageController = NumericTextEditingController(text: Utils.currencyFormatTwoDigit(this.discountPercentage, showSymbol: false));
-    discountValueController = NumericTextEditingController(text: Utils.currencyFormatFourDigit(this.discountValue, showSymbol: false));
+    discountValueController = NumericTextEditingController(text: Utils.currencyFormatFourDigit(this.discountValue, showSymbol: false, decimalDigits: Settings.instance.currencyDecimals));
   }
 
   String? quantityValidator(String? value) {
@@ -197,9 +205,9 @@ class OrderItemController {
 
   void updateValues() {
     quantityController.text = Utils.decimalFormat(quantity, decimals: Settings.instance.quantityDecimals);
-    salePriceController.text = Utils.currencyFormatFourDigit(salePrice, showSymbol: false);
+    salePriceController.text = Utils.currencyFormatFourDigit(salePrice, showSymbol: false, decimalDigits: Settings.instance.currencyDecimals);
     discountPercentageController.text = Utils.currencyFormatTwoDigit(discountPercentage, showSymbol: false);
-    discountValueController.text = Utils.currencyFormatFourDigit(discountValue, showSymbol: false);
+    discountValueController.text = Utils.currencyFormatFourDigit(discountValue, showSymbol: false, decimalDigits: Settings.instance.currencyDecimals);
     updateTotal();
   }
 
