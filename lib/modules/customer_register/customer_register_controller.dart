@@ -401,7 +401,7 @@ class CustomerRegisterController {
   }
 
   //Get customer API
-  Future<void> getCustomer(String value) async {
+  Future<void> getCustomer(String value) async {    
     value = UtilBrasilFields.removeCaracteres(value.toString());
 
     if (value.length < 14 || lastCpfCnpj == value) {
@@ -458,7 +458,7 @@ class CustomerRegisterController {
   }
 
   //GET CEP Api
-  Future<void> getCEP(String value) async {
+  Future<void> getCEP(String value) async {  
     value = UtilBrasilFields.removeCaracteres(value.toString());
     GetCEPResponse response = await NetworkApi.instance.getCEP(value);
 

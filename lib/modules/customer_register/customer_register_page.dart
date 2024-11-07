@@ -240,10 +240,10 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               FilteringTextInputFormatter.digitsOnly,
                               CepInputFormatter()
                             ],
-                            validator: (value) =>
-                                controller.zipCodeValidator(value),
-                            onFieldSubmitted: (value) =>
-                                controller.getCEP(value),
+                            validator: (value) => controller.zipCodeValidator(value),
+                            onFieldSubmitted: (value) async{ 
+                              controller.getCEP(value);
+                            }
                           ),
                           TextFormField(
                             controller: controller.addressController,
