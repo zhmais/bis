@@ -5,6 +5,7 @@ import 'package:bis/apis/network/methods/get_cep.dart';
 import 'package:bis/apis/network/methods/get_customer.dart';
 import 'package:bis/apis/network/nework_api.dart';
 import 'package:bis/database/repositories/city_repository.dart';
+import 'package:bis/database/repositories/customer_price_list_repository.dart';
 import 'package:bis/database/repositories/customer_repository.dart';
 import 'package:bis/database/repositories/estate_repository.dart';
 import 'package:bis/database/repositories/group_repository.dart';
@@ -65,6 +66,7 @@ class CustomerRegisterController {
 
   bool addressNoNumber = false;
   bool canEdit = true;
+  String? lastCpfCnpj;
 
   Future<bool> init(Customer? customer) async {
     estates = await EstateRepository.instance.all();
@@ -200,7 +202,8 @@ class CustomerRegisterController {
     addressNoNumber = noNumber;
     if (noNumber) {
       addressNumberController.text = 'SN';
-    } else {
+    } 
+    else {
       if (addressNumberController.text == 'SN') {
         addressNumberController.text = '';
       }
@@ -338,16 +341,28 @@ class CustomerRegisterController {
       }
 
       await AlertDialogWidget.show(context: context, title: '📋 Cadastro de cliente', message: 'Cliente salvo com sucesso\n\nCódigo: ${response.id}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+      Navigator.pop(context);
+
+      //Atualiza lista de preços
+      await FutureProgressDialogWidget.show(context, _updateCustomers(), message: 'Etapa: 1/2\nAtualizado clientes...');
+      await FutureProgressDialogWidget.show(context, _updateCustomerPriceLists(), message: 'Etapa: 2/2\nAtualizado tabelas de preços clientes...');      
     } else {
       await AlertDialogWidget.show(context: context, title: '🚫 Oops', message: '${response.message}.\n${response.details}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
     }
+  }
 
-    if (response.status) Navigator.pop(context);
+  _updateCustomers() async{
+    final customers = await AppApi.instance.getCustomers();
+    await CustomerRepository.instance.batchUpdateData(customers);
+  }
+  
+  _updateCustomerPriceLists() async{
+    final customerPriceList = await AppApi.instance.getCustomerPriceList();
+    await CustomerPriceListRepository.instance.batchUpdateData(customerPriceList.items);
   }
 
   Future<void> updateCustomer(BuildContext context, Customer customer) async {
-    await CustomerRepository.instance.update(customer);
-    //chamada na api para atualizar cadastro do cliente
+    await CustomerRepository.instance.update(customer);    
     Navigator.pop(context);
   }
 
@@ -389,9 +404,10 @@ class CustomerRegisterController {
   Future<void> getCustomer(String value) async {
     value = UtilBrasilFields.removeCaracteres(value.toString());
 
-    if (value.length < 14) {
+    if (value.length < 14 || lastCpfCnpj == value) {
       return;
     }
+    lastCpfCnpj = value;
 
     GetCustomerResponse response = await NetworkApi.instance.getCustomer(UtilBrasilFields.removeCaracteres(value));
 
@@ -422,10 +438,11 @@ class CustomerRegisterController {
       addressController.text = data.logradouro!;
 
       //Número
-      addressNumberController.text = data.numero!;
-      if (addressNumberController.text != '') {
+      addressNumberController.text = data.numero!;            
+      if (addressNumberController.text != '' && addressNumberController.text != 'SN') {
         toggleAddressNoNumber(false);
-      } else {
+      }
+      else {
         toggleAddressNoNumber(true);
       }
 

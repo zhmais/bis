@@ -167,9 +167,14 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               CpfOuCnpjFormatter()
                             ],
                             validator: (value) =>
-                                controller.documentValidator(value),
-                            onFieldSubmitted: (value) =>
-                                controller.getCustomer(value),
+                                controller.documentValidator(value),                            
+                            onFieldSubmitted: (value) async {
+                              await controller.getCustomer(value);
+                              if (controller.addressNumberController.text == 'SN'){
+                                controller.addressNoNumber = true;
+                              }
+                              setState(() {});
+                            }
                           ),
                           TextFormField(
                             controller: controller.estateRegistrationController,
