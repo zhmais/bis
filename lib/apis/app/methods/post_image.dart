@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'package:universal_io/io.dart';
 import 'dart:typed_data';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';

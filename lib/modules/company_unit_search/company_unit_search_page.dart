@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/company_unit_search/company_unit_search_arguments.dart';
 import 'package:bis/modules/company_unit_search/company_unit_search_controller.dart';
@@ -80,7 +80,7 @@ class _CompanyUnitSearchPageState extends State<CompanyUnitSearchPage> {
                         );
                 } else {
                   return Center(
-                    child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
+                    child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                   );
                 }
               },

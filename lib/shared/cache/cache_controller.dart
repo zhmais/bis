@@ -21,7 +21,7 @@ import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:wakelock/wakelock.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 class CacheController {
   final String _estatesLastUpdatedAtKey = 'states_last_updated_at';
@@ -71,7 +71,7 @@ class CacheController {
 
     final timeStarted = DateTime.now();
 
-    await Wakelock.enable();
+    await WakelockPlus.enable();
 
     await FutureProgressDialogWidget.show(context, _updateStates(), message: 'Etapa: 1/14\nAtualizado estados...');
     await FutureProgressDialogWidget.show(context, _updateCities(), message: 'Etapa: 2/14\nAtualizado cidades...');
@@ -87,7 +87,7 @@ class CacheController {
     await FutureProgressDialogWidget.show(context, _updateProductBrands(), message: 'Etapa: 12/14\nAtualizado marcas de produto...');
     await FutureProgressDialogWidget.show(context, _updateProducts(), message: 'Etapa: 13/14\nAtualizado produtos...');
     await FutureProgressDialogWidget.show(context, _updateProductStock(), message: 'Etapa: 14/14\nAtualizado estoque...');
-    await Wakelock.disable();
+    await WakelockPlus.disable();
 
     final timeFinished = DateTime.now();
     final difference = timeFinished.difference(timeStarted);

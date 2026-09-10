@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/login/login_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
@@ -8,7 +8,7 @@ import 'package:bis/shared/widgets/input_text/input_text.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:package_info/package_info.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({Key? key}) : super(key: key);
@@ -166,7 +166,7 @@ class _LoginPageState extends State<LoginPage> {
                                   ],
                                 );
                               } else {
-                                return Platform.isIOS ? CupertinoActivityIndicator(radius: 16) : CircularProgressIndicator();
+                                return isIOS ? CupertinoActivityIndicator(radius: 16) : CircularProgressIndicator();
                               }
                             }))
                   ],

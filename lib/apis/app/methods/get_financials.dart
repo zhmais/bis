@@ -1,23 +1,47 @@
 import 'dart:convert';
 
 import 'package:bis/apis/app/app_api.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 
 class GetFinancials {
-  static Future<GetFinancialResponse> execute(AppApi api, int? companyUnitId, int? customerId, DateTime? initDate, DateTime? finalDate) async {
-    final url = '${api.host}${api.port}/bis_painel/api/titulos?id_rep=${api.representativeId}' + (companyUnitId == null ? '' : '&unidade=$companyUnitId') + (customerId == null ? '' : '&id_cliente=$customerId') + (initDate == null ? '' : '&dt_inicial=${DateFormat('dd-MM-yyyy').format(initDate)}') + (finalDate == null ? '' : '&dt_final=${DateFormat('dd-MM-yyyy').format(finalDate)}');
+  static Future<GetFinancialResponse> execute(
+    AppApi api,
+    int? companyUnitId,
+    int? customerId,
+    DateTime? initDate,
+    DateTime? finalDate, {
+    int? representativeId,
+  }) async {
+    final params = <String, String>{};
+    final idRep = representativeId ?? api.representativeId;
+    if (idRep != 0) {
+      params['id_rep'] = '$idRep';
+    }
+    if (companyUnitId != null) {
+      params['unidade'] = '$companyUnitId';
+    }
+    if (customerId != null) {
+      params['id_cliente'] = '$customerId';
+    }
+    if (initDate != null) {
+      params['dt_inicial'] = DateFormat('dd-MM-yyyy').format(initDate);
+    }
+    if (finalDate != null) {
+      params['dt_final'] = DateFormat('dd-MM-yyyy').format(finalDate);
+    }
 
-    final uri = Uri.parse(url);
+    final uri = Uri.parse('${api.host}${api.port}/bis_painel/api/titulos').replace(queryParameters: params);
+    debugPrint('GET titulos $uri');
 
     try {
-      final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {
-            throw e;
-          });
-
+      final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout);
+      debugPrint('GET titulos status=${response.statusCode} bytes=${response.bodyBytes.length}');
       return GetFinancialResponse.parse(response);
     } catch (e) {
+      debugPrint('GET titulos erro: $e');
       return GetFinancialResponse(statusCode: null, message: 'Erro ao consultar: $e', orders: []);
     }
   }
@@ -31,8 +55,46 @@ class GetFinancialResponse {
   GetFinancialResponse({required this.statusCode, required this.message, required this.orders});
 
   factory GetFinancialResponse.parse(Response response) {
-    return GetFinancialResponse(statusCode: response.statusCode, message: response.statusCode == 200 ? null : response.body, orders: (jsonDecode(response.body) as List<dynamic>).map((e) => FinancialResponse.fromJson(e)).toList());
+    if (response.statusCode != 200) {
+      return GetFinancialResponse(statusCode: response.statusCode, message: _decodeApiMessage(response.body), orders: []);
+    }
+
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is String) {
+        return GetFinancialResponse(statusCode: response.statusCode, message: decoded, orders: []);
+      }
+      final rawList = _extractList(decoded);
+      final orders = <FinancialResponse>[];
+      for (final item in rawList) {
+        try {
+          orders.add(FinancialResponse.fromJson(item));
+        } catch (e) {
+          debugPrint('Titulo ignorado na leitura do financeiro: $e');
+        }
+      }
+      return GetFinancialResponse(statusCode: 200, message: null, orders: orders);
+    } catch (e) {
+      return GetFinancialResponse(statusCode: response.statusCode, message: 'Erro ao ler titulos: $e', orders: []);
+    }
   }
+}
+
+List<dynamic> _extractList(dynamic decoded) {
+  if (decoded is List) return decoded;
+  if (decoded is Map) {
+    if (decoded.containsKey('id_cliente') || decoded.containsKey('vr_titulo') || decoded.containsKey('dt_vencto') || decoded.containsKey('saldo_devedor')) {
+      return [decoded];
+    }
+    for (final key in const ['data', 'titulos', 'dados', 'items', 'item', 'result', 'results', 'records', 'conteudo', 'retorno']) {
+      final value = decoded[key];
+      if (value is List) return value;
+      if (value is Map) return _extractList(value);
+    }
+    final nestedMaps = decoded.values.whereType<Map>().toList();
+    if (nestedMaps.isNotEmpty) return nestedMaps;
+  }
+  return const [];
 }
 
 class FinancialResponse {
@@ -78,26 +140,79 @@ class FinancialResponse {
   });
 
   factory FinancialResponse.fromJson(dynamic json) {
+    final map = json is Map<String, dynamic> ? json : Map<String, dynamic>.from(json as Map);
     return FinancialResponse(
-      companyUnitId: json['id_empresa'] == null ? null : int.parse(json['id_empresa']),
-      companyUnitName: json['razao_social_empresa'] == null ? null : json['razao_social_empresa'],
-      companyUnitSocialName: json['nome_fantasia_empresa'] == null ? null : json['nome_fantasia_empresa'],
-      customerId: json['id_cliente'] == null ? null : int.parse(json['id_cliente']),
-      partnerName: json['nome_cliente'] as String?,
-      representativeId: json['id_rep_titulo'] == null ? null : int.parse(json['id_rep_titulo']),
-      representativeName: json['nome_rep_ritulo'] as String?,
-      orderId: json['num_pedido'] == null ? null : int.parse(json['num_pedido']),
-      issueDate: json['dt_emissao'] != null ? DateTime.tryParse(json['dt_emissao']) : null,
-      dueDate: json['dt_vencto'] != null ? DateTime.tryParse(json['dt_vencto']) : null,
-      paymentDate: json['dt_pagto'] != null ? DateTime.tryParse(json['dt_pagto']) : null,
-      delay: json['dias_atraso'] == null ? null : int.parse(json['dias_atraso']),
-      bankOrder: json['cod_banco'] == null ? null : int.parse(json['cod_banco']),
-      portion: json['parcela'] == null ? null : int.parse(json['parcela']),
-      numBankOrder: json['num_boleto'] as String?,
-      orderValue: json['vr_titulo'] == null ? null : double.parse(json['vr_titulo']),
-      debtorValue: json['saldo_devedor'] == null ? null : double.parse(json['saldo_devedor']),
-      digitableLine: json['linha_digitavel'] as String?,
-      note: json['observacao'] as String?,
+      companyUnitId: _asInt(map['id_empresa']),
+      companyUnitName: _asString(map['razao_social_empresa']),
+      companyUnitSocialName: _asString(map['nome_fantasia_empresa']),
+      customerId: _asInt(map['id_cliente']),
+      partnerName: _asString(map['nome_cliente']),
+      representativeId: _asInt(map['id_rep_titulo']),
+      representativeName: _asString(map['nome_rep_ritulo'] ?? map['nome_rep_titulo']),
+      orderId: _asInt(map['num_pedido']),
+      issueDate: _asDate(map['dt_emissao']),
+      dueDate: _asDate(map['dt_vencto']),
+      paymentDate: _asDate(map['dt_pagto']),
+      delay: _asInt(map['dias_atraso']),
+      bankOrder: _asInt(map['cod_banco']),
+      portion: _asInt(map['parcela']),
+      numBankOrder: _asString(map['num_boleto']),
+      orderValue: _asDouble(map['vr_titulo']),
+      debtorValue: _asDouble(map['saldo_devedor']),
+      digitableLine: _asString(map['linha_digitavel']),
+      note: _asString(map['observacao']),
     );
   }
+}
+
+int? _asInt(dynamic value) {
+  if (value == null || value == '') return null;
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return int.tryParse(value.toString().trim());
+}
+
+double? _asDouble(dynamic value) {
+  if (value == null || value == '') return null;
+  if (value is double) return value;
+  if (value is num) return value.toDouble();
+  var text = value.toString().trim();
+  if (text.contains(',') && text.contains('.')) {
+    text = text.replaceAll('.', '').replaceAll(',', '.');
+  } else if (text.contains(',')) {
+    text = text.replaceAll(',', '.');
+  }
+  return double.tryParse(text);
+}
+
+String? _asString(dynamic value) {
+  if (value == null) return null;
+  final text = value.toString().trim();
+  return text.isEmpty || text.toLowerCase() == 'null' ? null : text;
+}
+
+DateTime? _asDate(dynamic value) {
+  if (value == null || value == '') return null;
+  if (value is DateTime) return value;
+  final text = value.toString().trim();
+  final iso = DateTime.tryParse(text);
+  if (iso != null) return iso;
+  for (final pattern in ['dd-MM-yyyy', 'dd/MM/yyyy', 'yyyy-MM-dd', 'dd-MM-yyyy HH:mm:ss', 'dd/MM/yyyy HH:mm:ss']) {
+    try {
+      return DateFormat(pattern).parse(text);
+    } catch (_) {}
+  }
+  return null;
+}
+
+String _decodeApiMessage(String body) {
+  try {
+    final decoded = jsonDecode(body);
+    if (decoded is String) return decoded;
+    if (decoded is Map) {
+      final message = decoded['message'] ?? decoded['erro'] ?? decoded['error'] ?? decoded['msg'];
+      if (message != null) return message.toString();
+    }
+  } catch (_) {}
+  return body;
 }

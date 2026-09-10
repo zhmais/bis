@@ -18,8 +18,8 @@ class SettingsController {
     if (settings == null) {
       await showSettingsInfoDialog(context);
       settings = AppSettings();
-      hostController.text = 'http://natuflores.ddns.com.br';
-      portController.text = '8082';
+      hostController.text = 'http://100.91.124.63';
+      portController.text = '8000';
     } else {
       hostController.text = settings?.host ?? '';
       portController.text = settings?.port ?? '';

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:flutter/cupertino.dart';
@@ -15,7 +15,7 @@ class AlertDialogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Platform.isIOS ? buildIOSDialog(context) : buildMaterialDialog(context);
+    return isIOS ? buildIOSDialog(context) : buildMaterialDialog(context);
   }
 
   AlertDialog buildMaterialDialog(BuildContext context) {
@@ -56,6 +56,6 @@ class AlertDialogWidget extends StatelessWidget {
               negativeAction: negativeAction,
             ),
         barrierDismissible: false,
-        barrierColor: Platform.isIOS ? Color(0x13000000) : Colors.black54);
+        barrierColor: isIOS ? Color(0x13000000) : Colors.black54);
   }
 }

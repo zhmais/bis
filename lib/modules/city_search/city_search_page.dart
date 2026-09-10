@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/city_search/city_search_controller.dart';
 import 'package:bis/shared/models/city.dart';
@@ -77,7 +77,7 @@ class _CitySearchPageState extends State<CitySearchPage> {
                         );
                 } else {
                   return Center(
-                    child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
+                    child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                   );
                 }
               },

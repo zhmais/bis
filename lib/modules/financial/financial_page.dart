@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/apis/app/methods/get_financials.dart';
 import 'package:bis/modules/financial/financial_arguments.dart';
@@ -28,8 +28,10 @@ class _FinancialsPageState extends State<FinancialsPage> {
 
   @override
   void initState() {
-    controller.init(widget.arguments);
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) controller.init(widget.arguments);
+    });
   }
 
   @override
@@ -221,10 +223,21 @@ class _FinancialsPageState extends State<FinancialsPage> {
                       ],
                     );
                   } else {
-                    return Center(child: Text('Nenhum título encontrado', style: TextStyles.emptyListText));
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          controller.lastError == null || controller.lastError!.isEmpty
+                              ? 'Nenhum título encontrado'
+                              : 'Nenhum título encontrado\n${controller.lastError}',
+                          textAlign: TextAlign.center,
+                          style: TextStyles.emptyListText,
+                        ),
+                      ),
+                    );
                   }
                 } else {
-                  return Center(child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
+                  return Center(child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
                 }
               },
             ),

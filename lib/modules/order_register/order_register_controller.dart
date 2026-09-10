@@ -71,6 +71,37 @@ class OrderRegisterController {
 
   bool get applyPaymentTermDiscount => Settings.instance.paymentTermDiscountType == 'C';
 
+  String get customerLabel {
+    final fromCustomer = _customer?.displayName.trim() ?? '';
+    if (fromCustomer.isNotEmpty) {
+      return '${order.customerId} - $fromCustomer';
+    }
+    final stored = (order.customerFantasyName).trim();
+    return '${order.customerId} - $stored';
+  }
+
+  String get companyUnitLabel =>
+      '${order.companyUnitId} - ${order.companyUnitName ?? ''}';
+
+  String get priceListLabel =>
+      '${order.priceListCode ?? _priceList?.code ?? ''} - ${order.priceListName ?? _priceList?.name ?? ''}';
+
+  String get representativeLabel =>
+      '${_representative?.idRep ?? order.representativeId} - ${_representative?.name ?? ''}';
+
+  String get paymentTermLabel =>
+      '${order.paymentTermId} - ${order.paymentTermName}';
+
+  String get noteLabel {
+    final n = (order.note ?? '').trim();
+    return n.isEmpty ? '-' : n;
+  }
+
+  String get noteInvoiceLabel {
+    final n = (order.noteInvoice ?? '').trim();
+    return n.isEmpty ? '-' : n;
+  }
+
   late double discountPercentage;
   late double totalTagPrice;
   late double totalDiscount;
@@ -92,16 +123,29 @@ class OrderRegisterController {
 
     discountPercentageController = NumericTextEditingController(text: Utils.currencyFormatTwoDigit(discountPercentage, showSymbol: false));
 
-    _discounts = await DiscountsRepository.instance.all();
-    _items = await OrderItemRepository.instance.findByOrderId(order.id!);
-    _companyUnit = await CompanyUnitRepository.instance.findById(order.companyUnitId);
-    _customer = await CustomerRepository.instance.findByCustomerId(order.customerId);
-    _orderType = OrderType.find(order.type.toString());
-    _representative = await RepresentativesRepository.instance.findById(order.representativeId);
-    _priceList = await PriceListRepository.instance.findByPriceListId(order.companyUnitId, int.parse(order.priceListCode ?? '0'));
-    _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.companyUnitId, order.paymentTermId);
-    discountPercentage = applyPaymentTermDiscount ? _paymentTerm!.discountPercentage : 0.0;
-    discountPercentageController.text = Utils.decimalFormat(discountPercentage);
+    try {
+      if (order.id != null) {
+        _order = await OrderRepository.instance.findById(order.id!) ?? _order;
+      }
+      _discounts = await DiscountsRepository.instance.all();
+      _items = await OrderItemRepository.instance.findByOrderId(order.id!);
+      _companyUnit = await CompanyUnitRepository.instance.findById(order.companyUnitId);
+      _customer = await CustomerRepository.instance.findByCustomerId(order.customerId);
+      _orderType = OrderType.find(order.type.toString());
+      _representative = await RepresentativesRepository.instance.findById(order.representativeId);
+      final priceListCode = int.tryParse(order.priceListCode ?? '0') ?? 0;
+      _priceList = await PriceListRepository.instance.findByPriceListId(order.companyUnitId, priceListCode);
+      _paymentTerm = await PaymentTermRepository.instance.findByPaymentTermId(order.companyUnitId, order.paymentTermId);
+      if (applyPaymentTermDiscount && _paymentTerm != null) {
+        discountPercentage = _paymentTerm!.discountPercentage;
+        discountPercentageController.text = Utils.decimalFormat(discountPercentage);
+      }
+    } catch (e, st) {
+      debugPrint('OrderRegister init failed: $e\n$st');
+      _items ??= [];
+      _discounts ??= [];
+      _orderType ??= OrderType.find(order.type.toString());
+    }
 
     loaded = true;
   }
@@ -356,9 +400,10 @@ class OrderRegisterController {
   }
 
   Future<void> financials(BuildContext context) async {
-    var date = new DateTime(DateTime.now().year, DateTime.now().month - 6, 1);
-    final arguments = new FinancialArguments(customer: order.customerId, dateInitial: date);
-
+    final arguments = FinancialArguments(
+      customer: order.customerId,
+      representativeId: order.representativeId,
+    );
     Navigator.pushNamed(context, '/financials', arguments: arguments);
   }
 

@@ -78,7 +78,7 @@ class PaymentTermSearchController {
       representativeId: Settings.instance.representativeId!,
       representativeOrderId: Settings.instance.representativeId!,
       customerId: customer.customerId!,
-      customerFantasyName: customer.fantasyName,
+      customerFantasyName: customer.displayName,
       userId: Settings.instance.representativeId!,
       priceListId: priceList.priceListId,
       priceListCode: priceList.code.toString(),
@@ -95,6 +95,7 @@ class PaymentTermSearchController {
       typeName: orderType.label,
       draft: true,
       synced: false,
+      dateCreated: DateTime.now(),
     );
     final orderId = await OrderRepository.instance.insert(order);
     order = order.copyWith(id: orderId);

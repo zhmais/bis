@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/order_search/order_search_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
@@ -46,7 +46,7 @@ class _OrderSearchPageState extends State<OrderSearchPage> {
           } else {
             return Container(
               child: Center(
-                child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
+                child: isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
               ),
             );
           }

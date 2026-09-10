@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/order_register/order_item/order_item_controller.dart';
 import 'package:bis/shared/settings.dart';
@@ -34,7 +34,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
 
   @override
   void initState() {
-    if (Platform.isIOS) {
+    if (isIOS) {
       estoqueFocusNode.addListener(() {
         if (estoqueFocusNode.hasFocus) {
           KeyboardOverlay.showOverlay(context);

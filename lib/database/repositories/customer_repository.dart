@@ -71,6 +71,17 @@ class CustomerRepository {
               'AND representativeId NOT IN (${customers.map((e) => '\'${e.representativeId}\'').toSet().join(', ')})');
 
       for (final c in customers) {
+        final existing = await txn.query(
+          tableName,
+          columns: ['email', 'note', 'phone'],
+          where: 'customerId = ? AND representativeId = ?',
+          whereArgs: [c.customerId, c.representativeId],
+        );
+        final previous = existing.isNotEmpty ? existing.first : const <String, Object?>{};
+        final email = _keepIfIncomingEmpty(c.email, previous['email']);
+        final note = _keepIfIncomingEmpty(c.note, previous['note']);
+        final phone = _keepIfIncomingEmpty(c.phone, previous['phone']);
+
         batch.execute(
           'INSERT OR REPLACE INTO $tableName (id, customerId, representativeId, cityId, groupId, regionId, socialName, fantasyName, document, estateRegistration, phone, email, cityName, uf, zipCode, address, addressNumber, addressComplement, neighborhood, note, priceListCode, synced, quantTitlesDelay, quantTitlesAlert, grupoDescParc, grupoCondicao) '
           'VALUES ((SELECT id FROM $tableName WHERE customerId = ? AND representativeId = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
@@ -86,8 +97,8 @@ class CustomerRepository {
             c.fantasyName,
             c.document,
             c.estateRegistration,
-            c.phone,
-            c.email,
+            phone,
+            email,
             c.cityName,
             c.uf,
             c.zipCode,
@@ -95,7 +106,7 @@ class CustomerRepository {
             c.addressNumber,
             c.addressComplement,
             c.neighborhood,
-            c.note,
+            note,
             c.priceListCode,
             true,
             c.quantTitlesDelay,
@@ -107,5 +118,12 @@ class CustomerRepository {
       }
       await batch.commit(noResult: true);
     });
+  }
+
+  String? _keepIfIncomingEmpty(String? incoming, Object? existing) {
+    final next = incoming?.trim() ?? '';
+    if (next.isNotEmpty) return next;
+    final previous = existing?.toString().trim() ?? '';
+    return previous.isEmpty ? next : previous;
   }
 }

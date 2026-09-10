@@ -23,14 +23,15 @@ class CustomerListTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${customer.customerId ?? customer.id} - ${customer.fantasyName}',
+              '${customer.customerId ?? customer.id} - ${_customerTitle(customer)}',
               style: TextStyles.listTitle,
             ),
             SizedBox(height: 2),
-            Text(
-              customer.socialName,
-              style: TextStyles.listContent,
-            ),
+            if (_shouldShowSocialName(customer))
+              Text(
+                customer.socialName,
+                style: TextStyles.listContent,
+              ),
             SizedBox(height: 2),
             Text(
               customer.document.toString().length == 14 && UtilBrasilFields.isCNPJValido(customer.document.toString()) ? UtilBrasilFields.obterCnpj(customer.document.toString()) : (customer.document.toString().length == 11 && UtilBrasilFields.isCPFValido(customer.document.toString()) ? UtilBrasilFields.obterCpf(customer.document.toString()) : (customer.document != null ? customer.document.toString() : '')),
@@ -68,5 +69,21 @@ class CustomerListTile extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _customerTitle(Customer customer) {
+    final fantasy = customer.fantasyName.trim();
+    final social = customer.socialName.trim();
+    if (fantasy.isNotEmpty && fantasy.toUpperCase() != social.toUpperCase()) {
+      return fantasy;
+    }
+    return social.isNotEmpty ? social : fantasy;
+  }
+
+  bool _shouldShowSocialName(Customer customer) {
+    final fantasy = customer.fantasyName.trim();
+    final social = customer.socialName.trim();
+    if (social.isEmpty || fantasy.isEmpty) return false;
+    return fantasy.toUpperCase() != social.toUpperCase();
   }
 }

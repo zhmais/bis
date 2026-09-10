@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/customer_search/customer_search_controller.dart';
 import 'package:bis/modules/customer_search/customer_search_arguments.dart';
@@ -140,7 +140,7 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                         )
                       : Center(child: Text('Nenhum cliente encontrado para a busca', style: TextStyles.emptyListText));
                 } else {
-                  return Center(child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
+                  return Center(child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
                 }
               },
             ),

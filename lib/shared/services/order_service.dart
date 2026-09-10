@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
 
 import 'package:bis/database/repositories/company_unit_repository.dart';
 import 'package:bis/database/repositories/customer_repository.dart';
@@ -140,7 +140,7 @@ class OrderService {
 
 Ped.Cliente.: ${order.customerOrderId}
 
-Cliente.....: ${customer.customerId} - ${customer.fantasyName}
+Cliente.....: ${customer.customerId} - ${customer.displayName}
 
 Tabela Preço: ${priceList.priceListId} - ${priceList.name}
 
@@ -306,7 +306,7 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
                     ),
                   ),
                   pw.Text(
-                    '${customer.customerId} - ${customer.fantasyName}',
+                    '${customer.customerId} - ${customer.displayName}',
                     style: pw.TextStyle(fontSize: 10),
                   ),
                 ],

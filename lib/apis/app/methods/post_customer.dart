@@ -7,19 +7,23 @@ class PostCustomer {
     final url = '${api.host}${api.port}/bis_painel/api/cliente';
     final uri = Uri.parse(url);
 
+    final headers = {
+      'Content-Type': 'application/json',
+      'token': api.token,
+    };
+
     try {
       final response = await http
-          .post(uri, headers: {'token': api.token}, body: jsonEncode(data))
-          .timeout(api.timeout)
-          .catchError((e) {
-        throw e;
-      });
+          .post(uri, headers: headers, body: jsonEncode(data))
+          .timeout(api.timeout);
 
       if (![200, 400].contains(response.statusCode)) {
         return PostCustomerResponse(
-            statusCode: response.statusCode,
-            status: false,
-            message: 'A requisição falhou');
+          statusCode: response.statusCode,
+          status: false,
+          message: 'A requisição falhou',
+          details: _extractErrorDetails(response),
+        );
       }
 
       return PostCustomerResponse.parse(
@@ -31,6 +35,28 @@ class PostCustomer {
           message: 'A requisição falhou',
           details: e.toString());
     }
+  }
+
+  static String _extractErrorDetails(http.Response response) {
+    final body = response.body.trim();
+    if (body.isEmpty) {
+      return 'HTTP ${response.statusCode}';
+    }
+
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map) {
+        final details = decoded['details'] ?? decoded['message'] ?? decoded['mensagem'];
+        if (details != null && details.toString().isNotEmpty) {
+          return '${details.toString()} (HTTP ${response.statusCode})';
+        }
+      }
+    } catch (_) {
+      // body is not JSON
+    }
+
+    final preview = body.length > 200 ? '${body.substring(0, 200)}...' : body;
+    return 'HTTP ${response.statusCode}: $preview';
   }
 }
 
@@ -51,10 +77,17 @@ class PostCustomerResponse {
   factory PostCustomerResponse.parse(int statusCode, dynamic body) {
     return PostCustomerResponse(
       statusCode: statusCode,
-      id: body['id'] == null ? null : int.tryParse(body['id']),
+      id: _parseId(body['id']),
       status: body['status'] as bool? ?? false,
       message: body['message'] as String?,
       details: body['details'] as String?,
     );
+  }
+
+  static int? _parseId(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value.toString());
   }
 }

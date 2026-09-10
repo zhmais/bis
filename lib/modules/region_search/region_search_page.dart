@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/region_search/region_search_controller.dart';
 import 'package:bis/shared/models/region.dart';
@@ -76,7 +76,7 @@ class _RegionSearchPageState extends State<RegionSearchPage> {
                         );
                 } else {
                   return Center(
-                    child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
+                    child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                   );
                 }
               },

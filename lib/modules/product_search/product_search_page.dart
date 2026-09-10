@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/product_search/product_search_controller.dart';
 import 'package:bis/shared/models/product.dart';
@@ -142,7 +142,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
                 } else {
                   return Expanded(
                     child: Center(
-                      child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
+                      child: isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
                     ),
                   );
                 }

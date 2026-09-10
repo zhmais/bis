@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/price_list_search/price_list_search_arguments.dart';
 import 'package:bis/modules/price_list_search/price_list_search_controller.dart';
@@ -83,7 +83,7 @@ class _PriceListSearchPageState extends State<PriceListSearchPage> {
               } else {
                 return Expanded(
                     child: Center(
-                        child: Platform.isIOS
+                        child: isIOS
                             ? CupertinoActivityIndicator()
                             : CircularProgressIndicator()));
               }

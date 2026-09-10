@@ -19,19 +19,13 @@ class OrderRepository {
   }
 
   Future<int> todaySales() async {
-    final db = await DBProvider.instance.database;
-    final queryResult = await db.rawQuery('select COUNT(*) as count '
-        'from \'order\' '
-        'WHERE DATE(datetime(datecreated/1000, \'unixepoch\', \'localtime\')) = date(\'now\', \'localtime\') AND TYPE = \'V\'');
-    return queryResult.isNotEmpty ? queryResult.single['count'] as int? ?? 0 : 0;
+    final orders = await all();
+    return orders.where((o) => o.isTodaySale).length;
   }
 
   Future<double> todaySalesValue() async {
-    final db = await DBProvider.instance.database;
-    final queryResult = await db.rawQuery('select SUM(total) as sum '
-        'from \'order\' '
-        'WHERE DATE(datetime(datecreated/1000, \'unixepoch\', \'localtime\')) = date(\'now\', \'localtime\') AND TYPE = \'V\'');
-    return queryResult.isNotEmpty ? queryResult.single['sum'] as double? ?? 0.0 : 0.0;
+    final orders = await all();
+    return orders.where((o) => o.isTodaySale).fold<double>(0.0, (sum, o) => sum + o.total);
   }
 
   Future<int> insert(Order order) async {

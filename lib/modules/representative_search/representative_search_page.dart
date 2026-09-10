@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 import 'package:bis/modules/representative_search/representative_search_controller.dart';
 import 'package:bis/shared/models/representatives.dart';
 import 'package:bis/shared/themes/app_icons.dart';
@@ -76,7 +76,7 @@ class _RepresentativeSearchPageState extends State<RepresentativeSearchPage> {
                         );
                 } else {
                   return Center(
-                    child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
+                    child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                   );
                 }
               },

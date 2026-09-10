@@ -26,7 +26,7 @@ class NumericTextFormField extends StatelessWidget {
       keyboardType: TextInputType.number,
       focusNode: focusNode,
       inputFormatters: [
-        CurrencyTextInputFormatter(
+        CurrencyTextInputFormatter.currency(
           locale: 'pt_BR',
           name: '',
           decimalDigits: decimals,

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/product_family_search/product_family_search_arguments.dart';
 import 'package:bis/modules/product_family_search/product_family_search_controller.dart';
@@ -81,7 +81,7 @@ class _ProductFamilySearchPageState extends State<ProductFamilySearchPage> {
                         );
                 } else {
                   return Center(
-                    child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
+                    child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                   );
                 }
               },

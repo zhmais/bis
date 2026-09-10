@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/database/repositories/order_repository.dart';
 import 'package:bis/modules/home/home_controller.dart';
@@ -243,7 +243,7 @@ class HomeHeader extends StatelessWidget {
   String get currentDay => DateFormat('dd').format(DateTime.now());
   String get currentMonth => DateFormat('MMM', 'pt-br').format(DateTime.now());
 
-  Widget get progressIndicator => Platform.isIOS
+  Widget get progressIndicator => isIOS
       ? CupertinoActivityIndicator()
       : Transform.scale(
           scale: 0.5,

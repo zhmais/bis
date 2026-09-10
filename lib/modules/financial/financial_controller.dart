@@ -23,6 +23,8 @@ class FinancialsController {
 
   CompanyUnit? companyUnit;
   Customer? customer;
+  int? customerIdFilter;
+  int? representativeIdFilter;
   DateTime? initDate;
   DateTime? finalDate;
 
@@ -38,37 +40,68 @@ class FinancialsController {
   final myVars = Settings();
 
   void init(FinancialArguments? arguments) async {
-    if (Settings.instance.isSingleCompany) {
-      companyUnit = await CompanyUnitRepository.instance.getSingle();
-      companyUnitController.text = companyUnit!.fantasyName;
-    }
-
-    //Get date now
-    DateTime now = DateTime.now();
-    String date = DateFormat('yyyy-MM-dd').format(now);
+    final now = DateTime.now();
 
     if (arguments != null) {
-      final result = await CustomerRepository.instance.findByCustomerId(arguments.customer ?? 0);
-      customer = result;
-      customerController.text = customer!.fantasyName;
+      customerIdFilter = arguments.customer;
+      representativeIdFilter = arguments.representativeId ?? Settings.instance.representativeId;
+      if (arguments.customer != null) {
+        customer = await CustomerRepository.instance.findByCustomerId(arguments.customer!);
+        final name = customer?.displayName.trim() ?? '';
+        customerController.text = name.isNotEmpty ? name : '${arguments.customer}';
+      }
+      // Do pedido: não restringe período nem unidade. Títulos só do representante do pedido.
+      initDate = null;
+      finalDate = null;
+      companyUnit = null;
+    } else {
+      if (Settings.instance.isSingleCompany) {
+        companyUnit = await CompanyUnitRepository.instance.getSingle();
+        companyUnitController.text = companyUnit?.fantasyName ?? '';
+      }
+      initDate = DateTime(now.year - 10, 1, 1);
+      initDateController.text = DateFormat('dd/MM/yyyy').format(initDate!);
+      finalDate = now;
+      finalDateController.text = DateFormat('dd/MM/yyyy').format(finalDate!);
     }
-
-    //Data final
-    finalDate = DateTime.parse(date);
-    finalDateController.text = DateFormat('dd/MM/yyyy').format(now);
 
     search();
   }
 
+  String? lastError;
+
   Future<void> search() async {
     _streamController.sink.add(null);
-    final result = await AppApi.instance.getFinancials(companyUnitId: companyUnit?.id, customerId: customer?.customerId, initDate: initDate, finalDate: finalDate);
+    lastError = null;
+    final customerId = customer?.customerId ?? customerIdFilter;
+    final representativeId = representativeIdFilter ?? Settings.instance.representativeId;
 
+    var result = await AppApi.instance.getFinancials(
+      companyUnitId: companyUnit?.id,
+      customerId: customerId,
+      initDate: initDate,
+      finalDate: finalDate,
+      representativeId: representativeId,
+    );
+
+    if (result.orders.isEmpty && customerId != null && (companyUnit != null || initDate != null || finalDate != null)) {
+      result = await AppApi.instance.getFinancials(
+        companyUnitId: null,
+        customerId: customerId,
+        initDate: null,
+        finalDate: null,
+        representativeId: representativeId,
+      );
+    }
+
+    lastError = result.message;
     _results = result.orders.length;
-    _totalGross = result.orders.fold(0, (previousValue, element) => previousValue += element.orderValue ?? 0.0);
-    _total = result.orders.fold(0, (previousValue, element) => previousValue += element.debtorValue ?? 0.0);
+    _totalGross = result.orders.fold<double>(0, (previousValue, element) => previousValue + (element.orderValue ?? 0.0));
+    _total = result.orders.fold<double>(0, (previousValue, element) => previousValue + (element.debtorValue ?? 0.0));
 
-    _streamController.sink.add(result.statusCode == 200 ? result.orders : []);
+    if (!_streamController.isClosed) {
+      _streamController.sink.add(result.orders);
+    }
   }
 
   Future<void> searchCustomer(BuildContext context) async {
@@ -76,7 +109,7 @@ class FinancialsController {
     if (result == null) return;
 
     customer = result;
-    customerController.text = customer!.fantasyName;
+    customerController.text = customer!.displayName;
     search();
   }
 

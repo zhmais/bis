@@ -184,7 +184,7 @@ class Order {
       typeName: map['typeName'],
       draft: map['draft'] == 1,
       synced: map['synced'] == 1,
-      dateCreated: map['dateCreated'] == null ? null : DateTime.fromMillisecondsSinceEpoch(map['dateCreated']),
+      dateCreated: parseDateCreated(map['dateCreated'] ?? map['datecreated']),
       photo01: map['photo01'],
       photo02: map['photo02'],
       customerOrderId: map['customerOrderId'],
@@ -196,6 +196,34 @@ class Order {
   String toJson() => json.encode(toMap());
 
   factory Order.fromJson(String source) => Order.fromMap(json.decode(source));
+
+  static DateTime? parseDateCreated(dynamic value) {
+    if (value == null) return null;
+    if (value is DateTime) return value;
+    int? n;
+    if (value is int) {
+      n = value;
+    } else if (value is num) {
+      n = value.round();
+    } else {
+      n = int.tryParse(value.toString().trim());
+    }
+    if (n == null || n == 0) return null;
+    // Valores antigos podem estar em segundos (10 dígitos) em vez de milissegundos.
+    if (n.abs() < 100000000000) {
+      n *= 1000;
+    }
+    return DateTime.fromMillisecondsSinceEpoch(n);
+  }
+
+  bool get isTodaySale {
+    final t = (type ?? '').trim().toUpperCase();
+    if (t != 'V') return false;
+    final date = dateCreated?.toLocal();
+    if (date == null) return false;
+    final now = DateTime.now();
+    return date.year == now.year && date.month == now.month && date.day == now.day;
+  }
 
   @override
   String toString() {

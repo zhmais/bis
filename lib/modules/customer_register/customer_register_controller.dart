@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/post_customer.dart';
 import 'package:bis/apis/network/methods/get_cep.dart';
@@ -68,14 +68,33 @@ class CustomerRegisterController {
   bool canEdit = true;
   String? lastCpfCnpj;
 
-  Future<bool> init(Customer? customer) async {
-    estates = await EstateRepository.instance.all();
-    groups = await GroupRepository.instance.all();
-    regions = await RegionRepository.instance.all();
+  String _safeText(dynamic value) {
+    if (value == null) return '';
+    return value.toString();
+  }
 
-    if (customer != null) {
-      _customer = customer;
-      await loadCustomer();
+  String _digitsOrEmpty(dynamic value) {
+    final raw = _safeText(value).trim();
+    if (raw.isEmpty) return '';
+    try {
+      return UtilBrasilFields.removeCaracteres(raw);
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  Future<bool> init(Customer? customer) async {
+    try {
+      estates = await EstateRepository.instance.all();
+      groups = await GroupRepository.instance.all();
+      regions = await RegionRepository.instance.all();
+
+      if (customer != null) {
+        _customer = customer;
+        await loadCustomer();
+      }
+    } catch (e, st) {
+      debugPrint('CustomerRegister init failed: $e\n$st');
     }
 
     canEdit = customer == null;
@@ -128,33 +147,33 @@ class CustomerRegisterController {
   String? cityValidator(City? value) => value == null ? 'Este campo é obrigatório' : null;
 
   Future<void> loadCustomer() async {
-    socialNameController.text = customer.socialName; //Razão social
-    fantasyNameController.text = customer.fantasyName; //Nome fantasia
-    estateRegistrationController.text = customer.estateRegistration ?? ''; //??
-    emailAddressController.text = customer.email ?? ''; //e-mail
-    addressController.text = customer.address; //Endereço
-    addressNumberController.text = customer.addressNumber ?? ''; //Número
-    complementController.text = customer.addressComplement ?? ''; //Complemento
-    neighbornhoodController.text = customer.neighborhood; //Bairro
-    noteController.text = customer.note ?? ''; //Observações
+    socialNameController.text = _safeText(customer.socialName);
+    final fantasy = _safeText(customer.fantasyName);
+    fantasyNameController.text =
+        fantasy.isNotEmpty && fantasy.toUpperCase() != socialNameController.text.toUpperCase()
+            ? fantasy
+            : '';
+    estateRegistrationController.text = _safeText(customer.estateRegistration);
+    emailAddressController.text = _safeText(customer.email);
+    addressController.text = _safeText(customer.address);
+    addressNumberController.text = _safeText(customer.addressNumber);
+    complementController.text = _safeText(customer.addressComplement);
+    neighbornhoodController.text = _safeText(customer.neighborhood);
+    noteController.text = _safeText(customer.note);
 
-    //Campos pré-cadastrados
-    //Cidade
     city = await CityRepository.instance.findById(customer.cityId);
-    cityController.text = city?.name ?? '';
+    cityController.text = city?.name ?? _safeText(customer.cityName);
 
-    //Estados
-    if (city != null) {
-      estate = estates.singleWhere((element) => element.uf == city!.uf);
-      estateController.text = estate?.name ?? '';
+    final uf = city?.uf ?? _safeText(customer.uf);
+    if (uf.isNotEmpty) {
+      estate = await EstateRepository.instance.findByUf(uf);
+      estateController.text = estate?.name ?? uf;
     }
 
-    //Cidades
     if (estate != null) {
       cities = await CityRepository.instance.findByUf(estate!.uf);
     }
 
-    //Grupos
     try {
       group = groups.singleWhere((element) => element.id == customer.groupId);
       groupController.text = group?.name ?? '';
@@ -162,7 +181,6 @@ class CustomerRegisterController {
       group = null;
     }
 
-    //Regiões
     try {
       region = regions.singleWhere((element) => element.regionId == customer.regionId);
       regionController.text = region?.name ?? '';
@@ -170,32 +188,41 @@ class CustomerRegisterController {
       region = null;
     }
 
-    //Campos marcados
-    //Número
-    if (customer.addressNumber == 'SN' || customer.addressNumber == '' || customer.addressNumber == null) {
+    if (customer.addressNumber == 'SN' ||
+        customer.addressNumber == '' ||
+        customer.addressNumber == null) {
       addressNoNumber = true;
     }
 
-    //Campos formatados
-    //Format CNPJ/CPF
-    documentController.text = customer.document != null ? UtilBrasilFields.removeCaracteres(customer.document.toString()) : '';
-    if (documentController.text.length == 14) {
-      documentController.text = UtilBrasilFields.obterCnpj(documentController.text);
-    } else if (documentController.text.length == 11) {
-      documentController.text = UtilBrasilFields.obterCpf(documentController.text);
-    }
+    documentController.text = _digitsOrEmpty(customer.document);
+    try {
+      if (documentController.text.length == 14 &&
+          UtilBrasilFields.isCNPJValido(documentController.text)) {
+        documentController.text = UtilBrasilFields.obterCnpj(documentController.text);
+      } else if (documentController.text.length == 11 &&
+          UtilBrasilFields.isCPFValido(documentController.text)) {
+        documentController.text = UtilBrasilFields.obterCpf(documentController.text);
+      }
+    } catch (_) {}
 
-    //Formata telefone
-    phoneNumberController.text = customer.phone != null ? UtilBrasilFields.removeCaracteres(customer.phone.toString()) : '';
-    if (phoneNumberController.text != '') {
-      phoneNumberController.text = UtilBrasilFields.obterTelefone(phoneNumberController.text, ddd: true, mascara: true);
-    }
+    phoneNumberController.text = _digitsOrEmpty(customer.phone);
+    try {
+      if (phoneNumberController.text.length == 10 ||
+          phoneNumberController.text.length == 11) {
+        phoneNumberController.text = UtilBrasilFields.obterTelefone(
+          phoneNumberController.text,
+          ddd: true,
+          mascara: true,
+        );
+      }
+    } catch (_) {}
 
-    //Formata CEP
-    zipCodeController.text = customer.zipCode != null ? UtilBrasilFields.removeCaracteres(customer.zipCode.toString()) : '';
-    if (zipCodeController.text != '') {
-      zipCodeController.text = UtilBrasilFields.obterCep(zipCodeController.text);
-    }
+    zipCodeController.text = _digitsOrEmpty(customer.zipCode);
+    try {
+      if (zipCodeController.text.length == 8) {
+        zipCodeController.text = UtilBrasilFields.obterCep(zipCodeController.text);
+      }
+    } catch (_) {}
   }
 
   void toggleAddressNoNumber(bool noNumber) {
@@ -341,13 +368,26 @@ class CustomerRegisterController {
       }
 
       await AlertDialogWidget.show(context: context, title: '📋 Cadastro de cliente', message: 'Cliente salvo com sucesso\n\nCódigo: ${response.id}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
-      Navigator.pop(context);
 
-      //Atualiza lista de preços
+      if (!context.mounted) return;
+
+      // Atualiza cache ainda nesta tela (evita Navigator.pop, que dispara o PopScope de "Descartar")
       await FutureProgressDialogWidget.show(context, _updateCustomers(), message: 'Etapa: 1/2\nAtualizado clientes...');
-      await FutureProgressDialogWidget.show(context, _updateCustomerPriceLists(), message: 'Etapa: 2/2\nAtualizado tabelas de preços clientes...');      
+      await FutureProgressDialogWidget.show(context, _updateCustomerPriceLists(), message: 'Etapa: 2/2\nAtualizado tabelas de preços clientes...');
+
+      if (!context.mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/search_customer',
+        ModalRoute.withName('/home'),
+        arguments: CustomerSearchArguments(onSelectPushToRoute: '/customer_register'),
+      );
     } else {
-      await AlertDialogWidget.show(context: context, title: '🚫 Oops', message: '${response.message}.\n${response.details}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+      final details = (response.details ?? '').trim();
+      final message = details.isEmpty
+          ? '${response.message ?? 'A requisição falhou'}.'
+          : '${response.message ?? 'A requisição falhou'}.\n$details';
+      await AlertDialogWidget.show(context: context, title: '🚫 Oops', message: message, positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
     }
   }
 
@@ -362,12 +402,36 @@ class CustomerRegisterController {
   }
 
   Future<void> updateCustomer(BuildContext context, Customer customer) async {
-    await CustomerRepository.instance.update(customer);    
-    Navigator.pop(context);
+    await CustomerRepository.instance.update(customer);
+    if (!context.mounted) return;
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      '/search_customer',
+      ModalRoute.withName('/home'),
+      arguments: CustomerSearchArguments(onSelectPushToRoute: '/customer_register'),
+    );
   }
 
   Future<PostCustomerResponse> createCustomerOnApi(Customer customer) async {
-    final data = {'nome': customer.socialName, 'nome_fantasia': customer.fantasyName, 'cnpj_cpf': (customer.document ?? '').replaceAll(RegExp(r'\D'), ''), 'insc_estadual': customer.estateRegistration, 'fone': (customer.phone ?? '').replaceAll(RegExp(r'\D'), ''), 'email': customer.email, 'cep': (customer.zipCode ?? '').replaceAll(RegExp(r'\D'), ''), 'logradouro': customer.address, 'numero': customer.addressNumber, 'complemento': customer.addressComplement, 'bairro': customer.neighborhood, 'id_municipio': customer.cityId, 'id_grupo': customer.groupId, 'id_regiao': customer.regionId, 'observacao': customer.note, 'id_rep': customer.representativeId};
+    final data = <String, dynamic>{
+      'nome': customer.socialName,
+      'nome_fantasia': customer.fantasyName,
+      'cnpj_cpf': (customer.document ?? '').replaceAll(RegExp(r'\D'), ''),
+      'insc_estadual': customer.estateRegistration,
+      'fone': (customer.phone ?? '').replaceAll(RegExp(r'\D'), ''),
+      'email': customer.email,
+      'cep': (customer.zipCode ?? '').replaceAll(RegExp(r'\D'), ''),
+      'logradouro': customer.address,
+      'numero': customer.addressNumber,
+      'complemento': customer.addressComplement,
+      'bairro': customer.neighborhood,
+      'id_municipio': customer.cityId,
+      'id_grupo': customer.groupId,
+      'id_regiao': customer.regionId,
+      'observacao': customer.note,
+      'id_rep': customer.representativeId,
+    };
+    data.removeWhere((_, value) => value == null);
     return await AppApi.instance.postCustomer(data);
   }
 
@@ -413,11 +477,15 @@ class CustomerRegisterController {
 
     if (response.statusCode == 200) {
       CustomerResponse? data = response.customer;
+      if (data == null) return;
       //Razão social
-      socialNameController.text = data!.nome!;
+      socialNameController.text = data.nome ?? '';
 
-      //Nome fantasia
-      fantasyNameController.text = data.fantasia!;
+      final fantasia = (data.fantasia ?? '').trim();
+      fantasyNameController.text =
+          fantasia.isNotEmpty && fantasia.toUpperCase() != socialNameController.text.toUpperCase()
+              ? fantasia
+              : '';
 
       //Telefone
       phoneNumberController.text = data.telefone != null ? UtilBrasilFields.removeCaracteres(data.telefone.toString()) : '';

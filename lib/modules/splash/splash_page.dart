@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/shared/auth/auth_controller.dart';
 import 'package:bis/shared/cache/cache_controller.dart';
@@ -28,8 +28,14 @@ class _SplashPageState extends State<SplashPage> {
     final cacheController = CacheController();
     final authController = AuthController();
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      await cacheController.updateCache(context);
-      await authController.routerStartPage(context);
+      try {
+        await cacheController.updateCache(context);
+        await authController.routerStartPage(context);
+      } catch (e, stack) {
+        debugPrint('Splash startup failed: $e\n$stack');
+        if (!mounted) return;
+        Navigator.pushReplacementNamed(context, '/settings');
+      }
     });
   }
 
@@ -76,7 +82,7 @@ class _SplashPageState extends State<SplashPage> {
             bottom: 42,
             child: DelayedDisplay(
               delay: Duration(seconds: 3),
-              child: Platform.isIOS ? SafeArea(child: CupertinoActivityIndicator(radius: 22)) : SafeArea(child: Center(child: CircularProgressIndicator())),
+              child: isIOS ? SafeArea(child: CupertinoActivityIndicator(radius: 22)) : SafeArea(child: Center(child: CircularProgressIndicator())),
             ),
           ),
           Positioned(

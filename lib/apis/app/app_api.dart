@@ -134,8 +134,21 @@ class AppApi {
   | Outros
   |--------------------------------------------------------------------------
   */
-  Future<GetFinancialResponse> getFinancials({required int? companyUnitId, required int? customerId, required DateTime? initDate, required DateTime? finalDate}) async {
-    return await GetFinancials.execute(this, companyUnitId, customerId, initDate, finalDate);
+  Future<GetFinancialResponse> getFinancials({
+    required int? companyUnitId,
+    required int? customerId,
+    required DateTime? initDate,
+    required DateTime? finalDate,
+    int? representativeId,
+  }) async {
+    return await GetFinancials.execute(
+      this,
+      companyUnitId,
+      customerId,
+      initDate,
+      finalDate,
+      representativeId: representativeId,
+    );
   }
 
   Future<GetGoalslResponse> getGoals({required DateTime? initDate, required DateTime? finalDate, required int? representative}) async {

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   mockSettings() {
     Settings.instance.updateWith(
-      host: 'http://natuflores.minhaempresa.tv',
+      host: 'http://100.91.124.63',
       port: '8082',
       representativeId: 25,
       token: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZF9yZXAiOiIyNSJ9.-fusLToYqwEW6zMU_3iMTThY3vLz6mqfws2QxKPIG3A',

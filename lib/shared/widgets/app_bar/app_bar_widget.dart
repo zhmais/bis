@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -101,7 +101,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
                                 ? Navigator.pop(context)
                                 : onBack),
                         icon: Icon(
-                          Platform.isIOS
+                          isIOS
                               ? Icons.arrow_back_ios_new
                               : Icons.arrow_back,
                           color: Colors.white,

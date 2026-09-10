@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 import 'package:flutter/material.dart';
 import 'package:future_progress_dialog/future_progress_dialog.dart';
 
@@ -28,7 +28,7 @@ class FutureProgressDialogWidget extends StatelessWidget {
           quarterTurns: rotate ? 1 : 0,
           child: FutureProgressDialogWidget(future: future, message: message)),
       barrierDismissible: false,
-      barrierColor: Platform.isIOS ? Color(0x13000000) : Colors.black54,
+      barrierColor: isIOS ? Color(0x13000000) : Colors.black54,
     );
     return result;
   }

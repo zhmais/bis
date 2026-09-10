@@ -58,8 +58,10 @@ class FinancialListTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
-                        order.delay! >= -2 && order.delay! <= 0 ? 'ALERTA' : (order.delay! >= -2 ? 'EM ATRASO' : ''),
-                        style: order.delay! >= -2 && order.delay! <= 0 ? TextStyles.listContentLargeWarning : (order.delay! >= -2 ? TextStyles.listContentLargeDanger : TextStyles.listLabelBold),
+                        (order.delay ?? 0) >= -2 && (order.delay ?? 0) <= 0 ? 'ALERTA' : ((order.delay ?? 0) >= -2 ? 'EM ATRASO' : ''),
+                        style: (order.delay ?? 0) >= -2 && (order.delay ?? 0) <= 0
+                            ? TextStyles.listContentLargeWarning
+                            : ((order.delay ?? 0) >= -2 ? TextStyles.listContentLargeDanger : TextStyles.listLabelBold),
                       ),
                     ],
                   ),
@@ -112,7 +114,7 @@ class FinancialListTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Atraso', style: TextStyles.listLabel),
-                      Text('${order.delay}', style: order.delay! >= -2 && order.delay! <= 0 ? TextStyles.listContentLargeWarning : (order.delay! >= -2 ? TextStyles.listContentLargeDanger : TextStyles.listContentLarge)),
+                      Text('${order.delay ?? 0}', style: (order.delay ?? 0) >= -2 && (order.delay ?? 0) <= 0 ? TextStyles.listContentLargeWarning : ((order.delay ?? 0) >= -2 ? TextStyles.listContentLargeDanger : TextStyles.listContentLarge)),
                     ],
                   ),
                 ),

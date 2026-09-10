@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/apis/app/methods/get_orders.dart';
 import 'package:bis/modules/sales/sales_arguments.dart';
@@ -286,7 +286,7 @@ class _SalesPageState extends State<SalesPage> {
                     return Center(child: Text('Nenhuma venda encontrada', style: TextStyles.emptyListText));
                   }
                 } else {
-                  return Center(child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
+                  return Center(child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
                 }
               },
             ),

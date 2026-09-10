@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/payment_term_search/payment_term_search_arguments.dart';
 import 'package:bis/modules/payment_term_search/payment_term_search_controller.dart';
@@ -83,7 +83,7 @@ class _PaymentTermSearchPageState extends State<PaymentTermSearchPage> {
                 } else {
                   return Expanded(
                     child: Center(
-                      child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
+                      child: isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
                     ),
                   );
                 }

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/settings/settings_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
@@ -21,7 +21,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   void initState() {
-    if (Platform.isIOS) {
+    if (isIOS) {
       portFocusNode.addListener(() {
         if (portFocusNode.hasFocus) {
           KeyboardOverlay.showOverlay(context);

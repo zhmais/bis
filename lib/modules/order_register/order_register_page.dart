@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/order_register/order_arguments.dart';
 import 'package:bis/modules/order_register/order_register_controller.dart';
@@ -24,21 +24,22 @@ class OrderRegisterPage extends StatefulWidget {
 
 class _OrderRegisterPageState extends State<OrderRegisterPage> {
   late OrderRegisterController controller;
+  late final Future<void> _initFuture;
 
   @override
   void initState() {
     controller = OrderRegisterController(widget.arguments);
+    _initFuture = controller.init();
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false,
-      onPopInvoked: (did) async {
-        if (controller.canEdit) {
-          await controller.cancel(context);
-        }
+      canPop: !controller.canEdit,
+      onPopInvoked: (didPop) async {
+        if (didPop) return;
+        await controller.cancel(context);
       },
       child: Scaffold(
         appBar: AppBarWidget(
@@ -63,7 +64,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
               visible: !controller.canEdit,
               child: IconButton(
                 icon: Icon(
-                  Platform.isIOS ? Icons.ios_share : Icons.share,
+                  isIOS ? Icons.ios_share : Icons.share,
                   color: Colors.white,
                 ),
                 onPressed: () async => await controller.share(context),
@@ -83,21 +84,30 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
             ),
 
             //Financeiro
-            Visibility(
-              visible: controller.canEdit,
-              child: IconButton(
-                icon: Icon(
-                  Icons.monetization_on_rounded,
-                  color: Colors.white,
-                ),
-                onPressed: () async => await controller.financials(context),
+            IconButton(
+              icon: Icon(
+                Icons.monetization_on_rounded,
+                color: Colors.white,
               ),
+              onPressed: () async => await controller.financials(context),
             ),
           ],
         ),
         body: FutureBuilder(
-          future: controller.init(),
+          future: _initFuture,
           builder: (_, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    'Não foi possível abrir este pedido.\n${snapshot.error}',
+                    textAlign: TextAlign.center,
+                    style: TextStyles.listContentLarge,
+                  ),
+                ),
+              );
+            }
             if (snapshot.connectionState == ConnectionState.done) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,7 +130,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                   style: TextStyles.listLabel,
                                 ),
                                 Text(
-                                  '${controller.companyUnit.id} - ${controller.companyUnit.fantasyName}',
+                                  '${controller.companyUnitLabel}',
                                   style: TextStyles.listContentLarge,
                                 ),
                                 SizedBox(
@@ -140,7 +150,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                   style: TextStyles.listLabel,
                                 ),
                                 Text(
-                                  '${controller.customer.customerId} - ${controller.customer.fantasyName}',
+                                  '${controller.customerLabel}',
                                   style: TextStyles.listContentLarge,
                                 ),
                                 SizedBox(
@@ -202,7 +212,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                   style: TextStyles.listLabel,
                                 ),
                                 Text(
-                                  '${controller.priceList.code} - ${controller.priceList.name}',
+                                  '${controller.priceListLabel}',
                                   style: TextStyles.listContentLarge,
                                 ),
                               ],
@@ -224,7 +234,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            '${controller.representative.idRep} - ${controller.representative.name}',
+                                            '${controller.representativeLabel}',
                                             style: TextStyles.listContentLarge,
                                           ),
                                         ),
@@ -268,7 +278,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                         children: [
                                           Expanded(
                                             child: Text(
-                                              '${controller.paymentTerm.paymentTermId} - ${controller.paymentTerm.name}',
+                                              '${controller.paymentTermLabel}',
                                               style: TextStyles.listContentLarge,
                                             ),
                                           ),
@@ -295,6 +305,34 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                               ],
                             ),
                           ),
+                          //Observação (somente após enviado, para conferência)
+                          Visibility(
+                            visible: !controller.canEdit,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(height: 8),
+                                Text(
+                                  'Observação Pedido',
+                                  style: TextStyles.listLabel,
+                                ),
+                                Text(
+                                  controller.noteLabel,
+                                  style: TextStyles.listContentLarge,
+                                ),
+                                SizedBox(height: 8),
+                                Text(
+                                  'Observação Nota Fiscal',
+                                  style: TextStyles.listLabel,
+                                ),
+                                Text(
+                                  controller.noteInvoiceLabel,
+                                  style: TextStyles.listContentLarge,
+                                ),
+                                SizedBox(height: 8),
+                              ],
+                            ),
+                          ),
                           //Desconto
                           Visibility(
                             visible: controller.applyPaymentTermDiscount,
@@ -307,7 +345,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                     textAlign: TextAlign.end,
                                     keyboardType: TextInputType.number,
                                     inputFormatters: [
-                                      CurrencyTextInputFormatter(
+                                      CurrencyTextInputFormatter.currency(
                                         locale: 'pt_BR',
                                         name: '',
                                         decimalDigits: 2,
@@ -374,7 +412,12 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                   ),
                   Container(
                     color: AppMaterialColors.paoloVeroneseGreen[50],
-                    padding: EdgeInsets.only(top: 4, bottom: 4, left: 8, right: 8),
+                    padding: EdgeInsets.only(
+                      top: 4,
+                      bottom: 8 + (controller.canEdit ? 0.0 : MediaQuery.viewPaddingOf(context).bottom),
+                      left: 8,
+                      right: 8,
+                    ),
                     child: Row(
                       children: [
                         Column(
@@ -440,7 +483,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
               );
             } else {
               return Center(
-                child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
+                child: isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
               );
             }
           },
@@ -462,28 +505,27 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
             ),
           ),
         ),
-        bottomNavigationBar: Visibility(
-          visible: controller.canEdit,
-          child: SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: AppColors.stroke,
+        bottomNavigationBar: controller.canEdit
+            ? SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppColors.stroke,
+                    ),
+                    SetLabelButtons(
+                      enableSecondaryColor: true,
+                      labelPrimary: "❌ Cancelar",
+                      onTapPrimary: () => controller.cancel(context),
+                      labelSecondary: "✅ Finalizar",
+                      onTapSecondary: () async => await controller.finish(context),
+                    ),
+                  ],
                 ),
-                SetLabelButtons(
-                  enableSecondaryColor: true,
-                  labelPrimary: "❌ Cancelar",
-                  onTapPrimary: () => controller.cancel(context),
-                  labelSecondary: "✅ Finalizar",
-                  onTapSecondary: () async => await controller.finish(context),
-                ),
-              ],
-            ),
-          ),
-        ),
+              )
+            : null,
       ),
     );
   }

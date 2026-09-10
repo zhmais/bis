@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
+import 'package:bis/shared/utils/platform_info.dart';
 import 'dart:typed_data';
 import 'package:exif/exif.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -31,7 +32,7 @@ class PhotoPreviewController {
       fixedImage = img.copyRotate(originalImage, angle: 0);
     }
 
-    if (Platform.isAndroid && fixedImage.height > fixedImage.width) {
+    if (isAndroid && fixedImage.height > fixedImage.width) {
       fixedImage = img.copyRotate(originalImage, angle: -90);
     }
 

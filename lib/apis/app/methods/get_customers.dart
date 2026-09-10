@@ -73,31 +73,64 @@ class GetCustomerResponse {
   });
 
   factory GetCustomerResponse.fromJson(dynamic json) {
+    final socialName = _jsonString(json, const ['nome', 'razao_social', 'razaosocial']);
+    final fantasyName = _jsonString(json, const [
+      'nome_fantasia',
+      'fantasia',
+      'nome_abrev',
+      'nomeparc',
+    ]);
     return GetCustomerResponse(
-      customerId: int.parse(json['id']),
-      representativeId: int.parse(json['id_rep']),
-      groupId: json['id_grupo'] != null ? int.tryParse(json['id_grupo']) : null,
-      regionId: json['id_regiao'] != null ? int.parse(json['id_regiao']) : null,
-      cityId: int.parse(json['id_municipio']),
-      socialName: json['nome'].toString().trim(),
-      fantasyName: json['nome_fantasia'].toString().trim(),
-      document: json['cnpj_cpf'] as String?,
-      estateRegistration: json['insc_estadual'] as String?,
-      phone: json['fone'] as String?,
-      email: json['email'] as String?,
-      cityName: json['nome_municipio'].toString().trim(),
-      uf: json['uf'],
-      zipCode: json['cep'] as String?,
-      address: json['logradouro'].toString().trim(),
-      addressNumber: json['numero'] as String?,
-      addressComplement: json['complemento'] as String?,
-      neighborhood: json['bairro'].toString().trim(),
-      note: json['observacao'] as String?,
-      priceListCode: json['id_tabela'] == null ? 0 : int.tryParse(json['id_tabela']) ?? 0,
-      grupoCondicao: json['grupo_condicao'] == null ? '' : json['grupo_condicao'],
-      grupoDescParc: json['grupo_desc_parc'] == null ? '' : json['grupo_desc_parc'],
-      quantTitlesDelay: json['qtd_titulos_atraso'] == null ? 0 : int.tryParse(json['qtd_titulos_atraso']) ?? 0,
-      quantTitlesAlert: json['qtd_titulos_alerta'] == null ? 0 : int.tryParse(json['qtd_titulos_alerta']) ?? 0,
+      customerId: int.parse(json['id'].toString()),
+      representativeId: int.parse(json['id_rep'].toString()),
+      groupId: json['id_grupo'] != null ? int.tryParse(json['id_grupo'].toString()) : null,
+      regionId: json['id_regiao'] != null ? int.parse(json['id_regiao'].toString()) : null,
+      cityId: int.parse(json['id_municipio'].toString()),
+      socialName: socialName,
+      fantasyName: _distinctFantasyName(socialName, fantasyName),
+      document: _jsonString(json, const ['cnpj_cpf'], allowEmpty: true),
+      estateRegistration: _jsonString(json, const ['insc_estadual'], allowEmpty: true),
+      phone: _jsonString(json, const ['fone'], allowEmpty: true),
+      email: _jsonString(json, const ['email', 'emailnfe', 'email_nfe', 'e_mail'], allowEmpty: true),
+      cityName: _jsonString(json, const ['nome_municipio']),
+      uf: _jsonString(json, const ['uf']),
+      zipCode: _jsonString(json, const ['cep'], allowEmpty: true),
+      address: _jsonString(json, const ['logradouro']),
+      addressNumber: _jsonString(json, const ['numero'], allowEmpty: true),
+      addressComplement: _jsonString(json, const ['complemento'], allowEmpty: true),
+      neighborhood: _jsonString(json, const ['bairro']),
+      note: _jsonString(json, const ['observacao', 'observacoes', 'obs'], allowEmpty: true),
+      priceListCode: json['id_tabela'] == null ? 0 : int.tryParse(json['id_tabela'].toString()) ?? 0,
+      grupoCondicao: json['grupo_condicao'] == null ? '' : json['grupo_condicao'].toString(),
+      grupoDescParc: json['grupo_desc_parc'] == null ? '' : json['grupo_desc_parc'].toString(),
+      quantTitlesDelay: json['qtd_titulos_atraso'] == null ? 0 : int.tryParse(json['qtd_titulos_atraso'].toString()) ?? 0,
+      quantTitlesAlert: json['qtd_titulos_alerta'] == null ? 0 : int.tryParse(json['qtd_titulos_alerta'].toString()) ?? 0,
     );
   }
+}
+
+String _jsonString(dynamic json, List<String> keys, {bool allowEmpty = false}) {
+  if (json is! Map) return '';
+  final map = <String, dynamic>{};
+  json.forEach((key, value) {
+    map[key.toString().toLowerCase()] = value;
+  });
+  for (final key in keys) {
+    if (!map.containsKey(key.toLowerCase())) continue;
+    final value = map[key.toLowerCase()];
+    if (value == null) continue;
+    final text = value.toString().trim();
+    if (text.isEmpty || text.toLowerCase() == 'null') continue;
+    return text;
+  }
+  return allowEmpty ? '' : '';
+}
+
+String _distinctFantasyName(String socialName, String fantasyName) {
+  if (fantasyName.isEmpty) return '';
+  if (socialName.isNotEmpty &&
+      fantasyName.toUpperCase() == socialName.toUpperCase()) {
+    return '';
+  }
+  return fantasyName;
 }

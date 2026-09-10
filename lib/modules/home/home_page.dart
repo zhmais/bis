@@ -14,6 +14,11 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final controller = HomeController();
+  int _headerTick = 0;
+
+  void _refreshHeader() {
+    if (mounted) setState(() => _headerTick++);
+  }
 
   @override
   void initState() {
@@ -28,7 +33,7 @@ class _HomePageState extends State<HomePage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HomeHeader(context: context),
+          HomeHeader(key: ValueKey(_headerTick), context: context),
           Expanded(
             child: ListView(
               padding:
@@ -37,34 +42,52 @@ class _HomePageState extends State<HomePage> {
                 DashboardItem(
                   imageAssetPath: AppImages.people,
                   label: 'Clientes',
-                  onTap: () => Navigator.pushNamed(context, '/search_customer',
-                      arguments: CustomerSearchArguments(
-                          onSelectPushToRoute: '/customer_register')),
+                  onTap: () async {
+                    await Navigator.pushNamed(context, '/search_customer',
+                        arguments: CustomerSearchArguments(
+                            onSelectPushToRoute: '/customer_register'));
+                    if (mounted) _refreshHeader();
+                  },
                 ),
                 DashboardItem(
                   imageAssetPath: AppImages.list,
                   label: 'Pedidos',
-                  onTap: () => Navigator.pushNamed(context, '/orders'),
+                  onTap: () async {
+                    await Navigator.pushNamed(context, '/orders');
+                    if (mounted) _refreshHeader();
+                  },
                 ),
                 DashboardItem(
                   imageAssetPath: AppImages.shoppingBag,
                   label: 'Vendas',
-                  onTap: () => Navigator.pushNamed(context, '/sales'),
+                  onTap: () async {
+                    await Navigator.pushNamed(context, '/sales');
+                    if (mounted) _refreshHeader();
+                  },
                 ),
                 DashboardItem(
                   imageAssetPath: AppImages.attachMoney,
                   label: 'Financeiro',
-                  onTap: () => Navigator.pushNamed(context, '/financials'),
+                  onTap: () async {
+                    await Navigator.pushNamed(context, '/financials');
+                    if (mounted) _refreshHeader();
+                  },
                 ),
                 DashboardItem(
                   imageAssetPath: AppImages.trendingUp,
                   label: 'Metas',
-                  onTap: () => Navigator.pushNamed(context, '/goals'),
+                  onTap: () async {
+                    await Navigator.pushNamed(context, '/goals');
+                    if (mounted) _refreshHeader();
+                  },
                 ),
                 DashboardItem(
                   imageAssetPath: AppImages.analytics,
                   label: 'Análise',
-                  onTap: () => Navigator.pushNamed(context, '/analitics'),
+                  onTap: () async {
+                    await Navigator.pushNamed(context, '/analitics');
+                    if (mounted) _refreshHeader();
+                  },
                 ),
               ],
             ),

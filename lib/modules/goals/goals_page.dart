@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 import 'package:bis/apis/app/methods/get_goals.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_icons.dart';
@@ -194,7 +194,7 @@ class _GoalsPageState extends State<GoalsPage> {
                     return Center(child: Text('Nenhuma meta de venda encontrada', style: TextStyles.emptyListText));
                   }
                 } else {
-                  return Center(child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
+                  return Center(child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
                 }
               },
             ),

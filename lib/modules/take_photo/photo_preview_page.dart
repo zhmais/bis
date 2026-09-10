@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/take_photo/photo_preview_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
@@ -54,7 +55,7 @@ class PhotoPreviewPage extends StatelessWidget {
                 } else {
                   return Container(
                     child: Center(
-                      child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
+                      child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator(),
                     ),
                   );
                 }

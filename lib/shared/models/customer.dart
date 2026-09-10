@@ -176,6 +176,12 @@ class Customer {
     );
   }
 
+  String get displayName {
+    final social = socialName.trim();
+    if (social.isNotEmpty) return social;
+    return fantasyName.trim();
+  }
+
   String toJson() => json.encode(toMap());
 
   factory Customer.fromJson(String source) => Customer.fromMap(json.decode(source));

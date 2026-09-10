@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
 
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/post_order.dart';
@@ -128,7 +128,7 @@ class FinishOrderController {
       }
 
       if (send == true && order.type == 'V' && Settings.instance.hasOrderMinimunValue && (total < Settings.instance.orderMinimunValue)) {
-        notifyOrder(context, '💰 Valor mínimo', 'Para enviar o pedido, por gentileza realize o valor mínimo de ${Utils.currencyFormatTwoDigit(Settings.instance.orderMinimunValue)}');
+        await notifyOrder(context, '💰 Valor mínimo', 'Para enviar o pedido, por gentileza realize o valor mínimo de ${Utils.currencyFormatTwoDigit(Settings.instance.orderMinimunValue)}');
         return;
       }
 
@@ -284,7 +284,13 @@ class FinishOrderController {
 
   //Notificação
   Future<void> notifyOrder(BuildContext context, String title, String message) async {
-    AlertDialogWidget.show(context: context, title: title, message: message, positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+    await AlertDialogWidget.show(
+      context: context,
+      title: title,
+      message: message,
+      positiveActionLabel: '✅ OK',
+      positiveAction: () => Navigator.of(context, rootNavigator: true).pop(),
+    );
   }
 
   //Atualiza o valor de desconos

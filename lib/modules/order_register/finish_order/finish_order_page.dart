@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/order_register/finish_order/finish_order_arguments.dart';
 import 'package:bis/modules/order_register/finish_order/finish_order_controller.dart';
@@ -29,7 +30,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
 
   @override
   void initState() {
-    if (Platform.isIOS) {
+    if (isIOS) {
       numberFocusNode.addListener(() {
         if (numberFocusNode.hasFocus) {
           KeyboardOverlay.showOverlay(context);
@@ -57,10 +58,13 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
 
   @override
   Widget build(BuildContext context) {
-    return new PopScope(
+    return PopScope(
       canPop: false,
-      onPopInvoked: (did) async {
-        await controller.onWillPop();       
+      onPopInvoked: (didPop) async {
+        if (didPop) return;
+        await controller.onWillPop();
+        if (!mounted) return;
+        Navigator.of(context).pop();
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
@@ -98,7 +102,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
 
                         //Cliente
                         TextField(
-                          controller: TextEditingController()..text = '${controller.customer.customerId} - ${controller.customer.fantasyName}',
+                          controller: TextEditingController()..text = '${controller.customer.customerId} - ${controller.customer.displayName}',
                           enabled: false,
                           minLines: 1,
                           maxLines: 2,
@@ -171,7 +175,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                   textAlign: TextAlign.end,
                                   keyboardType: TextInputType.number,
                                   inputFormatters: [
-                                    CurrencyTextInputFormatter(
+                                    CurrencyTextInputFormatter.currency(
                                       locale: 'pt_BR',
                                       name: '',
                                       decimalDigits: 1,
@@ -288,7 +292,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
               );
             } else {
               return Center(
-                child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
+                child: isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
               );
             }
           },

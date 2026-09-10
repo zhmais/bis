@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/apis/app/methods/get_analitics.dart';
 import 'package:bis/shared/settings.dart';
@@ -332,7 +332,7 @@ class _AnaliticsPageState extends State<AnaliticsPage> {
                     return Center(child: Text('Nenhuma análise de vendas encontrada', style: TextStyles.emptyListText));
                   }
                 } else {
-                  return Center(child: Platform.isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
+                  return Center(child: isIOS ? CupertinoActivityIndicator(radius: 22) : CircularProgressIndicator());
                 }
               },
             ),

@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'package:universal_io/io.dart';
+import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/customer_register/customer_register_controller.dart';
 import 'package:bis/modules/customer_search/customer_search_arguments.dart';
@@ -26,6 +27,7 @@ class CustomerRegisterPage extends StatefulWidget {
 class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
   final Customer? customer;
   final controller = CustomerRegisterController();
+  late final Future<bool> _initFuture;
 
   _CustomerRegisterPageState(this.customer);
 
@@ -37,7 +39,8 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
 
   @override
   void initState() {
-    if (Platform.isIOS) {
+    _initFuture = controller.init(customer);
+    if (isIOS) {
       cnpjFocusNode.addListener(() {
         if (cnpjFocusNode.hasFocus) {
           KeyboardOverlay.showOverlay(context);
@@ -97,20 +100,37 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvoked: (did) async {
+      onPopInvoked: (didPop) async {
+        if (didPop) return;
         if (controller.canEdit) {
           await controller.cancel(context);
-        }
-        else{
-          Navigator.pushNamedAndRemoveUntil(context, '/search_customer', ModalRoute.withName('/home'), arguments: CustomerSearchArguments(onSelectPushToRoute: '/customer_register'));
+        } else {
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            '/search_customer',
+            ModalRoute.withName('/home'),
+            arguments: CustomerSearchArguments(onSelectPushToRoute: '/customer_register'),
+          );
         }
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBarWidget(title: 'Cadastro de Cliente', onWillPop: true),
         body: FutureBuilder(
-            future: controller.init(customer),
+            future: _initFuture,
             builder: (_, snapshot) {
+              if (snapshot.hasError) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      'Não foi possível abrir este cliente.\n${snapshot.error}',
+                      textAlign: TextAlign.center,
+                      style: TextStyles.input,
+                    ),
+                  ),
+                );
+              }
               if (snapshot.hasData) {
                 return SingleChildScrollView(
                   child: Form(
@@ -476,7 +496,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
               } else {
                 return Container(
                   child: Center(
-                    child: Platform.isIOS
+                    child: isIOS
                         ? CupertinoActivityIndicator(radius: 22)
                         : CircularProgressIndicator(),
                   ),
