@@ -23,6 +23,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final controller = HomeController();
   int _headerTick = 0;
+  String? _representativeName;
   Future<double>? _todaySalesValue;
   Future<int>? _todayOrders;
 
@@ -44,8 +45,17 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => controller.prepare(context));
+    _representativeName = Settings.instance.representativeName?.trim();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.prepare(context);
+      _loadRepresentativeName();
+    });
+  }
+
+  Future<void> _loadRepresentativeName() async {
+    final name = (await Settings.instance.ensureRepresentativeName())?.trim();
+    if (!mounted || name == _representativeName) return;
+    setState(() => _representativeName = name);
   }
 
   @override
@@ -65,7 +75,7 @@ class _HomePageState extends State<HomePage> {
   Widget _webHome(BuildContext context) {
     _todaySalesValue ??= OrderRepository.instance.todaySalesValue();
     _todayOrders ??= OrderRepository.instance.todaySales();
-    final name = Settings.instance.representativeName?.trim();
+    final name = _representativeName;
     final greeting = (name == null || name.isEmpty) ? 'Olá' : 'Olá, $name';
     final today = DateFormat("d 'de' MMMM", 'pt-br').format(DateTime.now());
 

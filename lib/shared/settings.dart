@@ -68,6 +68,48 @@ class Settings {
   String? _representativeName;
   String? get representativeName => _representativeName;
 
+  /// Avisa a barra lateral quando o nome do representante entra em memória.
+  final ValueNotifier<int> updates = ValueNotifier<int>(0);
+
+  /// Nome do representante logado. Se a memória ou o banco estiverem vazios,
+  /// busca na tabela de representantes gravada no login.
+  Future<String?> ensureRepresentativeName() async {
+    final current = _representativeName?.trim();
+    if (current != null && current.isNotEmpty) return current;
+
+    final stored = await AppSettingsRepository.instance.get();
+    final saved = stored?.representativeName?.trim();
+    if (saved != null && saved.isNotEmpty) {
+      replaceWithAppSettings(stored!);
+      return saved;
+    }
+
+    final id = (_representativeId != null && _representativeId != 0)
+        ? _representativeId
+        : stored?.representativeId;
+    var rep = (id != null && id != 0) ? await RepresentativesRepository.instance.findById(id) : null;
+    if ((rep?.name ?? '').trim().isEmpty) {
+      final reps = await RepresentativesRepository.instance.all();
+      if (reps.length == 1) rep = reps.first;
+    }
+
+    final name = rep?.name?.trim();
+    if (name == null || name.isEmpty) return null;
+
+    final repId = rep?.idRep;
+    final resolvedId = (repId != null && repId != 0) ? repId : id;
+    if (stored != null) {
+      final updated = stored.copyWith(representativeName: name, representativeId: resolvedId);
+      await AppSettingsRepository.instance.update(updated);
+      replaceWithAppSettings(updated);
+    } else {
+      _representativeName = name;
+      if (resolvedId != null && resolvedId != 0) _representativeId = resolvedId;
+      updates.value++;
+    }
+    return name;
+  }
+
   double? _orderMinimunValue;
   double get orderMinimunValue => _orderMinimunValue ?? 0.0;
   bool get hasOrderMinimunValue => orderMinimunValue > 0.0;
@@ -117,6 +159,7 @@ class Settings {
     _paymentTermDiscountType = settings.paymentTermDiscountType;
     _defaultPriceListCode = settings.defaultPriceListCode;
     _grupoDescRep = settings.grupoDescRep;
+    updates.value++;
   }
 
   void updateWith({
@@ -151,5 +194,6 @@ class Settings {
     _paymentTermDiscountType = paymentTermDiscountType ?? _paymentTermDiscountType;
     _defaultPriceListCode = defaultPriceListCode ?? _defaultPriceListCode;
     _grupoDescRep = grupoDescRep ?? _grupoDescRep;
+    updates.value++;
   }
 }

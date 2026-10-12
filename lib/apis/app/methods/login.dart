@@ -77,15 +77,16 @@ class LoginResponse {
   });
 
   factory LoginResponse.fromJson(int statusCode, dynamic json) {
-    var representatives = json['success'] == true ? json['representantes'].map((e) => RepresentativesResponse.fromJson(e)).toList() : null;
-    var discounts = json['success'] == true ? json['descontos'].map((e) => DiscountsResponse.fromJson(e)).toList() : null;
-    var discountsGroups = json['success'] == true ? json['grupos_descontos'].map((e) => DiscountsGroupsResponse.fromJson(e)).toList() : null;
+    final rawReps = json['representantes'];
+    var representatives = json['success'] == true && rawReps != null ? rawReps.map((e) => RepresentativesResponse.fromJson(e)).toList() : null;
+    var discounts = json['success'] == true && json['descontos'] != null ? json['descontos'].map((e) => DiscountsResponse.fromJson(e)).toList() : null;
+    var discountsGroups = json['success'] == true && json['grupos_descontos'] != null ? json['grupos_descontos'].map((e) => DiscountsGroupsResponse.fromJson(e)).toList() : null;
 
     return LoginResponse(
       statusCode: statusCode,
       success: json['success'] == true,
       representativeId: json['id_rep'] == null ? null : int.parse(json['id_rep'].toString()),
-      representativeName: json['nome_rep'],
+      representativeName: _readRepresentativeName(json),
       token: json['token'],
       message: json['mensagem'] ?? json['message'],
       parameters: json['parametros'] == null ? null : ParametersResponse.fromJson(json['parametros']),
@@ -97,6 +98,23 @@ class LoginResponse {
 
   factory LoginResponse.fail(int statusCode, String message) {
     return LoginResponse(statusCode: statusCode, success: false, message: message);
+  }
+
+  /// `nome_rep` na raiz, ou o item de `representantes` com o mesmo `id_rep`.
+  static String? _readRepresentativeName(dynamic json) {
+    if (json is! Map) return null;
+    final direct = json['nome_rep']?.toString().trim();
+    if (direct != null && direct.isNotEmpty) return direct;
+
+    final id = json['id_rep']?.toString();
+    final list = json['representantes'];
+    if (id == null || id.isEmpty || list is! List) return null;
+    for (final item in list) {
+      if (item is! Map || item['id_rep']?.toString() != id) continue;
+      final name = item['nome_rep']?.toString().trim();
+      if (name != null && name.isNotEmpty) return name;
+    }
+    return null;
   }
 }
 

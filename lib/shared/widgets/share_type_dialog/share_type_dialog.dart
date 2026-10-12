@@ -19,7 +19,7 @@ class ShareTypeDialog extends StatelessWidget {
           Container(
             width: 150,
             child: TextButton(
-              onPressed: () => Navigator.of(context)..pop('TXT'),
+              onPressed: () => Navigator.pop(context, 'TXT'),
               child: Text(
                 '💬 Texto',
                 style: TextStyles.dialogTitleBackgroundDense,
@@ -47,7 +47,12 @@ class ShareTypeDialog extends StatelessWidget {
     );
   }
 
-  static Future<void> show(BuildContext context) async {
-    return await showDialog(context: context, barrierDismissible: false, builder: (_) => ShareTypeDialog());
+  static Future<String?> show(BuildContext context) {
+    return showDialog<String>(
+      context: context,
+      useRootNavigator: true,
+      barrierDismissible: false,
+      builder: (_) => const ShareTypeDialog(),
+    );
   }
 }

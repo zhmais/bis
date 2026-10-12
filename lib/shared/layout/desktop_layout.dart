@@ -147,7 +147,7 @@ class DesktopShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = isDesktopWeb(context);
     return AnimatedBuilder(
-      animation: tracker,
+      animation: Listenable.merge([tracker, Settings.instance.updates]),
       builder: (context, navigator) {
         final showFrame = wide && tracker.section != null && !_immersiveRoute(tracker.routeName);
         DesktopMetrics.active = wide;
@@ -371,7 +371,7 @@ class DesktopSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: tracker,
+      animation: Listenable.merge([tracker, Settings.instance.updates]),
       builder: (context, _) => _buildMenu(context),
     );
   }

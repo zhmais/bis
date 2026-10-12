@@ -15,11 +15,16 @@ import 'package:bis/shared/models/order_type.dart';
 import 'package:bis/shared/models/payment_term.dart';
 import 'package:bis/shared/models/price_list.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/services/byte_download_stub.dart'
+    if (dart.library.html) 'package:bis/shared/services/byte_download_web.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:bis/extensions/double_extensions.dart';
+import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/copy_type_dialog/copy_type_dialog.dart';
 import 'package:bis/shared/widgets/share_type_dialog/share_type_dialog.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -107,30 +112,160 @@ class OrderService {
   }
 
   Future<void> share(BuildContext context, Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm, {String? shareType}) async {
-    if (shareType == null) shareType = Settings.instance.orderShareOption;
-    switch (shareType) {
-      case 'TXT':
-        await shareAsText(order, items, customer, companyUnit, priceList, paymentTerm);
-        break;
-      case 'PDF':
-        await shareAsPdf(order, items, customer, companyUnit, priceList, paymentTerm);
-        break;
-      default:
-        final choice = await ShareTypeDialog.show(context) as String;
-        await share(context, order, items, customer, companyUnit, priceList, paymentTerm, shareType: choice);
-        break;
+    try {
+      final type = (shareType ?? Settings.instance.orderShareOption).trim().toUpperCase();
+      switch (type) {
+        case 'TXT':
+          await shareAsText(context, order, items, customer, companyUnit, priceList, paymentTerm);
+          break;
+        case 'PDF':
+          await shareAsPdf(context, order, items, customer, companyUnit, priceList, paymentTerm);
+          break;
+        default:
+          final choice = await ShareTypeDialog.show(context);
+          if (choice == null || !context.mounted) return;
+          await share(context, order, items, customer, companyUnit, priceList, paymentTerm, shareType: choice);
+          break;
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Falha ao compartilhar pedido: $error\n$stackTrace');
+      if (!context.mounted) return;
+      await AlertDialogWidget.show(
+        context: context,
+        title: '📤 Compartilhar',
+        message: 'Não foi possível compartilhar este pedido.',
+        positiveActionLabel: '✅ OK',
+        positiveAction: () => Navigator.of(context, rootNavigator: true).pop(),
+      );
     }
   }
 
-  Future<void> shareAsText(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
-    await Share.share(getTextShare(order, items, customer, companyUnit, priceList, paymentTerm));
+  Future<void> shareAsText(BuildContext context, Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
+    final text = getTextShare(order, items, customer, companyUnit, priceList, paymentTerm);
+    // No Windows o texto inteiro vira o título da janela nativa e ela não abre.
+    // No navegador a API de compartilhar recusa o texto ou termina sem mostrar nada.
+    if (kIsWeb || defaultTargetPlatform == TargetPlatform.windows) {
+      if (!context.mounted) return;
+      await _offerCopiedText(context, text);
+      return;
+    }
+    try {
+      await Share.share(text);
+    } catch (error, stackTrace) {
+      debugPrint('Compartilhamento de texto indisponível: $error\n$stackTrace');
+      if (!context.mounted) return;
+      await _offerCopiedText(context, text);
+    }
   }
 
-  Future<void> shareAsPdf(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
-    File file = await getPdfShare(order, items, customer, companyUnit, priceList, paymentTerm);
-    List<XFile> files = [XFile(file.path)];
-    await Share.shareXFiles(files);
-    //await file.delete();
+  Future<void> shareAsPdf(BuildContext context, Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
+    final bytes = await _pdfBytes(order, items, customer, companyUnit, priceList, paymentTerm);
+    final filename = _pdfFileName(order);
+
+    if (kIsWeb) {
+      final shared = await _trySharePdf(bytes, filename);
+      if (shared || !context.mounted) return;
+      downloadBytes(bytes, filename, 'application/pdf');
+      await AlertDialogWidget.show(
+        context: context,
+        title: '📤 Compartilhar',
+        message: 'O PDF foi baixado. Você pode enviá-lo pelo WhatsApp ou e-mail.',
+        positiveActionLabel: '✅ OK',
+        positiveAction: () => Navigator.of(context, rootNavigator: true).pop(),
+      );
+      return;
+    }
+
+    final output = await getTemporaryDirectory();
+    final file = File(join(output.path, filename));
+    await file.writeAsBytes(bytes);
+    try {
+      await Share.shareXFiles([
+        XFile(file.path, mimeType: 'application/pdf', name: filename),
+      ]);
+    } catch (error, stackTrace) {
+      debugPrint('Compartilhamento de PDF indisponível: $error\n$stackTrace');
+      if (!context.mounted) return;
+      await AlertDialogWidget.show(
+        context: context,
+        title: '📤 Compartilhar',
+        message: 'Não foi possível abrir o compartilhamento. O PDF foi salvo em:\n${file.path}',
+        positiveActionLabel: '✅ OK',
+        positiveAction: () => Navigator.of(context, rootNavigator: true).pop(),
+      );
+    }
+  }
+
+  Future<bool> _trySharePdf(Uint8List bytes, String filename) async {
+    final previous = Share.downloadFallbackEnabled;
+    Share.downloadFallbackEnabled = false;
+    try {
+      await Share.shareXFiles([
+        XFile.fromData(bytes, mimeType: 'application/pdf', name: filename),
+      ]);
+      return true;
+    } catch (error, stackTrace) {
+      debugPrint('Compartilhamento de PDF indisponível: $error\n$stackTrace');
+      return false;
+    } finally {
+      Share.downloadFallbackEnabled = previous;
+    }
+  }
+
+  Future<void> _offerCopiedText(BuildContext context, String text) async {
+    var copied = false;
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      copied = true;
+    } catch (error, stackTrace) {
+      debugPrint('Não foi possível copiar o texto: $error\n$stackTrace');
+    }
+    if (!context.mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('📤 Compartilhar'),
+          content: SizedBox(
+            width: 480,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  copied ? 'O texto foi copiado. Cole no WhatsApp ou em outro aplicativo.' : 'Selecione o texto abaixo ou use Copiar para enviar no WhatsApp.',
+                ),
+                const SizedBox(height: 12),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 280),
+                  child: SingleChildScrollView(
+                    child: SelectableText(text),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Clipboard.setData(ClipboardData(text: text)),
+              child: const Text('Copiar'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('✅ OK'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  String _pdfFileName(Order order) {
+    final kind = order.type == 'V' ? 'pedido_venda' : (order.type == 'B' ? 'bonificacao' : 'orcamento');
+    final id = (order.id ?? 0).toString().padLeft(8, '0');
+    return 'bis_${kind}_$id${DateTime.now().millisecondsSinceEpoch}.pdf';
   }
 
   String getTextShare(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) {
@@ -196,7 +331,7 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
     return shareText;
   }
 
-  Future<File> getPdfShare(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
+  Future<Uint8List> _pdfBytes(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
     final pdf = pw.Document();
 
     pdf.addPage(
@@ -215,10 +350,7 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
     );
     pdf.document.pdfPageList.pages.forEach((page) => page.rotate = PdfPageRotation.rotate270);
 
-    final output = await getTemporaryDirectory();
-    final file = File(join(output.path, 'bis_${order.type == 'V' ? 'pedido_venda' : (order.type == 'B' ? 'bonificacao' : 'orcamento')}_${order.id.toString().padLeft(8, '0')}${DateTime.now().millisecondsSinceEpoch}.pdf'));
-    await file.writeAsBytes(await pdf.save());
-    return file;
+    return pdf.save();
   }
 
   pw.Widget _contentHeader(pw.Context context, Order order, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) {

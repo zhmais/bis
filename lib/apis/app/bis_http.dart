@@ -37,8 +37,11 @@ class BisHttp {
 
   /// Reescreve URLs de mídia (fotos de produto) para o proxy same-origin na web.
   ///
-  /// - Produção (app no ERP): troca só o host da página — `/bis_media` não existe no cliente.
-  /// - Dev (`localhost` + `router.php`): faz proxy para buscar a imagem no remoto.
+  /// - Produção / IIS (app no ERP): troca só o host da página — `/bis_media` não existe no IIS.
+  /// - Dev (`localhost` + porta diferente + `router.php`): faz proxy para buscar a imagem no remoto.
+  ///
+  /// Acessar o IIS via `localhost:8082` NÃO deve usar `/bis_media` (404): nesse caso app e
+  /// `/bis_web/...` estão no mesmo site; basta reescrever o host como em produção.
   static String resolveMediaUrl(String? url) {
     final trimmed = (url ?? '').trim();
     if (trimmed.isEmpty || !kIsWeb) return trimmed;
@@ -74,17 +77,19 @@ class BisHttp {
     }
 
     final imageOnApiHost = remoteUri != null && _sameAuthority(parsed, remoteUri);
+    final sameServerPort = _effectivePort(parsed) == _effectivePort(page);
 
-    // Produção: app e arquivos (/bis_web/...) no mesmo servidor, às vezes com hostname diferente
-    // (IP local vs natuflores.ddns...). Reescreve para o host da página — nunca /bis_media.
-    if (!_isLocalDevProxy(page)) {
-      if (imageOnApiHost || _effectivePort(parsed) == _effectivePort(page)) {
+    // Produção ou IIS no mesmo servidor (mesmo porta, mesmo que host seja localhost):
+    // reescreve para o host da página — nunca /bis_media.
+    final useSameOriginRewrite = !_isLocalDevProxy(page) || (imageOnApiHost && sameServerPort);
+    if (useSameOriginRewrite) {
+      if (imageOnApiHost || sameServerPort) {
         return _withAuthority(parsed, page).toString();
       }
       return parsed.toString();
     }
 
-    // localhost + router.php: proxy only for images on the configured API host.
+    // localhost + porta diferente + router.php: proxy only for images on the configured API host.
     if (!imageOnApiHost) return parsed.toString();
 
     final params = Map<String, String>.from(parsed.queryParameters);
