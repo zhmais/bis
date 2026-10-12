@@ -1,3 +1,4 @@
+import 'package:bis/apis/app/bis_http.dart';
 import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/shared/layout/desktop_layout.dart';
@@ -298,9 +299,12 @@ class _OrderItemPageState extends State<OrderItemPage> {
                           child: Center(
                             child: InkWell(
                               onTap: () => Navigator.pushNamed(context, '/product_photo', arguments: controller.urlImage1),
-                              child: Image.network(controller.urlImage1, errorBuilder: (context, exception, stackTrace) {
+                              child: Image.network(
+                                BisHttp.resolveMediaUrl(controller.urlImage1),
+                                errorBuilder: (context, exception, stackTrace) {
                                   return Text('Imagem não encontrada');
-                              },),
+                                },
+                              ),
                             ),
                           ),
                         )

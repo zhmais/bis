@@ -456,19 +456,24 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                           ),
                             second: const SizedBox.shrink(),
                           ),
-                          TextFormField(
-                            controller: controller.noteController,
-                            style: TextStyles.input,
-                            keyboardType: TextInputType.multiline,
-                            textInputAction: TextInputAction.done,
-                            minLines: 1,
-                            maxLines: 10,
-                            enabled: controller.canEdit,
-                            textCapitalization: TextCapitalization.characters,
-                            decoration: InputDecoration(
-                              labelText: 'Observação',
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: DesktopMetrics.floatingLabelGap,
+                            ),
+                            child: TextFormField(
+                              controller: controller.noteController,
+                              style: TextStyles.input,
+                              keyboardType: TextInputType.multiline,
+                              textInputAction: TextInputAction.done,
+                              minLines: 1,
+                              maxLines: 10,
+                              enabled: controller.canEdit,
+                              textCapitalization: TextCapitalization.characters,
+                              decoration: InputDecoration(
+                                labelText: 'Observação',
+                                floatingLabelBehavior:
+                                    FloatingLabelBehavior.always,
+                              ),
                             ),
                           ),
                           Divider(),

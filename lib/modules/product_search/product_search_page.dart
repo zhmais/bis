@@ -2,6 +2,7 @@ import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/product_search/product_search_controller.dart';
 import 'package:bis/shared/models/product.dart';
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
@@ -43,7 +44,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: TextField(
               controller: controller.queryController,
               textInputAction: TextInputAction.search,
@@ -54,6 +55,7 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
               decoration: InputDecoration(hintText: 'Id, nome ou cód. barras'),
             ),
           ),
+          const SizedBox(height: DesktopMetrics.floatingLabelGap),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(

@@ -114,7 +114,7 @@ class AppWidget extends StatelessWidget {
       },
       debugShowCheckedModeBanner: false,
       localizationsDelegates: [GlobalMaterialLocalizations.delegate],
-      title: 'TH+ BIS',
+      title: 'ZH+ BIS',
       theme: ThemeData(
         primarySwatch: AppMaterialColors.paoloVeroneseGreen,
         primaryColor: AppColors.paoloVeroneseGreen,

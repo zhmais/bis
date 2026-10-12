@@ -67,7 +67,7 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                   onSubmitted: (value) => controller.query(query: value),
                 ),
                 // Folga para o rótulo flutuante de Estado/Cidade não invadir o campo acima.
-                const SizedBox(height: 20),
+                const SizedBox(height: DesktopMetrics.floatingLabelGap),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

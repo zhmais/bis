@@ -51,7 +51,7 @@ class _FinancialsPageState extends State<FinancialsPage> {
           Container(
             color: AppMaterialColors.paoloVeroneseGreen[50],
             child: Padding(
-              padding: const EdgeInsets.only(left: 8, right: 8, bottom: 4),
+              padding: const EdgeInsets.only(left: 8, right: 8, bottom: 12),
               child: Column(
                 children: [
                   DesktopFieldPair(

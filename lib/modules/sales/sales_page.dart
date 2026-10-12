@@ -8,6 +8,7 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
@@ -47,7 +48,7 @@ class _SalesPageState extends State<SalesPage> {
           Container(
             color: AppMaterialColors.paoloVeroneseGreen[50],
             child: Padding(
-              padding: const EdgeInsets.only(left: 8, right: 8, bottom: 4),
+              padding: const EdgeInsets.only(left: 8, right: 8, bottom: 12),
               child: Column(
                 children: [
                   Row(
@@ -108,6 +109,7 @@ class _SalesPageState extends State<SalesPage> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: DesktopMetrics.floatingLabelGap),
                   Row(
                     children: [
                       Expanded(
@@ -163,6 +165,7 @@ class _SalesPageState extends State<SalesPage> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: DesktopMetrics.floatingLabelGap),
                   Row(
                     children: [
                       Expanded(

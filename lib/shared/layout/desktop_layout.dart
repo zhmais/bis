@@ -16,6 +16,11 @@ class DesktopMetrics {
   static const Color canvas = Color(0xFFF3F6F5);
   static const Color cardBorder = Color(0xFF8FBFB0);
 
+  /// Folga vertical entre campos outlined com rótulo flutuante.
+  /// O label fica sobre a borda superior e invade o espaço do campo acima
+  /// se os widgets forem empilhados sem margem.
+  static const double floatingLabelGap = 20;
+
   /// Definido pelo [DesktopShell] antes de montar as páginas.
   static bool active = false;
 }
@@ -261,7 +266,7 @@ class _DesktopFooterState extends State<_DesktopFooter> {
             child: Row(
               children: [
                 Text(
-                  'TH+ BIS',
+                  'ZH+ BIS',
                   style: GoogleFonts.lexendDeca(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -682,20 +687,30 @@ class DesktopFieldPair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Widget content;
     if (!DesktopMetrics.active) {
-      return Column(
+      content = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [first, second],
+        children: [
+          first,
+          const SizedBox(height: DesktopMetrics.floatingLabelGap),
+          second,
+        ],
+      );
+    } else {
+      content = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: first),
+          const SizedBox(width: 20),
+          Expanded(child: second),
+        ],
       );
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: first),
-        const SizedBox(width: 20),
-        Expanded(child: second),
-      ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DesktopMetrics.floatingLabelGap),
+      child: content,
     );
   }
 }

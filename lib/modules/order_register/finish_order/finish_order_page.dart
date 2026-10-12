@@ -105,6 +105,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           ),
                         ),
 
+                        const SizedBox(height: DesktopMetrics.floatingLabelGap),
                         //Cliente
                         TextField(
                           controller: TextEditingController()..text = '${controller.customer.customerId} - ${controller.customer.displayName}',
@@ -120,6 +121,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           ),
                         ),
 
+                        const SizedBox(height: DesktopMetrics.floatingLabelGap),
                         //Tipo de pedido
                         TextField(
                           controller: TextEditingController()..text = '${controller.orderType.value} - ${controller.orderType.label}',
@@ -135,6 +137,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                           ),
                         ),
 
+                        const SizedBox(height: DesktopMetrics.floatingLabelGap),
                         //Tabela de preço
                         TextField(
                           controller: TextEditingController()..text = '${controller.priceList.code} - ${controller.priceList.name}',
@@ -153,17 +156,22 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                         //Condição de pagamento
                         Visibility(
                           visible: controller.orderType.value != 'B',
-                          child: TextField(
-                            controller: TextEditingController()..text = '${controller.paymentTerm.paymentTermId} - ${controller.paymentTerm.name}',
-                            enabled: false,
-                            minLines: 1,
-                            maxLines: 2,
-                            style: TextStyles.listTitle,
-                            decoration: InputDecoration(
-                              labelText: 'Condição de Pagamento',
-                              isDense: true,
-                              floatingLabelBehavior: FloatingLabelBehavior.always,
-                              border: InputBorder.none,
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              top: DesktopMetrics.floatingLabelGap,
+                            ),
+                            child: TextField(
+                              controller: TextEditingController()..text = '${controller.paymentTerm.paymentTermId} - ${controller.paymentTerm.name}',
+                              enabled: false,
+                              minLines: 1,
+                              maxLines: 2,
+                              style: TextStyles.listTitle,
+                              decoration: InputDecoration(
+                                labelText: 'Condição de Pagamento',
+                                isDense: true,
+                                floatingLabelBehavior: FloatingLabelBehavior.always,
+                                border: InputBorder.none,
+                              ),
                             ),
                           ),
                         ),
@@ -171,43 +179,48 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                         //Desconto
                         Visibility(
                           visible: controller.applyPaymentTermDiscount && controller.orderType.value != 'B',
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: TextFormField(
-                                  controller: controller.discountPercentageController,
-                                  textAlign: TextAlign.end,
-                                  keyboardType: TextInputType.number,
-                                  inputFormatters: [
-                                    CurrencyTextInputFormatter.currency(
-                                      locale: 'pt_BR',
-                                      name: '',
-                                      decimalDigits: 1,
-                                    )
-                                  ],
-                                  decoration: InputDecoration(
-                                    label: Text('Desconto (%)'),
-                                    isDense: true,
-                                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              top: DesktopMetrics.floatingLabelGap,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: TextFormField(
+                                    controller: controller.discountPercentageController,
+                                    textAlign: TextAlign.end,
+                                    keyboardType: TextInputType.number,
+                                    inputFormatters: [
+                                      CurrencyTextInputFormatter.currency(
+                                        locale: 'pt_BR',
+                                        name: '',
+                                        decimalDigits: 1,
+                                      )
+                                    ],
+                                    decoration: InputDecoration(
+                                      label: Text('Desconto (%)'),
+                                      isDense: true,
+                                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                                    ),
+                                    onFieldSubmitted: (value) {
+                                      controller.discountPercentageChanged(context, value);
+                                      setState(() {});
+                                    },
+                                    onChanged: (value) {
+                                      if (value.isEmpty) controller.discountPercentageController.text = '0';
+                                    },
                                   ),
-                                  onFieldSubmitted: (value) {
-                                    controller.discountPercentageChanged(context, value);
-                                    setState(() {});
-                                  },
-                                  onChanged: (value) {
-                                    if (value.isEmpty) controller.discountPercentageController.text = '0';
-                                  },
                                 ),
-                              ),
-                              SizedBox(width: 8),
-                              Expanded(child: Container()),
-                            ],
+                                SizedBox(width: 8),
+                                Expanded(child: Container()),
+                              ],
+                            ),
                           ),
                         ),
 
                         //Pedido cliente
-                        SizedBox(height: 18),
+                        const SizedBox(height: DesktopMetrics.floatingLabelGap),
                         NumericTextFormField(
                           focusNode: customerIdFocus,
                           controller: controller.customerOrderIdController,
@@ -218,7 +231,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                         ),
 
                         //Observação pedido
-                        SizedBox(height: 15),
+                        const SizedBox(height: DesktopMetrics.floatingLabelGap),
                         TextFormField(
                           controller: controller.noteController,
                           textInputAction: TextInputAction.done,
@@ -235,7 +248,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                         ),
 
                         //Observação nota fiscal
-                        SizedBox(height: 15),
+                        const SizedBox(height: DesktopMetrics.floatingLabelGap),
                         TextFormField(
                           controller: controller.noteInvoiceController,
                           textInputAction: TextInputAction.done,

@@ -1,11 +1,11 @@
 {
-    "name": "TH+ BIS",
+    "name": "ZH+ BIS",
     "short_name": "BIS",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#26977B",
     "theme_color": "#26977B",
-    "description": "TH+ BIS",
+    "description": "ZH+ BIS",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

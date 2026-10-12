@@ -1,3 +1,4 @@
+import 'package:bis/apis/app/bis_http.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
 import 'package:flutter/foundation.dart';
@@ -15,7 +16,7 @@ class ProductPhotoPage extends StatelessWidget {
       minScale: 0.1,
       maxScale: 4.0,
       child: Image.network(
-        link,
+        BisHttp.resolveMediaUrl(link),
         errorBuilder: (context, exception, stackTrace) {
           return const Center(child: Text('Erro ao carregar imagem'));
         },

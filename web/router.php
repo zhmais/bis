@@ -11,9 +11,12 @@
  */
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 
-if ($uri === '/bis_painel' || strpos($uri, '/bis_painel/') === 0) {
+/**
+ * Resolve o alvo da API (query, header ou env).
+ * @return string|false
+ */
+function bis_resolve_api_base() {
     $apiBase = '';
-
     if (!empty($_GET['bis_api_base'])) {
         $apiBase = trim($_GET['bis_api_base']);
     } elseif (!empty($_SERVER['HTTP_X_BIS_API_BASE'])) {
@@ -24,35 +27,16 @@ if ($uri === '/bis_painel' || strpos($uri, '/bis_painel/') === 0) {
             $apiBase = trim($env);
         }
     }
-
     if ($apiBase === '' || !preg_match('#^https?://[^\s]+$#i', $apiBase)) {
-        http_response_code(400);
-        header('Content-Type: application/json; charset=UTF-8');
-        echo json_encode(array(
-            'success' => false,
-            'message' => 'Servidor BIS não configurado. Salve host e porta em Configurações.',
-        ));
-        return true;
+        return false;
     }
+    return rtrim($apiBase, '/');
+}
 
-    $apiBase = rtrim($apiBase, '/');
-
-    // Remove bis_api_base da query antes de encaminhar ao ERP.
-    $forwardUri = $_SERVER['REQUEST_URI'];
-    $parts = parse_url($forwardUri);
-    $path = isset($parts['path']) ? $parts['path'] : $uri;
-    $query = array();
-    if (!empty($parts['query'])) {
-        parse_str($parts['query'], $query);
-        unset($query['bis_api_base']);
-    }
-    $forwardUri = $path;
-    if (!empty($query)) {
-        $forwardUri .= '?' . http_build_query($query);
-    }
-
-    $target = $apiBase . $forwardUri;
-
+/**
+ * Encaminha a requisição ao $target e devolve a resposta.
+ */
+function bis_proxy_request($target, $apiBase) {
     $headers = array();
     foreach ($_SERVER as $key => $value) {
         if (strpos($key, 'HTTP_') !== 0) {
@@ -154,13 +138,87 @@ if ($uri === '/bis_painel' || strpos($uri, '/bis_painel/') === 0) {
     return true;
 }
 
+// Proxy de mídia (fotos de produto fora de /bis_painel).
+if ($uri === '/bis_media') {
+    $apiBase = bis_resolve_api_base();
+    if ($apiBase === false) {
+        http_response_code(400);
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(array(
+            'success' => false,
+            'message' => 'Servidor BIS não configurado. Salve host e porta em Configurações.',
+        ));
+        return true;
+    }
+
+    $src = isset($_GET['src']) ? trim($_GET['src']) : '';
+    if ($src === '' || !preg_match('#^https?://[^\s]+$#i', $src)) {
+        http_response_code(400);
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(array('success' => false, 'message' => 'URL de mídia inválida.'));
+        return true;
+    }
+
+    $srcParts = parse_url($src);
+    $baseParts = parse_url($apiBase);
+    $srcHost = isset($srcParts['host']) ? strtolower($srcParts['host']) : '';
+    $baseHost = isset($baseParts['host']) ? strtolower($baseParts['host']) : '';
+    if ($srcHost === '' || $srcHost !== $baseHost) {
+        http_response_code(403);
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(array('success' => false, 'message' => 'Host de mídia não permitido.'));
+        return true;
+    }
+
+    return bis_proxy_request($src, $apiBase);
+}
+
+if ($uri === '/bis_painel' || strpos($uri, '/bis_painel/') === 0) {
+    $apiBase = bis_resolve_api_base();
+    if ($apiBase === false) {
+        http_response_code(400);
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(array(
+            'success' => false,
+            'message' => 'Servidor BIS não configurado. Salve host e porta em Configurações.',
+        ));
+        return true;
+    }
+
+    // Remove bis_api_base da query antes de encaminhar ao ERP.
+    $forwardUri = $_SERVER['REQUEST_URI'];
+    $parts = parse_url($forwardUri);
+    $path = isset($parts['path']) ? $parts['path'] : $uri;
+    $query = array();
+    if (!empty($parts['query'])) {
+        parse_str($parts['query'], $query);
+        unset($query['bis_api_base']);
+    }
+    $forwardUri = $path;
+    if (!empty($query)) {
+        $forwardUri .= '?' . http_build_query($query);
+    }
+
+    $target = $apiBase . $forwardUri;
+    return bis_proxy_request($target, $apiBase);
+}
+
+// App publicado em /bis_app/ (base-href). Arquivos físicos ficam na raiz do build.
+$appBase = '/bis_app';
+if ($uri === $appBase || strpos($uri, $appBase . '/') === 0) {
+    $uri = substr($uri, strlen($appBase));
+    if ($uri === false || $uri === '') {
+        $uri = '/';
+    }
+}
+
 if ($uri === '/' || $uri === '') {
     $uri = '/index.html';
 }
 
 $file = __DIR__ . str_replace('/', DIRECTORY_SEPARATOR, $uri);
 if (!is_file($file)) {
-    // Path URL strategy: deep links (/splash, /home, ...) precisam do index.html
+    // Path URL strategy: deep links (/bis_app/splash, /home, ...) precisam do index.html
     $extMissing = strtolower(pathinfo($uri, PATHINFO_EXTENSION));
     $index = __DIR__ . DIRECTORY_SEPARATOR . 'index.html';
     if ($extMissing === '' && is_file($index)) {
