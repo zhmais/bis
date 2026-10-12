@@ -73,8 +73,9 @@ class FinancialsController {
   Future<void> search() async {
     _streamController.sink.add(null);
     lastError = null;
+    try {
     final customerId = customer?.customerId ?? customerIdFilter;
-    final representativeId = representativeIdFilter ?? Settings.instance.representativeId;
+    final representativeId = representativeIdFilter ?? await Settings.instance.ensureRepresentativeId();
 
     var result = await AppApi.instance.getFinancials(
       companyUnitId: companyUnit?.id,
@@ -101,6 +102,10 @@ class FinancialsController {
 
     if (!_streamController.isClosed) {
       _streamController.sink.add(result.orders);
+    }
+    } catch (e) {
+      lastError = 'Erro ao consultar: $e';
+      if (!_streamController.isClosed) _streamController.sink.add([]);
     }
   }
 

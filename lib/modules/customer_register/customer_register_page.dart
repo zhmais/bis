@@ -1,15 +1,19 @@
 import 'package:universal_io/io.dart';
 import 'package:bis/shared/utils/platform_info.dart';
 
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/modules/customer_register/customer_register_controller.dart';
 import 'package:bis/modules/customer_search/customer_search_arguments.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/local_image/local_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
 import 'package:brasil_fields/brasil_fields.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -113,7 +117,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
           );
         }
       },
-      child: Scaffold(
+      child: AppScaffold(
         backgroundColor: AppColors.background,
         appBar: AppBarWidget(title: 'Cadastro de Cliente', onWillPop: true),
         body: FutureBuilder(
@@ -135,12 +139,15 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                 return SingleChildScrollView(
                   child: Form(
                     key: controller.formKey,
-                    child: Container(
+                    child: DesktopScrollForm(
+                      maxWidth: 1080,
+                      child: Container(
                       margin: EdgeInsets.all(18),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          TextFormField(
+                          DesktopFieldPair(
+                            first: TextFormField(
                             controller: controller.socialNameController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.text,
@@ -155,7 +162,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             validator: (value) =>
                                 controller.socialNameValidator(value),
                           ),
-                          TextFormField(
+                            second: TextFormField(
                             controller: controller.fantasyNameController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.text,
@@ -170,7 +177,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             validator: (value) =>
                                 controller.fantasyNameValidator(value),
                           ),
-                          TextFormField(
+                          ),
+                          DesktopFieldPair(
+                            first: TextFormField(
                             controller: controller.documentController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.number,
@@ -196,7 +205,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               setState(() {});
                             }
                           ),
-                          TextFormField(
+                            second: TextFormField(
                             controller: controller.estateRegistrationController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.number,
@@ -212,7 +221,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               FilteringTextInputFormatter.digitsOnly
                             ],
                           ),
-                          TextFormField(
+                          ),
+                          DesktopFieldPair(
+                            first: TextFormField(
                             controller: controller.phoneNumberController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.phone,
@@ -231,7 +242,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             validator: (value) =>
                                 controller.phoneNumberValidator(value),
                           ),
-                          TextFormField(
+                            second: TextFormField(
                             controller: controller.emailAddressController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.emailAddress,
@@ -244,7 +255,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                   FloatingLabelBehavior.always,
                             ),
                           ),
-                          TextFormField(
+                          ),
+                          DesktopFieldPair(
+                            first: TextFormField(
                             controller: controller.zipCodeController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.number,
@@ -265,7 +278,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               controller.getCEP(value);
                             }
                           ),
-                          TextFormField(
+                            second: TextFormField(
                             controller: controller.addressController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.text,
@@ -280,7 +293,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             validator: (value) =>
                                 controller.addressValidator(value),
                           ),
-                          Row(
+                          ),
+                          DesktopFieldPair(
+                            first: Row(
                             children: [
                               Expanded(
                                 child: TextFormField(
@@ -317,10 +332,10 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                         }
                                       : null,
                                 ),
-                              )
+                                )
                             ],
                           ),
-                          TextFormField(
+                            second: TextFormField(
                             controller: controller.complementController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.text,
@@ -335,7 +350,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             validator: (value) =>
                                 controller.complementValidator(value),
                           ),
-                          TextFormField(
+                          ),
+                          DesktopFieldPair(
+                            first: TextFormField(
                             controller: controller.neighbornhoodController,
                             style: TextStyles.input,
                             keyboardType: TextInputType.text,
@@ -350,7 +367,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                             validator: (value) =>
                                 controller.neighborhoodValidator(value),
                           ),
-                          GestureDetector(
+                            second: GestureDetector(
                             onTap: controller.canEdit
                                 ? () async {
                                     await controller.searchEstate(context);
@@ -373,7 +390,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                   controller.estateValidator(controller.estate),
                             ),
                           ),
-                          GestureDetector(
+                          ),
+                          DesktopFieldPair(
+                            first: GestureDetector(
                             onTap: controller.canEdit
                                 ? () async {
                                     await controller.searchCity(context);
@@ -396,7 +415,7 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                   controller.cityValidator(controller.city),
                             ),
                           ),
-                          GestureDetector(
+                            second: GestureDetector(
                             onTap: controller.canEdit
                                 ? () async {
                                     await controller.searchGroup(context);
@@ -415,7 +434,9 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                               ),
                             ),
                           ),
-                          GestureDetector(
+                          ),
+                          DesktopFieldPair(
+                            first: GestureDetector(
                             onTap: controller.canEdit
                                 ? () async {
                                     await controller.searchRegion(context);
@@ -432,6 +453,8 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                     FloatingLabelBehavior.always,
                               ),
                             ),
+                          ),
+                            second: const SizedBox.shrink(),
                           ),
                           TextFormField(
                             controller: controller.noteController,
@@ -458,13 +481,18 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                               .alertConfirm(context) ==
                                           true)
                                         {
-                                          File(controller.photoPath01!)
-                                              .delete(),
+                                          if (!kIsWeb)
+                                            File(controller.photoPath01!)
+                                                .delete(),
                                           controller.photoPath01 = null,
                                           setState(() {}),
                                         }
                                     },
-                                    child: Image.file(controller.photo01),
+                                    child: LocalImage(
+                                      path: controller.photoPath01!,
+                                      height: DesktopMetrics.active ? 240 : null,
+                                      fit: DesktopMetrics.active ? BoxFit.contain : null,
+                                    ),
                                   ),
                                 )
                               : Container(),
@@ -478,18 +506,24 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                                               .alertConfirm(context) ==
                                           true)
                                         {
-                                          File(controller.photoPath02!)
-                                              .delete(),
+                                          if (!kIsWeb)
+                                            File(controller.photoPath02!)
+                                                .delete(),
                                           controller.photoPath02 = null,
                                           setState(() {}),
                                         }
                                     },
-                                    child: Image.file(controller.photo02),
+                                    child: LocalImage(
+                                      path: controller.photoPath02!,
+                                      height: DesktopMetrics.active ? 240 : null,
+                                      fit: DesktopMetrics.active ? BoxFit.contain : null,
+                                    ),
                                   ),
                                 )
                               : Container(),
                         ],
                       ),
+                    ),
                     ),
                   ),
                 );

@@ -103,62 +103,53 @@ class HomeHeader extends StatelessWidget {
                 ),
                 Padding(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
-                  child: FittedBox(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            CircleAvatar(
-                              radius: 12.5,
-                              backgroundColor: Colors.white,
-                              child: CircleAvatar(
-                                radius: 12,
-                                backgroundColor: AppColors.caribbeanGreen,
-                                child: Icon(
-                                  Icons.person_rounded,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.only(left: 4, right: 16),
-                              child: Text(
-                                'Olá ${Settings.instance.representativeName ?? ''}',
-                                style: TextStyles.dashboardName,
-                              ),
-                            ),
-                          ],
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      CircleAvatar(
+                        radius: 12.5,
+                        backgroundColor: Colors.white,
+                        child: CircleAvatar(
+                          radius: 12,
+                          backgroundColor: AppColors.caribbeanGreen,
+                          child: Icon(
+                            Icons.person_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                         ),
-                        Text.rich(TextSpan(children: [
-                          TextSpan(
-                            text: '$currentDay',
-                            style: TextStyles.dashboardMonth,
+                      ),
+                      Flexible(
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 8, right: 16),
+                          child: Text(
+                            'Olá ${Settings.instance.representativeName ?? ''}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyles.dashboardName,
                           ),
-                          TextSpan(
-                            text: '/$currentMonth',
-                            style: TextStyles.dashboardDay,
-                          ),
-                        ]))
-                      ],
-                    ),
+                        ),
+                      ),
+                      Text.rich(TextSpan(children: [
+                        TextSpan(
+                          text: '$currentDay',
+                          style: TextStyles.dashboardMonth,
+                        ),
+                        TextSpan(
+                          text: '/$currentMonth',
+                          style: TextStyles.dashboardDay,
+                        ),
+                      ])),
+                    ],
                   ),
                 ),
-                FittedBox(
-                  child: IntrinsicHeight(
-                    child: Padding(
-                      padding:
-                          const EdgeInsets.only(left: 14, right: 14, bottom: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Column(
+                Padding(
+                  padding: const EdgeInsets.only(left: 14, right: 14, bottom: 12),
+                  child: Row(
+                    children: [
+                          Expanded(
+                            child: Column(
                             children: [
                               Text(
                                 'VENDAS DE HOJE',
@@ -182,13 +173,15 @@ class HomeHeader extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            child: VerticalDivider(
-                                color: Colors.white, thickness: 1),
                           ),
-                          Column(
+                          Container(
+                            width: 1,
+                            height: 36,
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            color: Colors.white,
+                          ),
+                          Expanded(
+                            child: Column(
                             children: [
                               Text(
                                 'PEDIDOS HOJE',
@@ -211,10 +204,9 @@ class HomeHeader extends StatelessWidget {
                               ),
                             ],
                           ),
+                          ),
                         ],
                       ),
-                    ),
-                  ),
                 ),
               ],
             ),

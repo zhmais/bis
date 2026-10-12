@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bis/database/repositories/product_stock_repository.dart';
+import 'package:bis/shared/cache/cache_controller.dart';
 import 'package:bis/extensions/numeric_text_editing_controller.dart';
 import 'package:bis/shared/models/product_stock.dart';
 import 'package:bis/shared/settings.dart';
@@ -77,6 +78,7 @@ class OrderItemController {
   late List<ProductStock> productStock;
 
   Future<void> query(String productId) async {
+    await CacheController.instance.ensureProductStock();
     productStock = await ProductStockRepository.instance.query(productId);
   }
 

@@ -9,6 +9,7 @@ import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/company_unit_list_tile/company_unit_list_tile.dart';
 import 'package:bis/shared/widgets/divider/list_divider.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:flutter/material.dart';
 
 class CompanyUnitSearchPage extends StatefulWidget {
@@ -39,7 +40,7 @@ class _CompanyUnitSearchPageState extends State<CompanyUnitSearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBarWidget(title: 'Unidades'),
       body: Column(
         children: [

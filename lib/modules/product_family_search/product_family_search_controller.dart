@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bis/database/repositories/product_family_repository.dart';
+import 'package:bis/shared/cache/cache_controller.dart';
 import 'package:bis/shared/models/product_family.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -16,6 +17,7 @@ class ProdcutFamilySearchController {
 
   void query({String? query}) async {
     _streamController.sink.add(null);
+    await CacheController.instance.ensureProductFamilies();
     final result = await ProductFamilyRepository.instance.query(query);
     _streamController.sink.add(result);
   }

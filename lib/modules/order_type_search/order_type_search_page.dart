@@ -1,6 +1,7 @@
 import 'package:bis/shared/models/order_type.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'order_type_search_arguments.dart';
 import 'order_type_search_controller.dart';
@@ -29,7 +30,7 @@ class _OrderTypeSearchPageState extends State<OrderTypeSearchPage> {
     //Passa argumentos de consulta ou de pedido
     final types = OrderType.types(widget.arguments == null ? 'C' : widget.arguments!.type ?? 'P');
 
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBarWidget(title: 'Tipos de Movimento'),
       body: ListView.separated(
           itemCount: types.length,

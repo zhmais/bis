@@ -1,4 +1,7 @@
+import 'package:bis/database/repositories/app_settings_repository.dart';
+import 'package:bis/database/repositories/representatives_repository.dart';
 import 'package:bis/shared/models/app_settings.dart';
+import 'package:flutter/foundation.dart';
 
 class Settings {
   static final Settings instance = Settings._internal();
@@ -11,10 +14,28 @@ class Settings {
 
   // VARS
   String? _host;
-  String get host => _host ?? '';
+  /// Host usado nas URLs HTTP.
+  /// Na web sempre usa a origem da página (proxy same-origin em `web/router.php`).
+  String get host {
+    if (kIsWeb) return Uri.base.origin;
+    return _host ?? '';
+  }
 
   String? _port;
-  String get port => _port ?? '';
+  String get port {
+    if (kIsWeb) return '';
+    return _port ?? '';
+  }
+
+  /// Host:porta reais salvos nas configurações (alvo do proxy na web).
+  String get remoteApiBase {
+    final h = (_host ?? '').trim();
+    if (h.isEmpty) return '';
+    var p = (_port ?? '').trim();
+    if (p.isEmpty) return h;
+    if (!p.startsWith(':')) p = ':$p';
+    return '$h$p';
+  }
 
   bool? _loggedIn;
   bool get loggedIn => _loggedIn ?? false;
@@ -24,6 +45,25 @@ class Settings {
 
   int? _representativeId;
   int? get representativeId => _representativeId;
+
+  /// O hot reload zera esta memória. O id gravado no banco continua valendo.
+  Future<int?> ensureRepresentativeId() async {
+    if (_representativeId != null && _representativeId != 0) return _representativeId;
+    final stored = await AppSettingsRepository.instance.get();
+    if (stored != null) replaceWithAppSettings(stored);
+    if (_representativeId != null && _representativeId != 0) return _representativeId;
+
+    final name = _representativeName?.trim().toLowerCase();
+    if (name == null || name.isEmpty) return null;
+    final reps = await RepresentativesRepository.instance.all();
+    for (final rep in reps) {
+      if ((rep.name ?? '').trim().toLowerCase() == name && rep.idRep != null && rep.idRep != 0) {
+        _representativeId = rep.idRep;
+        return _representativeId;
+      }
+    }
+    return null;
+  }
 
   String? _representativeName;
   String? get representativeName => _representativeName;

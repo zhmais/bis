@@ -1,3 +1,4 @@
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/shared/themes/app_colors.dart';
@@ -22,10 +23,59 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   }) : super(key: key);
 
   @override
-  Size get preferredSize => Size.fromHeight(_preferredSize);
+  Size get preferredSize => Size.fromHeight(DesktopMetrics.active ? 64 : _preferredSize);
+
+  void _handleBack(BuildContext context) {
+    if (onWillPop == true) {
+      Navigator.maybePop(context);
+    } else if (onBack != null) {
+      onBack!();
+    } else {
+      Navigator.pop(context);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (DesktopMetrics.active) {
+      return Material(
+        elevation: 2,
+        color: AppColors.caribbeanGreen,
+        child: SizedBox(
+          height: preferredSize.height,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                Visibility(
+                  visible: showBackButton ?? true,
+                  replacement: const SizedBox(width: 12),
+                  child: IconButton(
+                    onPressed: () => _handleBack(context),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.montserrat(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+                ...?actions,
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Material(
       elevation: 4,
       borderRadius: BorderRadius.only(
@@ -95,11 +145,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
                     visible: showBackButton ?? true,
                     replacement: SizedBox(height: 48, width: 10),
                     child: IconButton(
-                        onPressed: () => onWillPop == true
-                            ? Navigator.maybePop(context)
-                            : (onBack == null
-                                ? Navigator.pop(context)
-                                : onBack),
+                        onPressed: () => _handleBack(context),
                         icon: Icon(
                           isIOS
                               ? Icons.arrow_back_ios_new

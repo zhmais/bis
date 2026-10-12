@@ -7,7 +7,9 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/financial_list_tile/financial_list_tile.dart';
 import 'package:flutter/cupertino.dart';
@@ -42,7 +44,7 @@ class _FinancialsPageState extends State<FinancialsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBarWidget(title: 'Financeiro'),
       body: Column(
         children: [
@@ -52,7 +54,8 @@ class _FinancialsPageState extends State<FinancialsPage> {
               padding: const EdgeInsets.only(left: 8, right: 8, bottom: 4),
               child: Column(
                 children: [
-                  Stack(
+                  DesktopFieldPair(
+                    first: Stack(
                     alignment: Alignment.bottomRight,
                     children: [
                       GestureDetector(
@@ -77,7 +80,7 @@ class _FinancialsPageState extends State<FinancialsPage> {
                       )
                     ],
                   ),
-                  Row(
+                  second: Row(
                     children: [
                       Expanded(
                         child: Stack(
@@ -104,6 +107,7 @@ class _FinancialsPageState extends State<FinancialsPage> {
                         ),
                       ),
                     ],
+                  ),
                   ),
                   Row(
                     children: [

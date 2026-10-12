@@ -2,6 +2,7 @@ import 'package:bis/modules/take_photo/take_photo_controller.dart';
 import 'package:bis/modules/take_photo/take_photo_status.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class TakePhotoPage extends StatefulWidget {
@@ -32,8 +33,58 @@ class TakePhotoPageState extends State<TakePhotoPage> {
     super.dispose();
   }
 
+  Widget _statusMessage(TakePhotoStatus status) {
+    if (status.hasError) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(status.error, textAlign: TextAlign.center, style: TextStyles.buttonBackground),
+      );
+    }
+    return const CircularProgressIndicator();
+  }
+
+  Widget _webCamera(TakePhotoStatus status) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: const Text('Centralize o arquivo para tirar a foto'),
+      ),
+      body: status.showCamera
+          ? Column(
+              children: [
+                Expanded(child: Center(child: controller.cameraController!.buildPreview())),
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.caribbeanGreen,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                      ),
+                      onPressed: () => controller.takePhoto(context),
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: const Text('Capturar'),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : Center(child: _statusMessage(status)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return ValueListenableBuilder<TakePhotoStatus>(
+        valueListenable: controller.statusNotifier,
+        builder: (_, status, __) => _webCamera(status),
+      );
+    }
+
     return SafeArea(
       top: true,
       bottom: true,
@@ -74,9 +125,20 @@ class TakePhotoPageState extends State<TakePhotoPage> {
                     child: Container(
                       color: Colors.black.withOpacity(0.6),
                       child: Center(
-                          child: Text(
-                        'Toque na tela para capturar a foto',
-                        style: TextStyles.buttonBackground,
+                          child: ValueListenableBuilder<TakePhotoStatus>(
+                        valueListenable: controller.statusNotifier,
+                        builder: (_, status, __) {
+                          if (status.showCamera) {
+                            return Text('Toque na tela para capturar a foto', style: TextStyles.buttonBackground);
+                          }
+                          if (status.hasError) {
+                            return Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Text(status.error, textAlign: TextAlign.center, style: TextStyles.buttonBackground),
+                            );
+                          }
+                          return const CircularProgressIndicator();
+                        },
                       )),
                     ),
                   ),

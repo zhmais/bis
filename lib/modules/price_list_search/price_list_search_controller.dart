@@ -1,4 +1,5 @@
 import 'package:bis/database/repositories/customer_price_list_repository.dart';
+import 'package:bis/shared/cache/cache_controller.dart';
 import 'package:bis/database/repositories/price_list_repository.dart';
 import 'package:bis/modules/payment_term_search/payment_term_search_arguments.dart';
 import 'package:bis/modules/price_list_search/price_list_search_arguments.dart';
@@ -23,6 +24,7 @@ class PriceListSearchController {
   }
 
   Future<void> query(int companyUnitId) async {
+    await CacheController.instance.ensureOrderCatalog();
     final customerPriceLists = await CustomerPriceListRepository.instance.findByCustomerId(_customer.customerId!);
     final validPriceListCodes = customerPriceLists.isEmpty ? [Settings.instance.defaultPriceListCode] : customerPriceLists.map((e) => e.code).toList();
 

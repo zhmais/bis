@@ -1,3 +1,4 @@
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/order_register/order_arguments.dart';
@@ -12,6 +13,7 @@ import 'package:bis/shared/widgets/order_item_list_tile/order_item_list_tile.dar
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
 import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:flutter/material.dart';
 
 class OrderRegisterPage extends StatefulWidget {
@@ -41,7 +43,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
         if (didPop) return;
         await controller.cancel(context);
       },
-      child: Scaffold(
+      child: AppScaffold(
         appBar: AppBarWidget(
           title: 'Pedido',
           //showBackButton: !controller.canEdit,
@@ -51,6 +53,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
             Visibility(
               visible: !controller.canEdit || widget.arguments.order.type == 'O',
               child: IconButton(
+                tooltip: 'Copiar',
                 icon: Icon(
                   Icons.copy_sharp,
                   color: Colors.white,
@@ -63,6 +66,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
             Visibility(
               visible: !controller.canEdit,
               child: IconButton(
+                tooltip: 'Compartilhar',
                 icon: Icon(
                   isIOS ? Icons.ios_share : Icons.share,
                   color: Colors.white,
@@ -75,6 +79,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
             Visibility(
               visible: controller.canEdit,
               child: IconButton(
+                tooltip: 'Vendas do cliente',
                 icon: Icon(
                   Icons.shopping_cart,
                   color: Colors.white,
@@ -85,6 +90,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
 
             //Financeiro
             IconButton(
+              tooltip: 'Financeiro do cliente',
               icon: Icon(
                 Icons.monetization_on_rounded,
                 color: Colors.white,
@@ -159,6 +165,10 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                               ],
                             ),
                           ),
+                          DesktopFieldPair(
+                            first: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
                           //Tipo de Movimento
                           Row(
                             children: [
@@ -218,8 +228,9 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                               ],
                             ),
                           ),
-                          //Representante
-                          Row(
+                              ],
+                            ),
+                            second: Row(
                             children: [
                               Expanded(
                                 flex: 8,
@@ -259,6 +270,7 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                                 ),
                               ),
                             ],
+                          ),
                           ),
                           //Condição de pagamento
                           Visibility(

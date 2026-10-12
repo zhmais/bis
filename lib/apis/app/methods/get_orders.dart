@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart';
+import 'package:bis/apis/app/bis_http.dart';
 import 'package:intl/intl.dart';
-import 'package:http/http.dart' as http;
 
 class GetOrders {
   static Future<GetOrderResponse> execute(
@@ -26,7 +26,7 @@ class GetOrders {
     final uri = Uri.parse(url);
 
     try {
-      final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {
+      final response = await BisHttp.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {
             throw e;
           });
 

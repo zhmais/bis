@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:bis/apis/app/app_api.dart';
-import 'package:http/http.dart' as http;
+import 'package:bis/apis/app/bis_http.dart';
 
 class Recovery {
   static Future<RecoveryResponse> execute(AppApi api, String user) async {
@@ -16,7 +16,7 @@ class Recovery {
     };
 
     try {
-      final response = await http.post(uri, headers: header, body: jsonEncode(data)).timeout(api.timeout);
+      final response = await BisHttp.post(uri, headers: header, body: jsonEncode(data)).timeout(api.timeout);
 
       //Deleta arquivo caso envio seja concluído com sucesso!
       if (response.statusCode == 200) {

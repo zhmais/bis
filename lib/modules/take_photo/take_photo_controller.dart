@@ -1,6 +1,6 @@
 import 'package:bis/modules/take_photo/take_photo_status.dart';
 import 'package:camera/camera.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class TakePhotoController {
@@ -13,18 +13,28 @@ class TakePhotoController {
   void getAvailableCameras() async {
     try {
       final response = await availableCameras();
-      final camera = response.firstWhere((element) => element.lensDirection == CameraLensDirection.back);
+      if (response.isEmpty) {
+        status = TakePhotoStatus.error('Nenhuma câmera disponível neste dispositivo.');
+        return;
+      }
+      final camera = response.firstWhere(
+        (element) => element.lensDirection == CameraLensDirection.back,
+        orElse: () => response.first,
+      );
       cameraController = CameraController(camera, ResolutionPreset.high, enableAudio: false);
       await cameraController!.initialize();
-      await cameraController!.setFocusMode(FocusMode.auto);
-      await cameraController!.lockCaptureOrientation();
+      if (!kIsWeb) {
+        await cameraController!.setFocusMode(FocusMode.auto);
+        await cameraController!.lockCaptureOrientation();
+      }
       status = TakePhotoStatus.available();
     } catch (e) {
-      status = TakePhotoStatus.error(e.toString());
+      status = TakePhotoStatus.error('Não foi possível abrir a câmera.');
     }
   }
 
   takePhoto(BuildContext context) async {
+    if (cameraController == null || !status.showCamera) return;
     try {
       final image = await cameraController!.takePicture();
 

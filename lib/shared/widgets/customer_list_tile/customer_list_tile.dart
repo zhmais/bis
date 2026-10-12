@@ -1,4 +1,6 @@
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/models/customer.dart';
+import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:brasil_fields/brasil_fields.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +17,73 @@ class CustomerListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (DesktopMetrics.active) {
+      final alert = customer.quantTitlesDelay != null && customer.quantTitlesDelay! > 0
+          ? 'Em atraso'
+          : ((customer.quantTitlesDelay == 0 || customer.quantTitlesDelay == null) &&
+                  customer.quantTitlesAlert != null &&
+                  customer.quantTitlesAlert! > 0
+              ? 'Em alerta'
+              : null);
+      final alertStyle = alert == 'Em atraso' ? TextStyles.listContentLargeDanger : TextStyles.listContentLargeWarning;
+      return InkWell(
+        onTap: onTap,
+        hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 4,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${customer.customerId ?? customer.id} - ${_customerTitle(customer)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.listTitle,
+                    ),
+                    if (_shouldShowSocialName(customer))
+                      Text(
+                        customer.socialName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyles.listContent,
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  _documentLabel(customer),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.listContent,
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  '${customer.cityName} / ${customer.uf}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.listContent,
+                ),
+              ),
+              SizedBox(
+                width: 110,
+                child: alert == null
+                    ? const SizedBox.shrink()
+                    : Text(alert, textAlign: TextAlign.end, style: alertStyle),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -34,7 +103,7 @@ class CustomerListTile extends StatelessWidget {
               ),
             SizedBox(height: 2),
             Text(
-              customer.document.toString().length == 14 && UtilBrasilFields.isCNPJValido(customer.document.toString()) ? UtilBrasilFields.obterCnpj(customer.document.toString()) : (customer.document.toString().length == 11 && UtilBrasilFields.isCPFValido(customer.document.toString()) ? UtilBrasilFields.obterCpf(customer.document.toString()) : (customer.document != null ? customer.document.toString() : '')),
+              _documentLabel(customer),
               style: TextStyles.listContent,
             ),
             SizedBox(height: 2),
@@ -78,6 +147,17 @@ class CustomerListTile extends StatelessWidget {
       return fantasy;
     }
     return social.isNotEmpty ? social : fantasy;
+  }
+
+  String _documentLabel(Customer customer) {
+    final document = customer.document?.toString() ?? '';
+    if (document.length == 14 && UtilBrasilFields.isCNPJValido(document)) {
+      return UtilBrasilFields.obterCnpj(document);
+    }
+    if (document.length == 11 && UtilBrasilFields.isCPFValido(document)) {
+      return UtilBrasilFields.obterCpf(document);
+    }
+    return document;
   }
 
   bool _shouldShowSocialName(Customer customer) {

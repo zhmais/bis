@@ -57,7 +57,10 @@ class GoalsController {
 
   Future<void> search() async {
     _streamController.sink.add(null);
-    final result = await AppApi.instance.getGoals(initDate: initDate, finalDate: finalDate, representative: representative!.idRep);
+    final representativeId = representative?.idRep ?? await Settings.instance.ensureRepresentativeId();
+    representative = Representatives(idRep: representativeId, name: representative?.name ?? Settings.instance.representativeName);
+    representativeController.text = representative!.name ?? '';
+    final result = await AppApi.instance.getGoals(initDate: initDate, finalDate: finalDate, representative: representativeId);
 
     _results = result.orders.length;
     _totalGross = result.orders.fold(0, (previousValue, element) => previousValue += element.valueForeseen ?? 0.0);

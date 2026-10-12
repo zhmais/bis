@@ -6,7 +6,9 @@ import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/customer_list_tile/customer_list_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -36,78 +38,60 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBarWidget(title: 'Clientes'),
       // appBar: AppBar(title: Text('Clientes')),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+            padding: EdgeInsets.fromLTRB(
+              DesktopMetrics.active ? 20 : 16,
+              DesktopMetrics.active ? 8 : 16,
+              DesktopMetrics.active ? 20 : 16,
+              12,
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Stack(alignment: Alignment.bottomRight, children: [
-                  TextField(
-                    controller: controller.queryController,
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(hintText: 'Id, razão social ou nome fantasia'),
-                    onSubmitted: (value) => controller.query(query: value),
+                TextField(
+                  controller: controller.queryController,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Id, razão social ou nome fantasia',
+                    suffixIcon: IconButton(
+                      tooltip: 'Limpar busca',
+                      onPressed: () => controller.clearSearch(),
+                      icon: AppIcons.clearSearch,
+                    ),
                   ),
-                  IconButton(
-                    onPressed: () => controller.clearSearch(),
-                    icon: AppIcons.clearSearch,
-                  )
-                ]),
+                  onSubmitted: (value) => controller.query(query: value),
+                ),
+                // Folga para o rótulo flutuante de Estado/Cidade não invadir o campo acima.
+                const SizedBox(height: 20),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          GestureDetector(
-                            onTap: () async {
-                              await controller.searchEstate(context);
-                              setState(() {});
-                            },
-                            child: TextField(
-                              controller: controller.estateController,
-                              enabled: false,
-                              decoration: InputDecoration(
-                                labelText: 'Estado',
-                                floatingLabelBehavior: FloatingLabelBehavior.always,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => controller.clearEstate(),
-                            icon: AppIcons.clearSearch,
-                          )
-                        ],
+                      child: _FilterPickerField(
+                        label: 'Estado',
+                        controller: controller.estateController,
+                        onPick: () async {
+                          await controller.searchEstate(context);
+                          setState(() {});
+                        },
+                        onClear: () => controller.clearEstate(),
                       ),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          GestureDetector(
-                            onTap: () async {
-                              await controller.searchCity(context);
-                              setState(() {});
-                            },
-                            child: TextField(
-                              controller: controller.cityController,
-                              enabled: false,
-                              decoration: InputDecoration(
-                                labelText: 'Cidade',
-                                floatingLabelBehavior: FloatingLabelBehavior.always,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => controller.clearCity(),
-                            icon: AppIcons.clearSearch,
-                          )
-                        ],
+                      child: _FilterPickerField(
+                        label: 'Cidade',
+                        controller: controller.cityController,
+                        onPick: () async {
+                          await controller.searchCity(context);
+                          setState(() {});
+                        },
+                        onClear: () => controller.clearCity(),
                       ),
                     ),
                   ],
@@ -121,7 +105,16 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
                   return snapshot.data?.isNotEmpty ?? true
-                      ? ListView.separated(
+                      ? Column(
+                          children: [
+                            const DesktopTableHeader(cells: [
+                              DesktopHeaderCell('Cliente', flex: 4),
+                              DesktopHeaderCell('Documento', flex: 2),
+                              DesktopHeaderCell('Cidade', flex: 2),
+                              DesktopHeaderCell('Situação', width: 110),
+                            ]),
+                            Expanded(
+                              child: ListView.separated(
                           itemCount: snapshot.data?.length ?? 0,
                           separatorBuilder: (_, __) => Divider(),
                           itemBuilder: (context, index) {
@@ -137,6 +130,9 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                               ),
                             );
                           },
+                        ),
+                            ),
+                          ],
                         )
                       : Center(child: Text('Nenhum cliente encontrado para a busca', style: TextStyles.emptyListText));
                 } else {
@@ -162,6 +158,40 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
               setState(() {});
             },
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Campo de filtro selecionável (Estado/Cidade), sem Stack sobre o TextField.
+class _FilterPickerField extends StatelessWidget {
+  final String label;
+  final TextEditingController controller;
+  final Future<void> Function() onPick;
+  final VoidCallback onClear;
+
+  const _FilterPickerField({
+    required this.label,
+    required this.controller,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      readOnly: true,
+      enableInteractiveSelection: false,
+      onTap: onPick,
+      decoration: InputDecoration(
+        labelText: label,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        suffixIcon: IconButton(
+          tooltip: 'Limpar $label',
+          onPressed: onClear,
+          icon: AppIcons.clearSearch,
         ),
       ),
     );

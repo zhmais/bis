@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bis/database/repositories/order_item_repository.dart';
+import 'package:bis/shared/cache/cache_controller.dart';
 import 'package:bis/database/repositories/product_repository.dart';
 import 'package:bis/modules/product_brand_search/product_brand_search_arguments.dart';
 import 'package:bis/modules/product_family_search/product_family_search_arguments.dart';
@@ -31,6 +32,7 @@ class ProductSearchController {
 
   Future<void> query() async {
     _streamController.sink.add(null);
+    await CacheController.instance.ensureProducts();
     String query = queryController.text;
     final result = await ProductRepository.instance.query(
       companyUnitId: arguments['companyUnitId']!,

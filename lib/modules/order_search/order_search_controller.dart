@@ -10,7 +10,10 @@ import 'package:bis/shared/settings.dart';
 import 'package:flutter/material.dart';
 
 class OrderSearchController {
+  final bool todayOnly;
   List<Order> orders = [];
+
+  OrderSearchController({this.todayOnly = false});
 
   Future<void> init() async {
     await updateOrders();
@@ -51,7 +54,8 @@ class OrderSearchController {
   }
 
   Future<void> updateOrders() async {
-    orders = await OrderRepository.instance.all();
+    final all = await OrderRepository.instance.all();
+    orders = todayOnly ? all.where((order) => order.isTodaySale).toList() : all;
   }
 
   double totalWithDiscount(double total, double discountPercentage) => discountPercentage > 0.0 ? total - ((total * discountPercentage) / 100) : total;

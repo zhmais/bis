@@ -11,6 +11,7 @@ import 'package:bis/database/repositories/estate_repository.dart';
 import 'package:bis/database/repositories/group_repository.dart';
 import 'package:bis/database/repositories/region_repository.dart';
 import 'package:bis/modules/customer_search/customer_search_arguments.dart';
+import 'package:bis/shared/cache/cache_controller.dart';
 import 'package:bis/shared/models/city.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/estate.dart';
@@ -85,6 +86,7 @@ class CustomerRegisterController {
 
   Future<bool> init(Customer? customer) async {
     try {
+      await CacheController.instance.ensureReferenceData();
       estates = await EstateRepository.instance.all();
       groups = await GroupRepository.instance.all();
       regions = await RegionRepository.instance.all();

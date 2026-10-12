@@ -1,3 +1,4 @@
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/models/order.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
@@ -13,6 +14,89 @@ class OrderListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (DesktopMetrics.active) {
+      final status = order.synced
+          ? 'Enviado${order.id == null ? '' : ' · ${order.id}'}'
+          : (order.type == 'O' ? 'Orçamento' : 'Envio pendente');
+      final statusColor = order.synced ? Colors.green : (order.type == 'O' ? Colors.amber[700] : Colors.red);
+      return InkWell(
+        onTap: onTap,
+        hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 4,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${order.customerId} - ${order.customerFantasyName}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.listTitle,
+                    ),
+                    Text(
+                      '${order.companyUnitId} - ${order.companyUnitName}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.listContent,
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: 3,
+                child: Text(
+                  '${order.type} - ${order.typeName}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.listContent,
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  order.dateCreated != null ? DateFormat('dd/MM/yyyy HH:mm').format(order.dateCreated!) : '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.listContent,
+                ),
+              ),
+              SizedBox(
+                width: 168,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: statusColor,
+                      borderRadius: const BorderRadius.all(Radius.circular(4)),
+                    ),
+                    child: Text(
+                      status,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.listContentBackground,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 120,
+                child: Text(
+                  Utils.currencyFormatTwoDigit(order.total, showSymbol: true),
+                  textAlign: TextAlign.end,
+                  style: TextStyles.listTitle,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return InkWell(
       onTap: onTap,
       child: Padding(

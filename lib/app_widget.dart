@@ -16,6 +16,7 @@ import 'package:bis/modules/order_register/finish_order/finish_order_page.dart';
 import 'package:bis/modules/order_register/order_arguments.dart';
 import 'package:bis/modules/order_register/order_item/order_item_page.dart';
 import 'package:bis/modules/order_register/order_register_page.dart';
+import 'package:bis/modules/order_search/order_search_arguments.dart';
 import 'package:bis/modules/order_search/order_search_page.dart';
 import 'package:bis/modules/order_type_search/order_type_search_page.dart';
 import 'package:bis/modules/payment_term_search/payment_term_search_arguments.dart';
@@ -33,8 +34,10 @@ import 'package:bis/modules/sales/sales_page.dart';
 import 'package:bis/modules/sales_items/sales_items_arguments.dart';
 import 'package:bis/modules/settings/settings_page.dart';
 import 'package:bis/modules/splash/splash_page.dart';
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/themes/app_colors.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -47,8 +50,12 @@ import 'modules/sales_items/sales_items_page.dart';
 import 'modules/take_photo/photo_preview_page.dart';
 import 'modules/take_photo/take_photo_page.dart';
 
+final _navigatorKey = GlobalKey<NavigatorState>();
+final _desktopRoutes = DesktopRouteTracker();
+
 class AppWidget extends StatelessWidget {
   AppWidget({Key? key}) : super(key: key) {
+    if (kIsWeb) return;
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitDown,
       DeviceOrientation.portraitUp,
@@ -58,6 +65,53 @@ class AppWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navigatorKey,
+      navigatorObservers: [_desktopRoutes],
+      scrollBehavior: kIsWeb ? const AppScrollBehavior() : null,
+      builder: (context, child) {
+        final shell = DesktopShell(
+          tracker: _desktopRoutes,
+          navigatorKey: _navigatorKey,
+          child: child ?? const SizedBox.shrink(),
+        );
+        if (!isDesktopWeb(context)) return shell;
+        return Theme(
+          data: Theme.of(context).copyWith(
+            hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.4),
+            inputDecorationTheme: InputDecorationTheme(
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: AppColors.stroke),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: AppColors.paoloVeroneseGreen, width: 1.6),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: Colors.red),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: Colors.red, width: 1.6),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            ),
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+                TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+                TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+                TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+                TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+                TargetPlatform.fuchsia: FadeUpwardsPageTransitionsBuilder(),
+              },
+            ),
+          ),
+          child: shell,
+        );
+      },
       debugShowCheckedModeBanner: false,
       localizationsDelegates: [GlobalMaterialLocalizations.delegate],
       title: 'TH+ BIS',
@@ -94,7 +148,12 @@ class AppWidget extends StatelessWidget {
                 ModalRoute.of(context)!.settings.arguments as FinishArguments),
         '/customer_register': (context) => CustomerRegisterPage(
             customer: ModalRoute.of(context)!.settings.arguments as Customer?),
-        '/orders': (context) => OrderSearchPage(),
+        '/orders': (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          return OrderSearchPage(
+            todayOnly: args is OrderSearchArguments && args.todayOnly,
+          );
+        },
         '/sales': (context) => SalesPage(
             arguments:
                 ModalRoute.of(context)!.settings.arguments as SalesArguments?),

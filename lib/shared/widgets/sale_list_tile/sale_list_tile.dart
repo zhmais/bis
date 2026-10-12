@@ -1,4 +1,6 @@
 import 'package:bis/apis/app/methods/get_orders.dart';
+import 'package:bis/shared/layout/desktop_layout.dart';
+import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:flutter/material.dart';
@@ -9,8 +11,55 @@ class SaleListTile extends StatelessWidget {
   final VoidCallback? onTap;
   const SaleListTile({Key? key, required this.order, this.onTap}) : super(key: key);
 
+  Widget _metric(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyles.listLabel),
+        Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyles.listContentLarge),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (DesktopMetrics.active) {
+      return InkWell(
+        onTap: onTap,
+        hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${order.customerId} - ${order.partnerName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.listTitle),
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _metric('Unidade', '${order.companyUnitId} - ${order.companyUnitSocialName}')),
+                  Expanded(child: _metric('Representante', '${order.representativeId} - ${order.representativeName}')),
+                  Expanded(child: _metric('Data', order.issueDate == null ? '' : DateFormat('dd/MM/yyyy').format(order.issueDate!))),
+                  Expanded(child: _metric('Número', '${order.orderId}')),
+                  Expanded(child: _metric('Movimento', '${order.type} - ${order.typeName ?? ''}')),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(child: _metric('Total bruto', Utils.currencyFormatTwoDigit(order.grossValue))),
+                  Expanded(child: _metric('Desconto', Utils.currencyFormatTwoDigit(order.discountValue))),
+                  Expanded(child: _metric('Total líquido', Utils.currencyFormatTwoDigit(order.value))),
+                  const Expanded(child: SizedBox.shrink()),
+                  const Expanded(child: SizedBox.shrink()),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return InkWell(
       onTap: onTap,
       child: Padding(

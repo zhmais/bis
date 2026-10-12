@@ -1,5 +1,7 @@
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/models/order_item.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/widgets/dismissible_background/dismissible_background.dart';
@@ -19,8 +21,63 @@ class OrderItemListTile extends StatelessWidget {
     this.enabled = true,
   }) : super(key: key);
 
+  Widget _metric(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyles.listLabel),
+        Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyles.listContent),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (DesktopMetrics.active) {
+      return InkWell(
+        onTap: onTap,
+        hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${orderItem.productId} - ${orderItem.productName}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.listTitle,
+                    ),
+                  ),
+                  if (enabled)
+                    IconButton(
+                      tooltip: 'Remover item',
+                      onPressed: () => onDismissed?.call(DismissDirection.endToStart),
+                      icon: Icon(Icons.delete_outline, color: Colors.red[400]),
+                    ),
+                ],
+              ),
+              Text(orderItem.barCode, style: TextStyles.listContent),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(child: _metric('Marca', orderItem.brandName)),
+                  Expanded(child: _metric('Família', orderItem.familyName)),
+                  Expanded(child: _metric('Quantidade', Utils.decimalFormat(orderItem.quantity, decimals: Settings.instance.quantityDecimals))),
+                  Expanded(child: _metric('Preço de tabela', Utils.currencyFormatTwoDigit(orderItem.tagPrice))),
+                  Expanded(child: _metric('Desconto', Utils.currencyFormatTwoDigit(orderItem.discountValue))),
+                  Expanded(child: _metric('Preço líquido', Utils.currencyFormatTwoDigit(orderItem.tagPrice - orderItem.discountValue))),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Column(
       children: [
         enabled

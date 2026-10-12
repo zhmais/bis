@@ -1,4 +1,5 @@
 import 'package:bis/apis/app/methods/get_orders_items.dart';
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/themes/app_symbols.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
@@ -11,8 +12,48 @@ class SaleItemListTile extends StatelessWidget {
 
   const SaleItemListTile({Key? key, required this.orderItem}) : super(key: key);
 
+  Widget _metric(String label, String value, {TextStyle? valueStyle}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyles.listLabel),
+        Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: valueStyle ?? TextStyles.listContentLarge),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (DesktopMetrics.active) {
+      final divergent = orderItem.quantityRequired != orderItem.quantityDelivery;
+      final qtyStyle = divergent ? TextStyles.listContentLargeDanger : TextStyles.listContentLargeSuccess;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${orderItem.productId} ${AppSymbols.bullet} ${orderItem.productName}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyles.listTitle,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(child: _metric('Marca', orderItem.brandName ?? '')),
+                Expanded(child: _metric('Família', orderItem.familyName ?? '')),
+                Expanded(child: _metric('Pedido', '${orderItem.quantityRequired!.toStringAsFixed(Settings.instance.quantityDecimals)}', valueStyle: qtyStyle)),
+                Expanded(child: _metric('Entregue', '${orderItem.quantityDelivery!.toStringAsFixed(Settings.instance.quantityDecimals)}', valueStyle: qtyStyle)),
+                Expanded(child: _metric('Unitário', Utils.currencyFormatTwoDigit(orderItem.valueUnit))),
+                Expanded(child: _metric('Total', Utils.currencyFormatTwoDigit(orderItem.valueTotal))),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Column(

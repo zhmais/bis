@@ -11,14 +11,81 @@ class InputText extends StatelessWidget {
   final TextInputType? inputType;
   final TextInputAction? inputAction;
   final String? Function(String?)? validator;
+  final void Function(String)? onFieldSubmitted;
   final InkWell? suffixIcon;
   final bool? obscureText;
   final bool? enabled;
-  const InputText({Key? key, required this.title, this.hintText, required this.titleStyle, this.inputFormatters, this.controller, this.inputType, this.inputAction, this.validator, this.suffixIcon, this.obscureText, this.enabled}) : super(key: key);
+  const InputText({
+    Key? key,
+    required this.title,
+    this.hintText,
+    required this.titleStyle,
+    this.inputFormatters,
+    this.controller,
+    this.inputType,
+    this.inputAction,
+    this.validator,
+    this.onFieldSubmitted,
+    this.suffixIcon,
+    this.obscureText,
+    this.enabled,
+  }) : super(key: key);
 
-  factory InputText.normalTitle({required String title, String? hintText, TextEditingController? controller, TextInputType? inputType, TextInputAction? inputAction, final List<TextInputFormatter>? inputFormatters, String? Function(String?)? validator, InkWell? suffixIcon, bool? obscureText, bool? enabled}) => InputText(title: title, hintText: hintText, controller: controller, inputType: inputType, inputAction: inputAction, inputFormatters: inputFormatters, validator: validator, suffixIcon: suffixIcon, obscureText: obscureText, enabled: enabled, titleStyle: TextStyles.inputTitle);
+  factory InputText.normalTitle({
+    required String title,
+    String? hintText,
+    TextEditingController? controller,
+    TextInputType? inputType,
+    TextInputAction? inputAction,
+    final List<TextInputFormatter>? inputFormatters,
+    String? Function(String?)? validator,
+    void Function(String)? onFieldSubmitted,
+    InkWell? suffixIcon,
+    bool? obscureText,
+    bool? enabled,
+  }) =>
+      InputText(
+        title: title,
+        hintText: hintText,
+        controller: controller,
+        inputType: inputType,
+        inputAction: inputAction,
+        inputFormatters: inputFormatters,
+        validator: validator,
+        onFieldSubmitted: onFieldSubmitted,
+        suffixIcon: suffixIcon,
+        obscureText: obscureText,
+        enabled: enabled,
+        titleStyle: TextStyles.inputTitle,
+      );
 
-  factory InputText.largeTitle({required String title, String? hintText, TextEditingController? controller, TextInputType? inputType, TextInputAction? inputAction, final List<TextInputFormatter>? inputFormatters, String? Function(String?)? validator, InkWell? suffixIcon, bool? obscureText, bool? enabled}) => InputText(title: title, hintText: hintText, controller: controller, inputType: inputType, inputAction: inputAction, inputFormatters: inputFormatters, validator: validator, suffixIcon: suffixIcon, obscureText: obscureText, enabled: enabled, titleStyle: TextStyles.inputTitleLarge);
+  factory InputText.largeTitle({
+    required String title,
+    String? hintText,
+    TextEditingController? controller,
+    TextInputType? inputType,
+    TextInputAction? inputAction,
+    final List<TextInputFormatter>? inputFormatters,
+    String? Function(String?)? validator,
+    void Function(String)? onFieldSubmitted,
+    InkWell? suffixIcon,
+    bool? obscureText,
+    bool? enabled,
+  }) =>
+      InputText(
+        title: title,
+        hintText: hintText,
+        controller: controller,
+        inputType: inputType,
+        inputAction: inputAction,
+        inputFormatters: inputFormatters,
+        validator: validator,
+        onFieldSubmitted: onFieldSubmitted,
+        suffixIcon: suffixIcon,
+        obscureText: obscureText,
+        enabled: enabled,
+        titleStyle: TextStyles.inputTitleLarge,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +104,7 @@ class InputText extends StatelessWidget {
             keyboardType: inputType,
             textInputAction: inputAction,
             validator: validator,
+            onFieldSubmitted: onFieldSubmitted,
             obscureText: obscureText ?? false,
             style: TextStyles.input,
             enabled: enabled ?? true,

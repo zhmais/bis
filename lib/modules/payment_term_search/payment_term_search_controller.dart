@@ -1,4 +1,5 @@
 import 'package:bis/database/repositories/customer_payment_term_repository.dart';
+import 'package:bis/shared/cache/cache_controller.dart';
 import 'package:bis/database/repositories/order_item_repository.dart';
 import 'package:bis/database/repositories/order_repository.dart';
 import 'package:bis/database/repositories/payment_term_repository.dart';
@@ -38,6 +39,7 @@ class PaymentTermSearchController {
   }
 
   Future<void> query(int companyUnitId) async {
+    await CacheController.instance.ensureOrderCatalog();
     final customerPaymentTerms = await CustomerPaymentTermRepository.instance.findByCustomerId(_customer.customerId!);
     final List<int> permittedIds = customerPaymentTerms.isEmpty ? [] : customerPaymentTerms.map((e) => e.paymentTermId).toList();
 

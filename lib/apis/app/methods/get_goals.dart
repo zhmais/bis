@@ -2,17 +2,20 @@ import 'dart:convert';
 
 import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart';
+import 'package:bis/apis/app/bis_http.dart';
 import 'package:intl/intl.dart';
-import 'package:http/http.dart' as http;
 
 class GetGoals {
   static Future<GetGoalslResponse> execute(AppApi api, DateTime? initDate, DateTime? finalDate, int? representativeId) async {
+    if (representativeId == null || representativeId == 0) {
+      return GetGoalslResponse(statusCode: 400, message: 'Código do representante não encontrado!', orders: []);
+    }
     final url = '${api.host}${api.port}/bis_painel/api/metas?id_rep=$representativeId' + (initDate == null ? '' : '&dt_inicial=${DateFormat('dd-MM-yyyy').format(initDate)}') + (finalDate == null ? '' : '&dt_final=${DateFormat('dd-MM-yyyy').format(finalDate)}');
 
     final uri = Uri.parse(url);
 
     try {
-      final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {
+      final response = await BisHttp.get(uri, headers: {'token': api.token}).timeout(api.timeout).catchError((e) {
             throw e;
           });
 
@@ -31,7 +34,22 @@ class GetGoalslResponse {
   GetGoalslResponse({required this.statusCode, required this.message, required this.orders});
 
   factory GetGoalslResponse.parse(Response response) {
-    return GetGoalslResponse(statusCode: response.statusCode, message: response.statusCode == 200 ? null : response.body, orders: (jsonDecode(response.body) as List<dynamic>).map((e) => GoalsResponse.fromJson(e)).toList());
+    if (response.statusCode != 200) {
+      return GetGoalslResponse(statusCode: response.statusCode, message: response.body, orders: []);
+    }
+    try {
+      final decoded = jsonDecode(response.body);
+      final rawList = decoded is List ? decoded : const [];
+      final orders = <GoalsResponse>[];
+      for (final item in rawList) {
+        try {
+          orders.add(GoalsResponse.fromJson(item));
+        } catch (_) {}
+      }
+      return GetGoalslResponse(statusCode: 200, message: null, orders: orders);
+    } catch (e) {
+      return GetGoalslResponse(statusCode: response.statusCode, message: 'Erro ao ler metas: $e', orders: []);
+    }
   }
 }
 
@@ -56,15 +74,50 @@ class GoalsResponse {
   });
 
   factory GoalsResponse.fromJson(dynamic json) {
+    final map = json is Map<String, dynamic> ? json : Map<String, dynamic>.from(json as Map);
     return GoalsResponse(
-      date: json['data'] != null ? DateTime.tryParse(json['data']) : null,
-      representativeId: json['id_rep'] == null ? null : int.parse(json['id_rep']),
-      representativeName: json['nome_rep'] == null ? null : json['nome_rep'],
-      quantForeseen: json['quant_previsto'] == null ? null : int.parse(json['quant_previsto']),
-      quantAccomplished: json['quant_real'] == null ? null : int.parse(json['quant_real']),
-      valueForeseen: json['vr_previsto'] == null ? null : double.parse(json['vr_previsto']),
-      valueAccomplished: json['vr_real'] == null ? null : double.parse(json['vr_real']),
-      percent: json['perc'] == null ? null : double.parse(json['perc']),
+      date: _asDate(map['data']),
+      representativeId: _asInt(map['id_rep']),
+      representativeName: map['nome_rep']?.toString(),
+      quantForeseen: _asInt(map['quant_previsto']),
+      quantAccomplished: _asInt(map['quant_real']),
+      valueForeseen: _asDouble(map['vr_previsto']),
+      valueAccomplished: _asDouble(map['vr_real']),
+      percent: _asDouble(map['perc']),
     );
   }
+}
+
+int? _asInt(dynamic value) {
+  if (value == null || value == '') return null;
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return int.tryParse(value.toString().trim());
+}
+
+double? _asDouble(dynamic value) {
+  if (value == null || value == '') return null;
+  if (value is double) return value;
+  if (value is num) return value.toDouble();
+  var text = value.toString().trim();
+  if (text.contains(',') && text.contains('.')) {
+    text = text.replaceAll('.', '').replaceAll(',', '.');
+  } else if (text.contains(',')) {
+    text = text.replaceAll(',', '.');
+  }
+  return double.tryParse(text);
+}
+
+DateTime? _asDate(dynamic value) {
+  if (value == null || value == '') return null;
+  if (value is DateTime) return value;
+  final text = value.toString().trim();
+  final iso = DateTime.tryParse(text);
+  if (iso != null) return iso;
+  for (final pattern in ['dd-MM-yyyy', 'dd/MM/yyyy', 'yyyy-MM-dd', 'dd-MM-yyyy HH:mm:ss']) {
+    try {
+      return DateFormat(pattern).parse(text);
+    } catch (_) {}
+  }
+  return null;
 }

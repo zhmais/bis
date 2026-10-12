@@ -1,5 +1,6 @@
 import 'package:bis/shared/utils/platform_info.dart';
 
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/modules/order_register/order_item/order_item_controller.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/themes/app_colors.dart';
@@ -9,6 +10,7 @@ import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/numeric_text_form_field/numeric_text_form_field.dart';
 import 'package:bis/shared/widgets/product_stock_list_tile/product_stock_list_tile.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -114,11 +116,11 @@ class _OrderItemPageState extends State<OrderItemPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScaffold(
       backgroundColor: AppColors.background,
       appBar: AppBarWidget(
         title: 'Item do Pedido',
-        showBackButton: false,
+        showBackButton: DesktopMetrics.active,
       ),
       body: SafeArea(
         child: Padding(
@@ -126,6 +128,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
           child: Form(
             key: controller.formKey,
             child: SingleChildScrollView(
+              child: DesktopScrollForm(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -303,6 +306,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                         )
                       : Container(),
                 ],
+              ),
               ),
             ),
           ),

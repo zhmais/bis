@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bis/database/repositories/customer_repository.dart';
+import 'package:bis/shared/cache/cache_controller.dart';
 import 'package:bis/modules/order_type_search/order_type_search_arguments.dart';
 import 'package:bis/shared/models/city.dart';
 import 'package:bis/shared/models/company_unit.dart';
@@ -22,6 +23,7 @@ class CustomerSearchController {
 
   void query({String? query}) async {
     _streamController.sink.add(null);
+    await CacheController.instance.ensureCustomers();
     final result = await CustomerRepository.instance.query(
       customerId: int.tryParse(query ?? ''),
       uf: estate?.uf,

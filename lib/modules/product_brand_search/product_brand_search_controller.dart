@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bis/database/repositories/product_brand_repository.dart';
+import 'package:bis/shared/cache/cache_controller.dart';
 import 'package:bis/shared/models/product_brand.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -16,6 +17,7 @@ class ProductBrandSearchController {
 
   void query({String? query}) async {
     _streamController.sink.add(null);
+    await CacheController.instance.ensureProductBrands();
     final result = await ProductBrandRepository.instance.query(query);
     _streamController.sink.add(result);
   }

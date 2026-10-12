@@ -1,16 +1,20 @@
 import 'package:universal_io/io.dart';
 import 'package:bis/shared/utils/platform_info.dart';
 
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/modules/order_register/finish_order/finish_order_arguments.dart';
 import 'package:bis/modules/order_register/finish_order/finish_order_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/local_image/local_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:bis/shared/widgets/numeric_text_form_field/numeric_text_form_field.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
 import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/keyboard_overlay/keyboard_overlay.dart';
@@ -66,7 +70,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
         if (!mounted) return;
         Navigator.of(context).pop();
       },
-      child: Scaffold(
+      child: AppScaffold(
         backgroundColor: AppColors.background,
 
         //App bar
@@ -82,6 +86,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                 child: Form(
                   key: controller.formKey,
                   child: SingleChildScrollView(
+                    child: DesktopScrollForm(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -255,13 +260,17 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                   onTap: () async => {
                                     if (await controller.alertConfirm(context) == true)
                                       {
-                                        File(controller.photoPath01!).delete(),
+                                        if (!kIsWeb) File(controller.photoPath01!).delete(),
                                         controller.photoPath01 = "",
                                         controller.saveAndSend(context, false, false),
                                         setState(() {}),
                                       }
                                   },
-                                  child: Image.file(controller.photo01),
+                                  child: LocalImage(
+                                    path: controller.photoPath01!,
+                                    height: DesktopMetrics.active ? 240 : null,
+                                    fit: DesktopMetrics.active ? BoxFit.contain : null,
+                                  ),
                                 ),
                               )
                             : Container(),
@@ -275,17 +284,22 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                                   onTap: () async => {
                                     if (await controller.alertConfirm(context) == true)
                                       {
-                                        File(controller.photoPath02!).delete(),
+                                        if (!kIsWeb) File(controller.photoPath02!).delete(),
                                         controller.photoPath02 = "",
                                         controller.saveAndSend(context, false, false),
                                         setState(() {}),
                                       }
                                   },
-                                  child: Image.file(controller.photo02),
+                                  child: LocalImage(
+                                    path: controller.photoPath02!,
+                                    height: DesktopMetrics.active ? 240 : null,
+                                    fit: DesktopMetrics.active ? BoxFit.contain : null,
+                                  ),
                                 ),
                               )
                             : Container(),
                       ],
+                    ),
                     ),
                   ),
                 ),

@@ -1,36 +1,53 @@
 import 'dart:convert';
 import 'package:bis/apis/app/app_api.dart';
-import 'package:http/http.dart' as http;
+import 'package:bis/apis/app/bis_http.dart';
 
 class Login {
   static Future<LoginResponse> execute(AppApi api, String user, String password) async {
-    final url = '${api.host}${api.port}/bis_painel/api/login';
-    final uri = Uri.parse(url);
-
-    final header = {
-      'Content-Type': 'application/json',
-    };
-
-    final data = {
-      'id_rep': user,
-      'senha': password,
-    };
-
     try {
-      final response = await http.post(uri, headers: header, body: jsonEncode(data)).timeout(api.timeout);
+      await BisHttp.ensureSettingsLoaded();
 
-      //Deleta arquivo caso envio seja concluído com sucesso!
+      final url = '${api.host}${api.port}/bis_painel/api/login';
+      final uri = Uri.parse(url);
+
+      final header = {
+        'Content-Type': 'application/json',
+      };
+
+      final data = {
+        'id_rep': user,
+        'senha': password,
+      };
+
+      final response = await BisHttp.post(uri, headers: header, body: jsonEncode(data)).timeout(api.timeout);
+
       if (response.statusCode == 200) {
         return LoginResponse.fromJson(response.statusCode, jsonDecode(response.body));
-      } else if (response.statusCode == 400) {
-        final data = jsonDecode(response.body);
-        return LoginResponse.fail(response.statusCode, data['message']);
-      } else {
-        final data = jsonDecode(response.body);
-        return LoginResponse.fromJson(response.statusCode, data['message']);
       }
+
+      try {
+        final body = jsonDecode(response.body);
+        if (body is Map) {
+          final message = (body['message'] ?? body['mensagem'] ?? '').toString();
+          if (message.isNotEmpty) {
+            return LoginResponse.fail(response.statusCode, message);
+          }
+          if (body.containsKey('success')) {
+            return LoginResponse.fromJson(response.statusCode, body);
+          }
+        }
+      } catch (_) {}
+
+      return LoginResponse.fail(
+        response.statusCode,
+        'Não conseguimos realizar o login (HTTP ${response.statusCode})\nSe o erro persistir procure o suporte',
+      );
     } catch (e) {
-      return LoginResponse(statusCode: 500, success: false, message: 'Não conseguimos realizar a recuperação de senha\nSe o erro persistir procure o suporte');
+      return LoginResponse(
+        statusCode: 500,
+        success: false,
+        message: 'Não conseguimos realizar o login\nSe o erro persistir procure o suporte',
+      );
     }
   }
 }
@@ -66,11 +83,11 @@ class LoginResponse {
 
     return LoginResponse(
       statusCode: statusCode,
-      success: json['success'],
-      representativeId: json['id_rep'] == null ? null : int.parse(json['id_rep']),
+      success: json['success'] == true,
+      representativeId: json['id_rep'] == null ? null : int.parse(json['id_rep'].toString()),
       representativeName: json['nome_rep'],
       token: json['token'],
-      message: json['mensagem'],
+      message: json['mensagem'] ?? json['message'],
       parameters: json['parametros'] == null ? null : ParametersResponse.fromJson(json['parametros']),
       representatives: json['representantes'] == null ? null : representatives,
       discounts: json['descontos'] == null ? null : discounts,
@@ -106,13 +123,13 @@ class ParametersResponse {
 
   factory ParametersResponse.fromJson(dynamic json) {
     return ParametersResponse(
-      orderMinimunValue: json['vr_pedido_minimo'] == null ? null : double.tryParse(json['vr_pedido_minimo']),
+      orderMinimunValue: json['vr_pedido_minimo'] == null ? null : double.tryParse(json['vr_pedido_minimo'].toString()),
       rejectOutOfStockSale: json['autoriza_item_sem_estoque'] == null ? false : json['autoriza_item_sem_estoque'] == 'N',
       orderShareOption: json['exp_rel_ped_tipo'] as String?,
-      quantityDecimals: json['qtd_casas_decimais_ped'] == null ? 0 : int.parse(json['qtd_casas_decimais_ped']),
+      quantityDecimals: json['qtd_casas_decimais_ped'] == null ? 0 : int.parse(json['qtd_casas_decimais_ped'].toString()),
       orderNoteRequired: json['obrig_envio_obs_ped'] == null ? false : json['obrig_envio_obs_ped'] == 'S',
       paymentTermDiscountType: json['acatar_desc_cond_pagto'] ?? 'C',
-      defaultPriceListCode: json['id_tabela_padrao'] == null ? 0 : int.tryParse(json['id_tabela_padrao']) ?? 0,
+      defaultPriceListCode: json['id_tabela_padrao'] == null ? 0 : int.tryParse(json['id_tabela_padrao'].toString()) ?? 0,
       grupoDescRep: json['grupo_desc_rep'],
     );
   }
@@ -126,7 +143,7 @@ class RepresentativesResponse {
 
   factory RepresentativesResponse.fromJson(dynamic json) {
     return RepresentativesResponse(
-      idRep: json['id_rep'] == null ? null : int.parse(json['id_rep']),
+      idRep: json['id_rep'] == null ? null : int.parse(json['id_rep'].toString()),
       nameRep: json['nome_rep'] == null ? null : json['nome_rep'],
     );
   }
@@ -145,9 +162,9 @@ class DiscountsResponse {
 
   factory DiscountsResponse.fromJson(dynamic json) {
     return DiscountsResponse(
-      minValue: json['vr_minimo'] == null ? 0 : double.parse(json['vr_minimo']),
-      maxValue: json['vr_maximo'] == null ? 0 : double.parse(json['vr_maximo']),
-      percDesc: json['perc_desc'] == null ? 0 : double.parse(json['perc_desc']),
+      minValue: json['vr_minimo'] == null ? 0 : double.parse(json['vr_minimo'].toString()),
+      maxValue: json['vr_maximo'] == null ? 0 : double.parse(json['vr_maximo'].toString()),
+      percDesc: json['perc_desc'] == null ? 0 : double.parse(json['perc_desc'].toString()),
     );
   }
 }
@@ -169,11 +186,11 @@ class DiscountsGroupsResponse {
 
   factory DiscountsGroupsResponse.fromJson(dynamic json) {
     return DiscountsGroupsResponse(
-      idEmpresa: json['id_empresa'] == null ? 0 : int.tryParse(json['id_empresa']),
+      idEmpresa: json['id_empresa'] == null ? 0 : int.tryParse(json['id_empresa'].toString()),
       grupoDescParc: json['grupo_desc_parc'],
       grupoDescProd: json['grupo_desc_prod'],
       grupoDescRep: json['grupo_desc_rep'],
-      percDesc: json['perc_desc'] == null ? 0 : double.parse(json['perc_desc']),
+      percDesc: json['perc_desc'] == null ? 0 : double.parse(json['perc_desc'].toString()),
     );
   }
 }

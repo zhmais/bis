@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:bis/apis/app/app_api.dart';
-import 'package:http/http.dart' as http;
+import 'package:bis/apis/app/bis_http.dart';
 
 class PostOrder {
   static Future<PostOrderResponse> execute(AppApi api, Map data) async {
@@ -9,12 +9,9 @@ class PostOrder {
     final uri = Uri.parse(url);
 
     try {
-      final response = await http
+      final response = await BisHttp
           .post(uri, headers: {'token': api.token}, body: jsonEncode(data))
-          .timeout(api.timeout)
-          .catchError((e) {
-        throw e;
-      });
+          .timeout(api.timeout);
 
       if (![200, 400].contains(response.statusCode)) {
         return PostOrderResponse(

@@ -82,8 +82,11 @@ class AnaliticsController {
 
   Future<void> search() async {
     _streamController.sink.add(null);
-    final result = await AppApi.instance.getAnalitics(initDate: initDate, finalDate: finalDate, representative: representative!.idRep);
-    final resultComparative = await AppApi.instance.getAnalitics(initDate: initDateComparative, finalDate: finalDateComparative, representative: representative!.idRep);
+    final representativeId = representative?.idRep ?? await Settings.instance.ensureRepresentativeId();
+    representative = Representatives(idRep: representativeId, name: representative?.name ?? Settings.instance.representativeName);
+    representativeController.text = representative!.name ?? '';
+    final result = await AppApi.instance.getAnalitics(initDate: initDate, finalDate: finalDate, representative: representativeId);
+    final resultComparative = await AppApi.instance.getAnalitics(initDate: initDateComparative, finalDate: finalDateComparative, representative: representativeId);
 
     _total = result.orders.fold(0, (previousValue, element) => previousValue += element.total ?? 0.0);
     _quant = result.orders.fold(0, (previousValue, element) => previousValue += element.totalPositive ?? 0.0);

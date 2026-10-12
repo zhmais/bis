@@ -1,12 +1,12 @@
 {
-    "name": "bis",
-    "short_name": "bis",
+    "name": "TH+ BIS",
+    "short_name": "BIS",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#26977B",
+    "theme_color": "#26977B",
+    "description": "TH+ BIS",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

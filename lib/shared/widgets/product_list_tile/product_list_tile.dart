@@ -1,5 +1,7 @@
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/models/product.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_symbols.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
@@ -14,8 +16,65 @@ class ProductListTile extends StatelessWidget {
 
   const ProductListTile({Key? key, required this.product, required this.paymentTermDiscount, this.onTap, this.onLongPress}) : super(key: key);
 
+  Widget _metric(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyles.listLabel),
+        Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyles.listContent),
+      ],
+    );
+  }
+
+  double get _discount => product.discountValue + (paymentTermDiscount > 0 ? product.tagPrice * paymentTermDiscount / 100 : 0);
+
   @override
   Widget build(BuildContext context) {
+    if (DesktopMetrics.active) {
+      return InkWell(
+        onTap: onTap,
+        hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${product.productId} ${AppSymbols.bullet} ${product.name}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.listTitle,
+                    ),
+                  ),
+                  if (product.urlImage1 != '')
+                    IconButton(
+                      tooltip: 'Ver foto',
+                      onPressed: onLongPress ?? () => Navigator.pushNamed(context, '/product_photo', arguments: product.urlImage1),
+                      icon: Icon(Icons.photo_outlined, color: AppColors.paoloVeroneseGreen),
+                    ),
+                ],
+              ),
+              Text(product.barCode, style: TextStyles.listContent),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(child: _metric('Marca', product.brandName)),
+                  Expanded(child: _metric('Família', product.familyName)),
+                  Expanded(child: _metric('Estoque', Utils.decimalFormat(product.stock, decimals: Settings.instance.quantityDecimals))),
+                  Expanded(child: _metric('Preço de tabela', Utils.currencyFormatTwoDigit(product.tagPrice))),
+                  Expanded(child: _metric('Desconto', Utils.currencyFormatTwoDigit(_discount))),
+                  Expanded(child: _metric('Preço final', Utils.currencyFormatTwoDigit(product.tagPrice - _discount))),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Column(
       children: [
         product.urlImage1 != ''

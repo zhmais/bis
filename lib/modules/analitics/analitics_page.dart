@@ -6,7 +6,9 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_icons.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -44,42 +46,47 @@ class _AnaliticsPageState extends State<AnaliticsPage> {
     super.dispose();
   }
 
-  static SfCartesianChart createChart(double quant, double quantComparative, double result, double resultComparative) {
-    //double quantPercent = quant > 0 ? quantComparative / quant * 100 : 100;
-    //double resultPercent = result > 0 ? resultComparative / result * 100 : 100;
-
-    List<_SalesData> data = [
-      _SalesData('Atual', result, quant, Colors.blue),
-      _SalesData('Comparativo', resultComparative, quantComparative, Colors.red),  
-    ];
-
-    //Initialize the chart widget
+  static SfCartesianChart _barChart(String title, List<_SalesData> data) {
     return SfCartesianChart(
       primaryXAxis: CategoryAxis(),
-      // Chart title
-      title: ChartTitle(text: 'Vendas'),
+      title: ChartTitle(text: title),
       tooltipBehavior: TooltipBehavior(enable: true),
-      enableSideBySideSeriesPlacement: false,
       series: <CartesianSeries<_SalesData, String>>[
         ColumnSeries<_SalesData, String>(
           dataSource: data,
           xValueMapper: (_SalesData sales, _) => sales.legend,
           yValueMapper: (_SalesData sales, _) => sales.value,
           pointColorMapper: (_SalesData sales, _) => sales.color,
-          name: 'Vendas',
-          // Enable data label
-          dataLabelSettings: DataLabelSettings(isVisible: true),
+          name: title,
+          dataLabelSettings: const DataLabelSettings(isVisible: true),
         ),
-        
-        ColumnSeries<_SalesData, String>(
-          dataSource: data,
-          xValueMapper: (_SalesData sales, _) => sales.legend,
-          yValueMapper: (_SalesData sales, _) => sales.compartive,
-          name: 'Vendas',
-          // Enable data label
-          dataLabelSettings: DataLabelSettings(isVisible: true),
-        ),
-    ],);
+      ],
+    );
+  }
+
+  Widget _charts(double quant, double quantComparative, double result, double resultComparative) {
+    final valueChart = _barChart('Valor', [
+      _SalesData('Atual', result, 0, Colors.blue),
+      _SalesData('Comparativo', resultComparative, 0, Colors.red),
+    ]);
+    final qtyChart = _barChart('Positivação', [
+      _SalesData('Atual', quant, 0, AppColors.paoloVeroneseGreen),
+      _SalesData('Comparativo', quantComparative, 0, Colors.orange),
+    ]);
+    if (DesktopMetrics.active) {
+      return Row(
+        children: [
+          Expanded(child: valueChart),
+          Expanded(child: qtyChart),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        Expanded(child: valueChart),
+        Expanded(child: qtyChart),
+      ],
+    );
   }
   
   
@@ -87,7 +94,7 @@ class _AnaliticsPageState extends State<AnaliticsPage> {
   Widget build(BuildContext context) {
     
 
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBarWidget(title: 'Análises'),
       body: Column(
         children: [
@@ -242,8 +249,8 @@ class _AnaliticsPageState extends State<AnaliticsPage> {
                 if (snapshot.hasData) {
                   if (snapshot.data?.isNotEmpty == true && (controller.quant > 0 || controller.quantComparative > 0)) {
                     return Column(
-                      children: [                        
-                        createChart(controller.quant, controller.quantComparative, controller.total, controller.totalComparative),
+                      children: [
+                        Expanded(child: _charts(controller.quant, controller.quantComparative, controller.total, controller.totalComparative)),
                         Container(
                           color: AppMaterialColors.paoloVeroneseGreen[50],
                           padding: EdgeInsets.all(8),

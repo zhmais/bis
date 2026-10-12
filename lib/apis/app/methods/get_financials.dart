@@ -1,10 +1,11 @@
 import 'dart:convert';
 
 import 'package:bis/apis/app/app_api.dart';
+import 'package:bis/shared/settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart';
+import 'package:bis/apis/app/bis_http.dart';
 import 'package:intl/intl.dart';
-import 'package:http/http.dart' as http;
 
 class GetFinancials {
   static Future<GetFinancialResponse> execute(
@@ -16,10 +17,11 @@ class GetFinancials {
     int? representativeId,
   }) async {
     final params = <String, String>{};
-    final idRep = representativeId ?? api.representativeId;
-    if (idRep != 0) {
-      params['id_rep'] = '$idRep';
+    final idRep = representativeId ?? await Settings.instance.ensureRepresentativeId();
+    if (idRep == null) {
+      return GetFinancialResponse(statusCode: 400, message: 'Código do representante não encontrado!', orders: []);
     }
+    params['id_rep'] = '$idRep';
     if (companyUnitId != null) {
       params['unidade'] = '$companyUnitId';
     }
@@ -37,7 +39,7 @@ class GetFinancials {
     debugPrint('GET titulos $uri');
 
     try {
-      final response = await http.get(uri, headers: {'token': api.token}).timeout(api.timeout);
+      final response = await BisHttp.get(uri, headers: {'token': api.token}).timeout(api.timeout);
       debugPrint('GET titulos status=${response.statusCode} bytes=${response.bodyBytes.length}');
       return GetFinancialResponse.parse(response);
     } catch (e) {

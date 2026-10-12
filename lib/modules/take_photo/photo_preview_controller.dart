@@ -1,5 +1,6 @@
 import 'package:universal_io/io.dart';
 import 'package:bis/shared/utils/platform_info.dart';
+import 'package:flutter/foundation.dart';
 import 'dart:typed_data';
 import 'package:exif/exif.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -14,6 +15,7 @@ class PhotoPreviewController {
   }
 
   Future<void> fixExifRotation() async {
+    if (kIsWeb) return;
     await Future.delayed(Duration(milliseconds: 500));
     final originalFile = File(photoPath);
     Uint8List imageBytes = await originalFile.readAsBytes();

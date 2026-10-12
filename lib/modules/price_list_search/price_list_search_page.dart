@@ -7,6 +7,7 @@ import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/price_list_list_tile/price_list_list_tile.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:flutter/material.dart';
 
 class PriceListSearchPage extends StatefulWidget {
@@ -33,7 +34,7 @@ class _PriceListSearchPageState extends State<PriceListSearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScaffold(
       backgroundColor: AppColors.background,
       appBar: AppBarWidget(title: 'Tabelas de Preço'),
       body: Column(

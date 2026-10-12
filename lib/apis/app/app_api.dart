@@ -175,6 +175,11 @@ class AppApi {
   int get representativeId => Settings.instance.representativeId!;
   String get token => Settings.instance.token;
   String get host => Settings.instance.host;
-  String get port => Settings.instance.port.isEmpty ? '' : ':${Settings.instance.port}';
+  String get port {
+    final raw = Settings.instance.port.trim();
+    if (raw.isEmpty) return '';
+    // Aceita porta salva como "8082" ou ":8082" (legado) sem duplicar o ":".
+    return raw.startsWith(':') ? raw : ':$raw';
+  }
   String get grupoDescRep => Settings.instance.grupoDescRep;
 }

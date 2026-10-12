@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart' as http;
+import 'package:bis/apis/app/bis_http.dart';
 
 class PostCustomer {
   static Future<PostCustomerResponse> execute(AppApi api, Map data) async {
@@ -13,7 +14,7 @@ class PostCustomer {
     };
 
     try {
-      final response = await http
+      final response = await BisHttp
           .post(uri, headers: headers, body: jsonEncode(data))
           .timeout(api.timeout);
 

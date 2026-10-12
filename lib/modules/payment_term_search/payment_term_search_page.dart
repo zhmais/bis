@@ -7,6 +7,7 @@ import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/payment_term_list_tile/payment_term_list_tile.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:flutter/material.dart';
 
 class PaymentTermSearchPage extends StatefulWidget {
@@ -31,7 +32,7 @@ class _PaymentTermSearchPageState extends State<PaymentTermSearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScaffold(
       backgroundColor: AppColors.background,
       appBar: AppBarWidget(title: 'Condições de Pagamento'),
       body: Column(

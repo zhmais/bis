@@ -5,7 +5,6 @@ import 'package:bis/database/repositories/discounts_groups_respository.dart';
 import 'package:bis/database/repositories/discounts_respository.dart';
 import 'package:bis/database/repositories/representatives_repository.dart';
 import 'package:bis/database/repositories/app_settings_repository.dart';
-import 'package:bis/shared/models/app_settings.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
@@ -31,15 +30,46 @@ class LoginController {
     }
 
     try {
-      final result = await FutureProgressDialogWidget.show(context, AppApi.instance.login(userController.text, passwordController.text)) as LoginResponse;
+      final result = await FutureProgressDialogWidget.show(
+        context,
+        AppApi.instance.login(userController.text, passwordController.text),
+      );
 
-      if (!result.success) {
-        await AlertDialogWidget.show(context: context, title: '❌Oops', message: result.message!, positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+      if (result is! LoginResponse) {
+        await AlertDialogWidget.show(
+          context: context,
+          title: '🚫 Oops',
+          message: 'Não conseguimos realizar o seu login, por gentileza verifique a conexão e tente novamente.',
+          positiveActionLabel: 'Ok',
+          positiveAction: () => Navigator.pop(context),
+        );
         return;
       }
 
-      var settings = await AppSettingsRepository.instance.get() as AppSettings;
-      settings = settings.copyWith(
+      if (!result.success) {
+        await AlertDialogWidget.show(
+          context: context,
+          title: '❌Oops',
+          message: result.message ?? 'Usuário ou senha inválidos',
+          positiveActionLabel: '✅ OK',
+          positiveAction: () => Navigator.pop(context),
+        );
+        return;
+      }
+
+      final stored = await AppSettingsRepository.instance.get();
+      if (stored == null) {
+        await AlertDialogWidget.show(
+          context: context,
+          title: '🚫 Oops',
+          message: 'Configure o host e a porta do servidor antes de entrar.',
+          positiveActionLabel: 'Ok',
+          positiveAction: () => Navigator.pop(context),
+        );
+        return;
+      }
+
+      var settings = stored.copyWith(
         representativeId: result.representativeId,
         representativeName: result.representativeName,
         token: result.token,
@@ -54,19 +84,15 @@ class LoginController {
         grupoDescRep: result.parameters?.grupoDescRep,
       );
 
-      //Limpa e adicione os representantes
-      RepresentativesRepository.instance.delete();
-      RepresentativesRepository.instance.insert(result.representatives);
+      await RepresentativesRepository.instance.delete();
+      await RepresentativesRepository.instance.insert(result.representatives);
 
-      //Limpa e adiciona os descontos
-      DiscountsRepository.instance.delete();
-      DiscountsRepository.instance.insert(result.discounts);
+      await DiscountsRepository.instance.delete();
+      await DiscountsRepository.instance.insert(result.discounts);
 
-      //Limpa e adiciona os grupos de descontos
-      DiscountsGroupsRepository.instance.delete();
-      DiscountsGroupsRepository.instance.insert(result.discountsGroups);
+      await DiscountsGroupsRepository.instance.delete();
+      await DiscountsGroupsRepository.instance.insert(result.discountsGroups);
 
-      //Atualiza as configs
       await AppSettingsRepository.instance.update(settings);
       Settings.instance.replaceWithAppSettings(settings);
 

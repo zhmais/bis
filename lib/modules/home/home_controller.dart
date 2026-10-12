@@ -1,15 +1,14 @@
 import 'package:bis/database/repositories/app_settings_repository.dart';
 import 'package:bis/shared/cache/cache_controller.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/startup/page_preloader.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:flutter/material.dart';
 
 class HomeController {
-  Future<void> updateCache(BuildContext context) async {
-    final cacheController = CacheController();
-    if (await cacheController.shouldUpdateCache()) {
-      await cacheController.updateCache(context);
-    }
+  void prepare(BuildContext context) {
+    PagePreloader.warm(context);
+    CacheController.instance.warmUp();
   }
 
   Future<void> info(BuildContext context) async {

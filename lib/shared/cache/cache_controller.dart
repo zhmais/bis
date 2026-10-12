@@ -1,5 +1,4 @@
 import 'package:bis/apis/app/app_api.dart';
-import 'package:bis/apis/app/methods/get_products.dart';
 import 'package:bis/database/db_provider.dart';
 import 'package:bis/database/repositories/app_settings_repository.dart';
 import 'package:bis/database/repositories/city_repository.dart';
@@ -18,12 +17,38 @@ import 'package:bis/database/repositories/region_repository.dart';
 import 'package:bis/database/repositories/estate_repository.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/settings.dart';
-import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+class CacheSyncState {
+  final bool running;
+  final int completed;
+  final int total;
+
+  const CacheSyncState({
+    this.running = false,
+    this.completed = 0,
+    this.total = 0,
+  });
+
+  double? get progress {
+    if (!running || total == 0) return null;
+    return completed / total;
+  }
+}
+
 class CacheController {
+  CacheController._();
+  static final CacheController instance = CacheController._();
+  factory CacheController() => instance;
+
+  final syncState = ValueNotifier<CacheSyncState>(const CacheSyncState());
+
+  final Map<String, Future<void>> _inflight = {};
+  Future<void>? _warmUpFuture;
+  SharedPreferences? _prefs;
+  int _completed = 0;
   final String _estatesLastUpdatedAtKey = 'states_last_updated_at';
   final Duration _estateUpdateCacheDuration = Duration(days: 365); // ~ one year
 
@@ -66,37 +91,135 @@ class CacheController {
   final String _customersLastUpdatedAtKey = 'customers_last_updated_at';
   final Duration _customersUpdateCacheDuration = Duration(hours: 12); // twice a day
 
-  Future<void> updateCache(BuildContext context) async {
+  /// Keeps the previous call site. Sync no longer blocks the first screen.
+  Future<void> updateCache(BuildContext context) => warmUp();
+
+  /// Refreshes only expired catalogs, in the background, sharing one in-flight run.
+  Future<void> warmUp() {
+    return _warmUpFuture ??= _doWarmUp().whenComplete(() => _warmUpFuture = null);
+  }
+
+  Future<void> ensureCustomers() => _once('customers', _updateCustomers);
+
+  Future<void> ensureCompanyUnits() => _once('companyUnits', _updateCompanyUnits);
+
+  Future<void> ensureProducts() => _once('products', _updateProducts);
+
+  Future<void> ensureProductStock() => _once('productStock', _updateProductStock);
+
+  Future<void> ensureProductFamilies() => _once('productFamilies', _updateProductFamilies);
+
+  Future<void> ensureProductBrands() => _once('productBrands', _updateProductBrands);
+
+  Future<void> ensureReferenceData() {
+    return Future.wait([
+      _once('estates', _updateStates),
+      _once('cities', _updateCities),
+      _once('groups', _updateGroups),
+      _once('regions', _updateRegions),
+    ]);
+  }
+
+  Future<void> ensureOrderCatalog() {
+    return Future.wait([
+      _once('priceLists', _updatePriceLists),
+      _once('customerPriceLists', _updateCustomerPriceLists),
+      _once('paymentTerms', _updatePaymentTerms),
+      _once('customerPaymentTerms', _updateCustomerPaymentTerm),
+    ]);
+  }
+
+  Future<void> _doWarmUp() async {
     if (!Settings.instance.loggedIn) return;
 
-    final timeStarted = DateTime.now();
+    final started = DateTime.now();
+    final jobs = await _dueJobs();
+    if (jobs.isEmpty) return;
 
-    await WakelockPlus.enable();
+    _completed = 0;
+    syncState.value = CacheSyncState(running: true, completed: 0, total: jobs.length);
 
-    await FutureProgressDialogWidget.show(context, _updateStates(), message: 'Etapa: 1/14\nAtualizado estados...');
-    await FutureProgressDialogWidget.show(context, _updateCities(), message: 'Etapa: 2/14\nAtualizado cidades...');
-    await FutureProgressDialogWidget.show(context, _updateGroups(), message: 'Etapa: 3/14\nAtualizado grupos...');
-    await FutureProgressDialogWidget.show(context, _updateRegions(), message: 'Etapa: 4/14\nAtualizado regiões...');
-    await FutureProgressDialogWidget.show(context, _updateCustomers(), message: 'Etapa: 5/14\nAtualizado clientes...');
-    await FutureProgressDialogWidget.show(context, _updateCompanyUnits(), message: 'Etapa: 6/14\nAtualizado empresas...');
-    await FutureProgressDialogWidget.show(context, _updatePriceLists(), message: 'Etapa: 7/14\nAtualizado tabelas de preços...');
-    await FutureProgressDialogWidget.show(context, _updateCustomerPriceLists(), message: 'Etapa: 8/14\nAtualizado tabelas de preços clientes...');
-    await FutureProgressDialogWidget.show(context, _updatePaymentTerms(), message: 'Etapa: 9/14\nAtualizado condições de pagamento...');
-    await FutureProgressDialogWidget.show(context, _updateCustomerPaymentTerm(), message: 'Etapa: 10/14\nAtualizado condições de pagamento clientes...');
-    await FutureProgressDialogWidget.show(context, _updateProductFamilies(), message: 'Etapa: 11/14\nAtualizado familias de produto...');
-    await FutureProgressDialogWidget.show(context, _updateProductBrands(), message: 'Etapa: 12/14\nAtualizado marcas de produto...');
-    await FutureProgressDialogWidget.show(context, _updateProducts(), message: 'Etapa: 13/14\nAtualizado produtos...');
-    await FutureProgressDialogWidget.show(context, _updateProductStock(), message: 'Etapa: 14/14\nAtualizado estoque...');
-    await WakelockPlus.disable();
+    try {
+      await WakelockPlus.enable();
+      await _runPool(jobs, concurrency: 4);
+    } finally {
+      await WakelockPlus.disable();
+      syncState.value = const CacheSyncState();
+      final elapsed = DateTime.now().difference(started);
+      debugPrint('cache warm-up: ${elapsed.inSeconds}.${elapsed.inMilliseconds % 1000}s (${jobs.length} recursos)');
+    }
+  }
 
-    final timeFinished = DateTime.now();
-    final difference = timeFinished.difference(timeStarted);
-    print('time to first load: ${difference.inMinutes}:${difference.inSeconds}.${difference.inMilliseconds}');
+  Future<List<Future<void> Function()>> _dueJobs() async {
+    final prefs = await _preferences();
+    final now = DateTime.now();
+
+    bool due(String key, Duration ttl) {
+      if (!prefs.containsKey(key)) return true;
+      final last = DateTime.fromMillisecondsSinceEpoch(prefs.getInt(key)!);
+      return last.add(ttl).isBefore(now);
+    }
+
+    final jobs = <Future<void> Function()>[];
+    void add(String id, String key, Duration ttl, Future<void> Function() action) {
+      if (due(key, ttl)) jobs.add(() => _once(id, action));
+    }
+
+    add('estates', _estatesLastUpdatedAtKey, _estateUpdateCacheDuration, _updateStates);
+    add('cities', _citiesLastUpdatedAtKey, _citiesUpdateCacheDuration, _updateCities);
+    add('groups', _groupsLastUpdatedAtKey, _groupsUpdateCacheDuration, _updateGroups);
+    add('regions', _regionsLastUpdatedAtKey, _regionsUpdateCacheDuration, _updateRegions);
+    add('customers', _customersLastUpdatedAtKey, _customersUpdateCacheDuration, _updateCustomers);
+    add('companyUnits', _companyUnitsLastUpdatedAtKey, _companyUnitsUpdateCacheDuration, _updateCompanyUnits);
+    add('priceLists', _priceListLastUpdatedAtKey, _priceListUpdateCacheDuration, _updatePriceLists);
+    add('customerPriceLists', _customerPriceListLastUpdatedAtKey, _customerPriceListUpdateCacheDuration, _updateCustomerPriceLists);
+    add('paymentTerms', _paymentTermLastUpdatedAtKey, _paymentTermUpdateCacheDuration, _updatePaymentTerms);
+    add('customerPaymentTerms', _customerPaymentTermLastUpdatedAtKey, _customerPaymentTermUpdateCacheDuration, _updateCustomerPaymentTerm);
+    add('productFamilies', _productFamilyLastUpdatedAtKey, _productFamilyUpdateCacheDuration, _updateProductFamilies);
+    add('productBrands', _productBrandLastUpdatedAtKey, _productBrandUpdateCacheDuration, _updateProductBrands);
+    add('products', _productsLastUpdatedAtKey, _productsUpdateCacheDuration, _updateProducts);
+    add('productStock', _productStockLastUpdatedAtKey, _productStockUpdateCacheDuration, _updateProductStock);
+    return jobs;
+  }
+
+  Future<void> _runPool(List<Future<void> Function()> jobs, {required int concurrency}) async {
+    if (jobs.isEmpty) return;
+    var index = 0;
+
+    Future<void> worker() async {
+      while (true) {
+        final current = index;
+        if (current >= jobs.length) return;
+        index++;
+        try {
+          await jobs[current]();
+        } finally {
+          _completed++;
+          syncState.value = CacheSyncState(
+            running: true,
+            completed: _completed,
+            total: jobs.length,
+          );
+        }
+      }
+    }
+
+    final workers = concurrency < jobs.length ? concurrency : jobs.length;
+    await Future.wait(List.generate(workers, (_) => worker()));
+  }
+
+  Future<void> _once(String id, Future<void> Function() action) {
+    return _inflight.putIfAbsent(id, () {
+      final future = action();
+      future.whenComplete(() => _inflight.remove(id));
+      return future;
+    });
   }
 
   Future<void> clearData() async {
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await _preferences();
     await preferences.clear();
+    _prefs = null;
     await AppSettingsRepository.instance.clear();
     await DBProvider.instance.clearData();
   }
@@ -289,21 +412,12 @@ class CacheController {
     }
 
     try {
-      final companyUnits = await CompanyUnitRepository.instance.all();
-
+      final products = await AppApi.instance.getProducts();
       await ProductRepository.instance.deleteAll();
-
-      List<GetProductResponse> products = [];
-      for (final unit in companyUnits) {
-        products = await AppApi.instance.getProducts();
-        print('PRODUCTS TRYING >> ${products.length} for company unit ${unit.id}');
-        await ProductRepository.instance.batchInsertNewData(products);
-        print('PRODUCTS TRYING DONE >> ${products.length} for company unit ${unit.id}');
-      }
-
+      await ProductRepository.instance.batchInsertNewData(products);
       await _setLastUpdatedAt(_productsLastUpdatedAtKey);
     } catch (e) {
-      print('Não foi possível atualizar os produtos: $e');
+      debugPrint('Não foi possível atualizar os produtos: $e');
     }
   }
 
@@ -320,14 +434,18 @@ class CacheController {
       final productStock = await AppApi.instance.getProductsStock();
 
       await ProductStockRepository.instance.batchUpdateData(productStock);
-      await _setLastUpdatedAt(_productBrandLastUpdatedAtKey);
+      await _setLastUpdatedAt(_productStockLastUpdatedAtKey);
     } catch (e) {
-      print('Não foi possível atualizar o estoque: $e');
+      debugPrint('Não foi possível atualizar o estoque: $e');
     }
   }
 
+  Future<SharedPreferences> _preferences() async {
+    return _prefs ??= await SharedPreferences.getInstance();
+  }
+
   Future<bool> _shouldUpdateCache({required String key, required Duration duration}) async {
-    final instance = await SharedPreferences.getInstance();
+    final instance = await _preferences();
 
     if (!instance.containsKey(key)) {
       return true;
@@ -338,7 +456,7 @@ class CacheController {
   }
 
   Future<void> _setLastUpdatedAt(String key) async {
-    final instance = await SharedPreferences.getInstance();
+    final instance = await _preferences();
     await instance.setInt(key, DateTime.now().millisecondsSinceEpoch);
   }
 

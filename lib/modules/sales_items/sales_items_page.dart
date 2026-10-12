@@ -6,7 +6,9 @@ import 'package:bis/modules/sales_items/sales_items_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/sale_item_list_tile/sale_item_list_tile.dart';
 import 'package:flutter/cupertino.dart';
@@ -40,7 +42,7 @@ class _SalesItemsPageState extends State<SalesItemsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBarWidget(title: 'Vendas'),
       body: FutureBuilder(
         future: controller.init(),
@@ -56,41 +58,24 @@ class _SalesItemsPageState extends State<SalesItemsPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Unidade', style: TextStyles.listLabel),
-                                Text('${controller.arguments.order.companyUnitId} - ${controller.arguments.order.companyUnitSocialName}', style: TextStyles.listContentLarge),
-                              ],
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Representante', style: TextStyles.listLabel),
-                                Text('${controller.arguments.order.representativeId} - ${controller.arguments.order.representativeName}', style: TextStyles.listContentLarge),
-                              ],
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Cliente', style: TextStyles.listLabel),
-                                Text('${controller.arguments.order.customerId} - ${controller.arguments.order.partnerName}', style: TextStyles.listContentLarge),
-                              ],
-                            ),
-                          ],
-                        ),
+                        if (DesktopMetrics.active)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: _SaleFact(label: 'Unidade', value: '${controller.arguments.order.companyUnitId} - ${controller.arguments.order.companyUnitSocialName}')),
+                              const SizedBox(width: 16),
+                              Expanded(child: _SaleFact(label: 'Representante', value: '${controller.arguments.order.representativeId} - ${controller.arguments.order.representativeName}')),
+                              const SizedBox(width: 16),
+                              Expanded(child: _SaleFact(label: 'Cliente', value: '${controller.arguments.order.customerId} - ${controller.arguments.order.partnerName}')),
+                            ],
+                          )
+                        else ...[
+                          _SaleFact(label: 'Unidade', value: '${controller.arguments.order.companyUnitId} - ${controller.arguments.order.companyUnitSocialName}'),
+                          const SizedBox(height: 4),
+                          _SaleFact(label: 'Representante', value: '${controller.arguments.order.representativeId} - ${controller.arguments.order.representativeName}'),
+                          const SizedBox(height: 4),
+                          _SaleFact(label: 'Cliente', value: '${controller.arguments.order.customerId} - ${controller.arguments.order.partnerName}'),
+                        ],
                         SizedBox(height: 4),
                         Row(
                           children: [
@@ -140,18 +125,18 @@ class _SalesItemsPageState extends State<SalesItemsPage> {
                             },
                             child: Row(
                               children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Chave Acesso Nota', style: TextStyles.listLabel),
-                                    SizedBox(
-                                      width: MediaQuery.of(context).size.width - 20,
-                                      child: FittedBox(
-                                        fit: BoxFit.cover,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Chave Acesso Nota', style: TextStyles.listLabel),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
                                         child: Text('${controller.arguments.order.invoiceKey}', style: TextStyles.listContentLarge),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
@@ -240,6 +225,24 @@ class _SalesItemsPageState extends State<SalesItemsPage> {
           }
         },
       ),
+    );
+  }
+}
+
+class _SaleFact extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _SaleFact({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyles.listLabel),
+        Text(value, style: TextStyles.listContentLarge),
+      ],
     );
   }
 }
