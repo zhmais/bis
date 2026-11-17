@@ -10,6 +10,7 @@ import 'package:bis/shared/layout/desktop_layout.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/customer_list_tile/customer_list_tile.dart';
+import 'package:bis/shared/widgets/sort_option_bar/sort_option_bar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -97,6 +98,19 @@ class _CustomerSearchPageState extends State<CustomerSearchPage> {
                   ],
                 ),
               ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+            child: SortOptionBar<CustomerSortOption>(
+              currentLabel: controller.sortOption.label,
+              options: CustomerSortOption.values,
+              labelOf: (option) => option.label,
+              isSelected: (option) => option == controller.sortOption,
+              onSelected: (option) {
+                controller.setSortOption(option);
+                setState(() {});
+              },
             ),
           ),
           Expanded(

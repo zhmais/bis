@@ -28,7 +28,7 @@ class AppScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desktop = DesktopMetrics.active;
+    final desktop = isDesktopWeb(context);
     final page = body ?? const SizedBox.shrink();
 
     Widget content = page;
@@ -49,7 +49,7 @@ class AppScaffold extends StatelessWidget {
         );
       }
       content = Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         child: SizedBox.expand(
           child: Material(
             color: Colors.white,

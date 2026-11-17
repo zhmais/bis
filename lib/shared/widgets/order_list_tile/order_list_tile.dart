@@ -14,7 +14,16 @@ class OrderListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DesktopMetrics.active) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth);
+        if (wide) return _wideTile();
+        return _compactTile();
+      },
+    );
+  }
+
+  Widget _wideTile() {
       final status = order.synced
           ? 'Enviado${order.id == null ? '' : ' · ${order.id}'}'
           : (order.type == 'O' ? 'Orçamento' : 'Envio pendente');
@@ -64,8 +73,8 @@ class OrderListTile extends StatelessWidget {
                   style: TextStyles.listContent,
                 ),
               ),
-              SizedBox(
-                width: 168,
+              Flexible(
+                flex: 2,
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Container(
@@ -83,11 +92,13 @@ class OrderListTile extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(
-                width: 120,
+              Flexible(
+                flex: 2,
                 child: Text(
                   Utils.currencyFormatTwoDigit(order.total, showSymbol: true),
                   textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyles.listTitle,
                 ),
               ),
@@ -95,8 +106,9 @@ class OrderListTile extends StatelessWidget {
           ),
         ),
       );
-    }
+  }
 
+  Widget _compactTile() {
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -182,3 +194,4 @@ class OrderListTile extends StatelessWidget {
     );
   }
 }
+

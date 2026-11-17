@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:bis/apis/network/nework_api.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:http/http.dart';
 import 'package:http/http.dart' as http;
 
@@ -17,7 +18,11 @@ class GetCustomer {
 
       return GetCustomerResponse.parse(response);
     } catch (e) {
-      return GetCustomerResponse(statusCode: null, message: 'Erro ao consultar: $e', customer: null);
+      return GetCustomerResponse(
+        statusCode: null,
+        message: UserFacingError.message(e, fallback: UserFacingError.cnpjFailed),
+        customer: null,
+      );
     }
   }
 }
@@ -42,7 +47,13 @@ class GetCustomerResponse {
 
     return GetCustomerResponse(
       statusCode: response.statusCode,
-      message: response.statusCode == 200 ? null : response.body,
+      message: response.statusCode == 200
+          ? null
+          : UserFacingError.fromHttp(
+              statusCode: response.statusCode,
+              body: response.body,
+              fallback: UserFacingError.cnpjFailed,
+            ),
       customer: customer,
     );
   }

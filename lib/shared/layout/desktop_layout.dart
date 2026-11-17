@@ -11,7 +11,16 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// Layout de computador da versão web. No Android e no navegador estreito
 /// o aplicativo continua com o fluxo original.
 class DesktopMetrics {
-  static const double breakpoint = 720;
+  /// Janela mínima para sidebar + painel. Abaixo disso usa o layout compacto
+  /// (ex.: painel interno do Cursor / janela estreita).
+  static const double breakpoint = 1024;
+
+  /// Largura útil mínima para listas/tabelas em colunas.
+  static const double wideListMinWidth = 720;
+
+  /// Largura útil mínima para dois campos lado a lado.
+  static const double fieldPairMinWidth = 520;
+
   static const double sidebarWidth = 248;
   static const Color canvas = Color(0xFFF3F6F5);
   static const Color cardBorder = Color(0xFF8FBFB0);
@@ -23,10 +32,33 @@ class DesktopMetrics {
 
   /// Definido pelo [DesktopShell] antes de montar as páginas.
   static bool active = false;
+
+  /// Largura da janela (viewport).
+  static double windowWidth(BuildContext context) => MediaQuery.sizeOf(context).width;
+
+  /// Área útil estimada do conteúdo (desconta a sidebar quando o shell está ativo).
+  static double contentWidth(BuildContext context, {double? availableWidth}) {
+    if (availableWidth != null && availableWidth.isFinite && availableWidth > 0) {
+      return availableWidth;
+    }
+    final full = windowWidth(context);
+    return active ? (full - sidebarWidth).clamp(0.0, full) : full;
+  }
+
+  /// Listas/tabelas em múltiplas colunas — só quando cabe de verdade.
+  static bool useWideLists(BuildContext context, {double? availableWidth}) {
+    if (!kIsWeb || !active) return false;
+    return contentWidth(context, availableWidth: availableWidth) >= wideListMinWidth;
+  }
+
+  /// Dois campos na horizontal — só com largura suficiente.
+  static bool useFieldPair(BuildContext context, {double? availableWidth}) {
+    return contentWidth(context, availableWidth: availableWidth) >= fieldPairMinWidth;
+  }
 }
 
 bool isDesktopWeb(BuildContext context) {
-  final wide = kIsWeb && MediaQuery.sizeOf(context).width >= DesktopMetrics.breakpoint;
+  final wide = kIsWeb && DesktopMetrics.windowWidth(context) >= DesktopMetrics.breakpoint;
   DesktopMetrics.active = wide;
   return wide;
 }
@@ -153,24 +185,34 @@ class DesktopShell extends StatelessWidget {
         DesktopMetrics.active = wide;
         final page = navigator ?? const SizedBox.shrink();
         if (!showFrame) return page;
-        return _ShellOverlay(
-          child: ColoredBox(
-            color: const Color(0xFFE4EEEA),
-            child: Column(
-              children: [
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+        // LayoutBuilder amarra o shell à altura/largura reais do viewport
+        // (evita conteúdo “continuar” abaixo da área visível em painéis baixos).
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            return _ShellOverlay(
+              child: SizedBox(
+                width: constraints.maxWidth,
+                height: constraints.maxHeight,
+                child: ColoredBox(
+                  color: const Color(0xFFE4EEEA),
+                  child: Column(
                     children: [
-                      DesktopSidebar(tracker: tracker, navigatorKey: navigatorKey),
-                      Expanded(child: _DesktopContent(child: page)),
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            DesktopSidebar(tracker: tracker, navigatorKey: navigatorKey),
+                            Expanded(child: _DesktopContent(child: page)),
+                          ],
+                        ),
+                      ),
+                      _DesktopFooter(navigatorKey: navigatorKey),
                     ],
                   ),
                 ),
-                _DesktopFooter(navigatorKey: navigatorKey),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
       child: child,
@@ -217,7 +259,8 @@ class _DesktopContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return ColoredBox(
       color: DesktopMetrics.canvas,
-      child: child,
+      // Impede overlays/sheets de desenhar além da área útil (acima do rodapé).
+      child: ClipRect(child: child),
     );
   }
 }
@@ -664,17 +707,22 @@ class DesktopScrollForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!DesktopMetrics.active) return child;
-    return Center(
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: child,
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite ? constraints.maxWidth : maxWidth;
+        return Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: width < maxWidth ? width : maxWidth),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }
 
-/// Dois campos lado a lado no computador; empilhados no celular.
+/// Dois campos lado a lado no computador; empilhados no celular / viewport estreito.
 class DesktopFieldPair extends StatelessWidget {
   final Widget first;
   final Widget second;
@@ -687,30 +735,38 @@ class DesktopFieldPair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget content;
-    if (!DesktopMetrics.active) {
-      content = Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          first,
-          const SizedBox(height: DesktopMetrics.floatingLabelGap),
-          second,
-        ],
-      );
-    } else {
-      content = Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: first),
-          const SizedBox(width: 20),
-          Expanded(child: second),
-        ],
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: DesktopMetrics.floatingLabelGap),
-      child: content,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final sideBySide = DesktopMetrics.useFieldPair(
+          context,
+          availableWidth: constraints.maxWidth,
+        );
+        final Widget content;
+        if (!sideBySide) {
+          content = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              first,
+              const SizedBox(height: DesktopMetrics.floatingLabelGap),
+              second,
+            ],
+          );
+        } else {
+          content = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: first),
+              const SizedBox(width: 20),
+              Expanded(child: second),
+            ],
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.only(bottom: DesktopMetrics.floatingLabelGap),
+          child: content,
+        );
+      },
     );
   }
 }
@@ -760,28 +816,34 @@ class DesktopTableHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!DesktopMetrics.active) return const SizedBox.shrink();
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppMaterialColors.paoloVeroneseGreen[50],
-        border: Border(bottom: BorderSide(color: AppColors.stroke)),
-      ),
-      child: Row(
-        children: [
-          for (final cell in cells)
-            if (cell.width != null)
-              SizedBox(
-                width: cell.width,
-                child: Text(cell.label, style: _headerStyle),
-              )
-            else
-              Expanded(
-                flex: cell.flex ?? 1,
-                child: Text(cell.label, style: _headerStyle),
-              ),
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth)) {
+          return const SizedBox.shrink();
+        }
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: AppMaterialColors.paoloVeroneseGreen[50],
+            border: Border(bottom: BorderSide(color: AppColors.stroke)),
+          ),
+          child: Row(
+            children: [
+              for (final cell in cells)
+                if (cell.width != null)
+                  SizedBox(
+                    width: cell.width,
+                    child: Text(cell.label, style: _headerStyle, overflow: TextOverflow.ellipsis),
+                  )
+                else
+                  Expanded(
+                    flex: cell.flex ?? 1,
+                    child: Text(cell.label, style: _headerStyle, overflow: TextOverflow.ellipsis),
+                  ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -30,7 +30,31 @@ class ProductListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DesktopMetrics.active) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth);
+        if (wide) return _wideTile(context);
+        return Column(
+          children: [
+            product.urlImage1 != ''
+                ? Dismissible(
+                    key: Key(product.hashCode.toString()),
+                    direction: DismissDirection.endToStart,
+                    background: DismissiblePhoto(),
+                    confirmDismiss: (direction) async {
+                      Navigator.pushNamed(context, '/product_photo', arguments: product.urlImage1);
+                      return null;
+                    },
+                    child: _listTile(),
+                  )
+                : _listTile(),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _wideTile(BuildContext context) {
       return InkWell(
         onTap: onTap,
         hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
@@ -73,24 +97,6 @@ class ProductListTile extends StatelessWidget {
           ),
         ),
       );
-    }
-
-    return Column(
-      children: [
-        product.urlImage1 != ''
-            ? Dismissible(
-                key: new Key(product.hashCode.toString()),
-                direction: DismissDirection.endToStart,
-                background: DismissiblePhoto(),
-                confirmDismiss: (direction) async {
-                  Navigator.pushNamed(context, '/product_photo', arguments: product.urlImage1);
-                  return null;
-                },
-                child: _listTile(),
-              )
-            : _listTile(),
-      ],
-    );
   }
 
   Widget _listTile() {

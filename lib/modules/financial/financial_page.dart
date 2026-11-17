@@ -12,6 +12,7 @@ import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/financial_list_tile/financial_list_tile.dart';
+import 'package:bis/shared/widgets/sort_option_bar/sort_option_bar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -166,6 +167,19 @@ class _FinancialsPageState extends State<FinancialsPage> {
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+            child: SortOptionBar<FinancialSortOption>(
+              currentLabel: controller.sortOption.label,
+              options: FinancialSortOption.values,
+              labelOf: (option) => option.label,
+              isSelected: (option) => option == controller.sortOption,
+              onSelected: (option) {
+                controller.setSortOption(option);
+                setState(() {});
+              },
+            ),
+          ),
           Expanded(
             child: StreamBuilder<List<FinancialResponse>?>(
               stream: controller.stream,
@@ -233,7 +247,7 @@ class _FinancialsPageState extends State<FinancialsPage> {
                         child: Text(
                           controller.lastError == null || controller.lastError!.isEmpty
                               ? 'Nenhum título encontrado'
-                              : 'Nenhum título encontrado\n${controller.lastError}',
+                              : controller.lastError!,
                           textAlign: TextAlign.center,
                           style: TextStyles.emptyListText,
                         ),

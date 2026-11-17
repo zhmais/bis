@@ -1,0 +1,56 @@
+---
+description: Atualizar versionamento SemVer (X.Y.Z+BUILD) a cada alteração de código
+alwaysApply: true
+---
+
+# Versionamento Semântico (SemVer)
+
+A cada alteração de código entregue neste projeto, atualize a versão em `pubspec.yaml` no formato Flutter **`X.Y.Z+BUILD`**.
+
+Fonte da verdade: `version:` em `pubspec.yaml` (hoje no padrão `4.1.6+39`). Não altere versão só em `android/`, `ios/` ou `web/` — o Flutter propaga a partir do `pubspec.yaml`.
+
+## Quando incrementar
+
+| Parte | Quando | Ao incrementar |
+| --- | --- | --- |
+| **X (Major)** | Mudança arquitetural / breaking change | Zerar **Y** e **Z**; incrementar **BUILD** |
+| **Y (Minor)** | Nova feature que não quebra API/comportamento existente | Zerar **Z**; incrementar **BUILD** |
+| **Z (Patch)** | Bug fix, ajuste pequeno, refino sem feature nova | Incrementar **BUILD** |
+
+**BUILD** (`+N`) sobe em **toda** alteração versionada (sempre +1 em relação ao valor atual).
+
+## Classificação
+
+- **Patch (Z):** correção de bug, tipografia, layout sem fluxo novo, hardening local.
+- **Minor (Y):** tela/fluxo/feature nova compatível; melhoria perceptível sem breaking.
+- **Major (X):** mudança arquitetural, remoção/quebra de contrato, migração incompatível.
+
+Em dúvida entre Minor e Major, preferir **Minor** se o app continuar usável sem migração forçada do usuário; use **Major** só com breaking claro.
+
+## O que fazer em cada entrega
+
+1. Ler a versão atual em `pubspec.yaml`.
+2. Classificar a alteração (patch / minor / major).
+3. Atualizar `version:` no mesmo conjunto de mudanças (não deixar para “depois”).
+4. Mencionar na resposta final a versão antiga → nova (ex.: `4.1.6+39` → `4.1.7+40`).
+
+## Exemplos
+
+```yaml
+# Patch (bug fix): 4.1.6+39 → 4.1.7+40
+version: 4.1.7+40
+
+# Minor (feature): 4.1.6+39 → 4.2.0+40
+version: 4.2.0+40
+
+# Major (breaking): 4.1.6+39 → 5.0.0+40
+version: 5.0.0+40
+```
+
+## Exceções (não bump)
+
+- Só docs/regras/comentários sem impacto no app.
+- Só formatação/renomeação sem mudança de comportamento.
+- O usuário pediu explicitamente para **não** alterar a versão.
+
+Se várias mudanças na mesma sessão forem entregues juntas, faça **um** bump que reflita a alteração de maior impacto (major > minor > patch).

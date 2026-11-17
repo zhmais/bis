@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/bis_http.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 
 class PostOrder {
   static Future<PostOrderResponse> execute(AppApi api, Map data) async {
@@ -15,19 +16,27 @@ class PostOrder {
 
       if (![200, 400].contains(response.statusCode)) {
         return PostOrderResponse(
+          statusCode: response.statusCode,
+          status: false,
+          message: UserFacingError.fromHttp(
             statusCode: response.statusCode,
-            status: false,
-            message: 'A requisição falhou');
+            body: response.body,
+            fallback: UserFacingError.orderSendFailed,
+          ),
+        );
       }
 
       return PostOrderResponse.parse(
           response.statusCode, jsonDecode(response.body));
     } catch (e) {
       return PostOrderResponse(
-          statusCode: 0,
-          status: false,
-          message: 'A requisição falhou',
-          details: e.toString());
+        statusCode: 0,
+        status: false,
+        message: UserFacingError.message(
+          e,
+          fallback: UserFacingError.orderSendFailed,
+        ),
+      );
     }
   }
 }
@@ -51,8 +60,11 @@ class PostOrderResponse {
       statusCode: statusCode,
       id: body['id'] as int?,
       status: body['status'] as bool? ?? false,
-      message: body['message'] as String?,
-      details: body['details'] as String?,
+      message: UserFacingError.sanitize(
+        body['message']?.toString(),
+        fallback: body['status'] == true ? null : UserFacingError.orderSendFailed,
+      ),
+      details: UserFacingError.sanitize(body['details']?.toString()),
     );
   }
 }

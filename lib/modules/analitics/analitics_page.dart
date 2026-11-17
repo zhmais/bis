@@ -73,19 +73,24 @@ class _AnaliticsPageState extends State<AnaliticsPage> {
       _SalesData('Atual', quant, 0, AppColors.paoloVeroneseGreen),
       _SalesData('Comparativo', quantComparative, 0, Colors.orange),
     ]);
-    if (DesktopMetrics.active) {
-      return Row(
-        children: [
-          Expanded(child: valueChart),
-          Expanded(child: qtyChart),
-        ],
-      );
-    }
-    return Column(
-      children: [
-        Expanded(child: valueChart),
-        Expanded(child: qtyChart),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final sideBySide = DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth);
+        if (sideBySide) {
+          return Row(
+            children: [
+              Expanded(child: valueChart),
+              Expanded(child: qtyChart),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            Expanded(child: valueChart),
+            Expanded(child: qtyChart),
+          ],
+        );
+      },
     );
   }
   

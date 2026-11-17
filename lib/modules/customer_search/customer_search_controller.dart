@@ -8,7 +8,33 @@ import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/estate.dart';
 import 'package:bis/shared/models/order_item.dart';
+import 'package:bis/shared/widgets/sort_option_bar/sort_option_bar.dart';
 import 'package:flutter/material.dart';
+
+enum CustomerSortOption {
+  nameAsc,
+  nameDesc,
+  codeAsc,
+  cityAsc,
+  delayedFirst,
+}
+
+extension CustomerSortOptionLabel on CustomerSortOption {
+  String get label {
+    switch (this) {
+      case CustomerSortOption.nameAsc:
+        return 'Nome A–Z';
+      case CustomerSortOption.nameDesc:
+        return 'Nome Z–A';
+      case CustomerSortOption.codeAsc:
+        return 'Código';
+      case CustomerSortOption.cityAsc:
+        return 'Cidade';
+      case CustomerSortOption.delayedFirst:
+        return 'Em atraso primeiro';
+    }
+  }
+}
 
 class CustomerSearchController {
   final _streamController = StreamController<List<Customer>?>();
@@ -20,6 +46,8 @@ class CustomerSearchController {
 
   Estate? estate;
   City? city;
+  CustomerSortOption sortOption = CustomerSortOption.nameAsc;
+  List<Customer> _results = [];
 
   void query({String? query}) async {
     _streamController.sink.add(null);
@@ -32,7 +60,37 @@ class CustomerSearchController {
       fantasyName: query,
       document: query != null ? query.replaceAll('.', '').replaceAll('/', '').replaceAll('-', '') : '',
     );
-    _streamController.sink.add(result);
+    _results = result;
+    _emitSorted();
+  }
+
+  void setSortOption(CustomerSortOption option) {
+    if (sortOption == option) return;
+    sortOption = option;
+    _emitSorted();
+  }
+
+  void _emitSorted() {
+    if (_streamController.isClosed) return;
+    final sorted = List<Customer>.from(_results)..sort(_compare);
+    _streamController.sink.add(sorted);
+  }
+
+  int _compare(Customer a, Customer b) {
+    switch (sortOption) {
+      case CustomerSortOption.nameAsc:
+        return compareText(a.displayName, b.displayName);
+      case CustomerSortOption.nameDesc:
+        return compareText(b.displayName, a.displayName);
+      case CustomerSortOption.codeAsc:
+        return compareNum(a.customerId ?? a.id, b.customerId ?? b.id);
+      case CustomerSortOption.cityAsc:
+        final byCity = compareText('${a.cityName}/${a.uf}', '${b.cityName}/${b.uf}');
+        return byCity != 0 ? byCity : compareText(a.displayName, b.displayName);
+      case CustomerSortOption.delayedFirst:
+        final byDelay = compareNum(b.quantTitlesDelay, a.quantTitlesDelay);
+        return byDelay != 0 ? byDelay : compareText(a.displayName, b.displayName);
+    }
   }
 
   void clearSearch() {

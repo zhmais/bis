@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart';
 import 'package:bis/apis/app/bis_http.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:intl/intl.dart';
 
 class GetOrders {
@@ -32,7 +33,11 @@ class GetOrders {
 
       return GetOrderResponse.parse(response);
     } catch (e) {
-      return GetOrderResponse(statusCode: null, message: 'Erro ao consultar: $e', orders: []);
+      return GetOrderResponse(
+        statusCode: null,
+        message: UserFacingError.message(e, fallback: UserFacingError.connection),
+        orders: [],
+      );
     }
   }
 }
@@ -48,7 +53,22 @@ class GetOrderResponse {
   });
 
   factory GetOrderResponse.parse(Response response) {
-    return GetOrderResponse(statusCode: response.statusCode, message: response.statusCode == 200 ? null : response.body, orders: (jsonDecode(response.body) as List<dynamic>).map((e) => OrderResponse.fromJson(e)).toList());
+    if (response.statusCode != 200) {
+      return GetOrderResponse(
+        statusCode: response.statusCode,
+        message: UserFacingError.fromHttp(
+          statusCode: response.statusCode,
+          body: response.body,
+          fallback: UserFacingError.requestFailed,
+        ),
+        orders: [],
+      );
+    }
+    return GetOrderResponse(
+      statusCode: response.statusCode,
+      message: null,
+      orders: (jsonDecode(response.body) as List<dynamic>).map((e) => OrderResponse.fromJson(e)).toList(),
+    );
   }
 }
 

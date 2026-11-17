@@ -9,6 +9,7 @@ import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/product_list_tile/product_list_tile.dart';
+import 'package:bis/shared/widgets/sort_option_bar/sort_option_bar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -58,64 +59,87 @@ class _ProductSearchPageState extends State<ProductSearchPage> {
           const SizedBox(height: DesktopMetrics.floatingLabelGap),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      GestureDetector(
-                        onTap: () async {
-                          await controller.searchBrand(context);
-                          setState(() {});
-                        },
-                        child: TextField(
-                          controller: controller.brandController,
-                          enabled: false,
-                          decoration: InputDecoration(
-                            labelText: 'Marca',
-                            floatingLabelBehavior: FloatingLabelBehavior.always,
-                          ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final brandField = Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    GestureDetector(
+                      onTap: () async {
+                        await controller.searchBrand(context);
+                        setState(() {});
+                      },
+                      child: TextField(
+                        controller: controller.brandController,
+                        enabled: false,
+                        decoration: InputDecoration(
+                          labelText: 'Marca',
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
                         ),
                       ),
-                      IconButton(
-                        onPressed: () => controller.clearBrand(),
-                        icon: AppIcons.clearSearch,
-                      )
-                    ],
-                  ),
-                ),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      GestureDetector(
-                        onTap: () async {
-                          await controller.searchFamily(context);
-                          setState(() {});
-                        },
-                        child: TextField(
-                          controller: controller.familyController,
-                          enabled: false,
-                          decoration: InputDecoration(
-                            labelText: 'Família',
-                            floatingLabelBehavior: FloatingLabelBehavior.always,
-                          ),
+                    ),
+                    IconButton(
+                      onPressed: () => controller.clearBrand(),
+                      icon: AppIcons.clearSearch,
+                    )
+                  ],
+                );
+                final familyField = Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    GestureDetector(
+                      onTap: () async {
+                        await controller.searchFamily(context);
+                        setState(() {});
+                      },
+                      child: TextField(
+                        controller: controller.familyController,
+                        enabled: false,
+                        decoration: InputDecoration(
+                          labelText: 'Família',
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
                         ),
                       ),
-                      IconButton(
-                        onPressed: () => controller.clearFamily(),
-                        icon: AppIcons.clearSearch,
-                      )
+                    ),
+                    IconButton(
+                      onPressed: () => controller.clearFamily(),
+                      icon: AppIcons.clearSearch,
+                    )
+                  ],
+                );
+                if (DesktopMetrics.useFieldPair(context, availableWidth: constraints.maxWidth)) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(child: brandField),
+                      const SizedBox(width: 8),
+                      Expanded(child: familyField),
                     ],
-                  ),
-                ),
-              ],
+                  );
+                }
+                return Column(
+                  children: [
+                    brandField,
+                    const SizedBox(height: DesktopMetrics.floatingLabelGap),
+                    familyField,
+                  ],
+                );
+              },
             ),
           ),
-          SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+            child: SortOptionBar<ProductSortOption>(
+              currentLabel: controller.sortOption.label,
+              options: ProductSortOption.values,
+              labelOf: (option) => option.label,
+              isSelected: (option) => option == controller.sortOption,
+              onSelected: (option) {
+                controller.setSortOption(option);
+                setState(() {});
+              },
+            ),
+          ),
           StreamBuilder<List<Product>?>(
               stream: controller.stream,
               builder: (context, snapshot) {

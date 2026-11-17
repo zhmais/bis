@@ -22,6 +22,7 @@ import 'package:bis/extensions/double_extensions.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/copy_type_dialog/copy_type_dialog.dart';
 import 'package:bis/shared/widgets/share_type_dialog/share_type_dialog.dart';
+import 'package:brasil_fields/brasil_fields.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -226,10 +227,11 @@ class OrderService {
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) {
+        final maxDialogWidth = MediaQuery.sizeOf(dialogContext).width - 48;
         return AlertDialog(
           title: const Text('📤 Compartilhar'),
           content: SizedBox(
-            width: 480,
+            width: maxDialogWidth.clamp(280.0, 480.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -269,13 +271,22 @@ class OrderService {
   }
 
   String getTextShare(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) {
+    final customerDocument = _formatCustomerDocument(customer);
+    final customerPhone = _formatCustomerPhone(customer);
+    final customerAddress = _formatCustomerAddress(customer);
+
     var shareText = """BIS - ${order.type == 'V' ? 'Pedido de Venda' : (order.type == 'B' ? 'Bonificação' : 'Orçamento')}    *${order.id}*
 ---------------------------------------------------
 ```Unidade.....: ${companyUnit.id} - ${companyUnit.fantasyName}
 
-Ped.Cliente.: ${order.customerOrderId}
+Ped.Cliente.: ${order.customerOrderId ?? '-'}
 
 Cliente.....: ${customer.customerId} - ${customer.displayName}
+CNPJ/CPF....: ${customerDocument}
+IE..........: ${_orDash(customer.estateRegistration)}
+Telefone....: ${customerPhone}
+E-mail......: ${_orDash(customer.email)}
+Endereço....: ${customerAddress}
 
 Tabela Preço: ${priceList.priceListId} - ${priceList.name}
 
@@ -299,14 +310,17 @@ Itens
 """;
 
     for (final i in items) {
-      shareText += """${i.quantity}x ${i.productId} - ${i.productName}
+      final unitNet = i.tagPrice - i.discountValue;
+      final lineTotal = (i.salePrice * i.quantity).roundDecimal(4);
+      shareText += """${Utils.decimalFormat(i.quantity, decimals: Settings.instance.quantityDecimals)}x ${i.productId} - ${i.productName}
 
 ```Marca...: ${i.brandName}
 Familia.: ${i.familyName}```
 
-```Pr.Tab..: ${Utils.currencyFormatTwoDigit(i.tagPrice * i.quantity)}
-Vr.Desc.: ${Utils.currencyFormatTwoDigit(i.discountValue * i.quantity)}
-Pr.Liq..: ${Utils.currencyFormatTwoDigit((i.tagPrice * i.quantity) - (i.discountValue * i.quantity))}```
+```Pr.Unit.: ${Utils.currencyFormatTwoDigit(i.tagPrice)}
+Desc....: ${Utils.currencyFormatTwoDigit(i.discountValue)}
+Pr.Liq..: ${Utils.currencyFormatTwoDigit(unitNet)}
+Total...: ${Utils.currencyFormatTwoDigit(lineTotal)}```
 
 """;
 
@@ -353,7 +367,31 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
     return pdf.save();
   }
 
+  pw.Widget _pdfLabeledValue(String label, String value) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(
+          label,
+          style: pw.TextStyle(
+            fontSize: 8,
+            fontWeight: pw.FontWeight.bold,
+            color: _pdfBaseColor,
+          ),
+        ),
+        pw.Text(
+          value,
+          style: const pw.TextStyle(fontSize: 10),
+        ),
+      ],
+    );
+  }
+
   pw.Widget _contentHeader(pw.Context context, Order order, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) {
+    final fantasy = customer.fantasyName.trim();
+    final social = customer.socialName.trim();
+    final showFantasy = fantasy.isNotEmpty && fantasy.toUpperCase() != social.toUpperCase();
+
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
@@ -381,111 +419,80 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
           ],
         ),
         pw.Divider(height: 0.5),
-        pw.SizedBox(height: 16),
+        pw.SizedBox(height: 12),
         pw.Row(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    'Unidade',
-                    style: pw.TextStyle(
-                      fontSize: 8,
-                      fontWeight: pw.FontWeight.bold,
-                      color: _pdfBaseColor,
-                    ),
-                  ),
-                  pw.Text(
-                    '${companyUnit.id} - ${companyUnit.fantasyName}',
-                    style: pw.TextStyle(fontSize: 10),
-                  ),
-                ],
-              ),
+              child: _pdfLabeledValue('Unidade', '${companyUnit.id} - ${companyUnit.fantasyName}'),
             ),
             pw.SizedBox(width: 2),
             pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    'Pedido Cliente',
-                    style: pw.TextStyle(
-                      fontSize: 8,
-                      fontWeight: pw.FontWeight.bold,
-                      color: _pdfBaseColor,
-                    ),
-                  ),
-                  pw.Text(
-                    '${order.customerOrderId}',
-                    style: pw.TextStyle(fontSize: 10),
-                  ),
-                ],
-              ),
+              child: _pdfLabeledValue('Pedido Cliente', _orDash(order.customerOrderId)),
             ),
             pw.SizedBox(width: 2),
             pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    'Cliente',
-                    style: pw.TextStyle(
-                      fontSize: 8,
-                      fontWeight: pw.FontWeight.bold,
-                      color: _pdfBaseColor,
-                    ),
-                  ),
-                  pw.Text(
-                    '${customer.customerId} - ${customer.displayName}',
-                    style: pw.TextStyle(fontSize: 10),
-                  ),
-                ],
-              ),
+              child: _pdfLabeledValue('Tabela de Preço', '${priceList.priceListId} - ${priceList.name}'),
             ),
             pw.SizedBox(width: 2),
             pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    'Tabela de Preço',
-                    style: pw.TextStyle(
-                      fontSize: 8,
-                      fontWeight: pw.FontWeight.bold,
-                      color: _pdfBaseColor,
-                    ),
-                  ),
-                  pw.Text(
-                    '${priceList.priceListId} - ${priceList.name}',
-                    style: pw.TextStyle(fontSize: 10),
-                  ),
-                ],
-              ),
-            ),
-            pw.SizedBox(width: 2),
-            pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    'Condição de Pagamento',
-                    style: pw.TextStyle(
-                      fontSize: 8,
-                      fontWeight: pw.FontWeight.bold,
-                      color: _pdfBaseColor,
-                    ),
-                  ),
-                  pw.Text(
-                    '${paymentTerm.paymentTermId} ${paymentTerm.name} ${Utils.decimalFormat(paymentTerm.discountPercentage, decimals: 2)}%',
-                    style: pw.TextStyle(fontSize: 10),
-                  ),
-                ],
+              child: _pdfLabeledValue(
+                'Condição de Pagamento',
+                '${paymentTerm.paymentTermId} ${paymentTerm.name} ${Utils.decimalFormat(paymentTerm.discountPercentage, decimals: 2)}%',
               ),
             ),
           ],
         ),
+        pw.SizedBox(height: 12),
+        pw.Text(
+          'Cliente',
+          style: pw.TextStyle(
+            fontSize: 8,
+            fontWeight: pw.FontWeight.bold,
+            color: _pdfBaseColor,
+          ),
+        ),
+        pw.SizedBox(height: 4),
+        pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Expanded(
+              flex: 2,
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    '${customer.customerId} - ${customer.displayName}',
+                    style: const pw.TextStyle(fontSize: 10),
+                  ),
+                  if (showFantasy)
+                    pw.Text(
+                      fantasy,
+                      style: const pw.TextStyle(fontSize: 9),
+                    ),
+                ],
+              ),
+            ),
+            pw.SizedBox(width: 2),
+            pw.Expanded(
+              child: _pdfLabeledValue('CNPJ/CPF', _formatCustomerDocument(customer)),
+            ),
+            pw.SizedBox(width: 2),
+            pw.Expanded(
+              child: _pdfLabeledValue('IE', _orDash(customer.estateRegistration)),
+            ),
+            pw.SizedBox(width: 2),
+            pw.Expanded(
+              child: _pdfLabeledValue('Telefone', _formatCustomerPhone(customer)),
+            ),
+            pw.SizedBox(width: 2),
+            pw.Expanded(
+              child: _pdfLabeledValue('E-mail', _orDash(customer.email)),
+            ),
+          ],
+        ),
+        pw.SizedBox(height: 6),
+        _pdfLabeledValue('Endereço', _formatCustomerAddress(customer)),
       ],
     );
   }
@@ -496,9 +503,10 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
       'Marca',
       'Família',
       'Qtd',
-      'Preço Tabela',
+      'Preço Unit.',
       'Desconto',
-      'Preço Liquido',
+      'Preço Líq.',
+      'Total',
     ];
 
     return pw.TableHelper.fromTextArray(
@@ -518,6 +526,7 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
         4: pw.Alignment.centerRight,
         5: pw.Alignment.centerRight,
         6: pw.Alignment.centerRight,
+        7: pw.Alignment.centerRight,
       },
       headerStyle: pw.TextStyle(
         color: PdfColors.white,
@@ -552,14 +561,68 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
       case 3:
         return Utils.decimalFormat(item.quantity, decimals: Settings.instance.quantityDecimals);
       case 4:
-        return Utils.currencyFormatTwoDigit(item.tagPrice * item.quantity);
+        return Utils.currencyFormatTwoDigit(item.tagPrice);
       case 5:
-        return Utils.currencyFormatTwoDigit(item.discountValue * item.quantity);
+        return Utils.currencyFormatTwoDigit(item.discountValue);
       case 6:
-        return Utils.currencyFormatTwoDigit(item.salePrice * item.quantity);
+        return Utils.currencyFormatTwoDigit(item.tagPrice - item.discountValue);
+      case 7:
+        return Utils.currencyFormatTwoDigit((item.salePrice * item.quantity).roundDecimal(4));
       default:
         return '';
     }
+  }
+
+  String _orDash(String? value) {
+    final text = value?.trim() ?? '';
+    return text.isEmpty ? '-' : text;
+  }
+
+  String _formatCustomerDocument(Customer customer) {
+    final raw = (customer.document ?? '').replaceAll(RegExp(r'\D'), '');
+    if (raw.length == 14 && UtilBrasilFields.isCNPJValido(raw)) {
+      return UtilBrasilFields.obterCnpj(raw);
+    }
+    if (raw.length == 11 && UtilBrasilFields.isCPFValido(raw)) {
+      return UtilBrasilFields.obterCpf(raw);
+    }
+    return _orDash(customer.document);
+  }
+
+  String _formatCustomerPhone(Customer customer) {
+    final raw = (customer.phone ?? '').replaceAll(RegExp(r'\D'), '');
+    if (raw.isEmpty) return '-';
+    try {
+      return UtilBrasilFields.obterTelefone(raw, ddd: true, mascara: true);
+    } catch (_) {
+      return _orDash(customer.phone);
+    }
+  }
+
+  String _formatCustomerAddress(Customer customer) {
+    final parts = <String>[];
+    final street = customer.address.trim();
+    final number = (customer.addressNumber ?? '').trim();
+    final complement = (customer.addressComplement ?? '').trim();
+    final neighborhood = customer.neighborhood.trim();
+    final cityUf = '${customer.cityName.trim()} / ${customer.uf.trim()}'.trim();
+    final zipRaw = (customer.zipCode ?? '').replaceAll(RegExp(r'\D'), '');
+
+    if (street.isNotEmpty || number.isNotEmpty) {
+      parts.add([street, number].where((e) => e.isNotEmpty).join(', '));
+    }
+    if (complement.isNotEmpty) parts.add(complement);
+    if (neighborhood.isNotEmpty) parts.add(neighborhood);
+    if (cityUf != '/') parts.add(cityUf);
+    if (zipRaw.isNotEmpty) {
+      try {
+        parts.add('CEP ${UtilBrasilFields.obterCep(zipRaw)}');
+      } catch (_) {
+        parts.add('CEP $zipRaw');
+      }
+    }
+
+    return parts.isEmpty ? '-' : parts.join(' - ');
   }
 
   pw.Widget _contentTotals(pw.Context context, Order order, List<OrderItem> items) {

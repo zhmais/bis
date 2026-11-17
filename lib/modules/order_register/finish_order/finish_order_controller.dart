@@ -21,6 +21,8 @@ import 'package:bis/shared/models/price_list.dart';
 import 'package:bis/shared/services/order_service.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/utils/form_scroll.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +31,8 @@ import 'package:intl/intl.dart';
 
 class FinishOrderController {
   final formKey = GlobalKey<FormState>();
+  final noteFieldKey = GlobalKey();
+  final noteFocusNode = FocusNode();
   late TextEditingController noteController;
   late TextEditingController noteInvoiceController;
   late NumericTextEditingController customerOrderIdController;
@@ -123,9 +127,17 @@ class FinishOrderController {
   //Salva e envia
   Future<void> saveAndSend(BuildContext context, bool send, bool finish) async {
     if (finish == true) {
-      if (!formKey.currentState!.validate()) {
-        return;
-      }
+      final valid = await validateFormAndReveal(
+        formKey,
+        preferred: [
+          FormScrollTarget(
+            key: noteFieldKey,
+            focusNode: noteFocusNode,
+            hasError: () => noteValidator(noteController.text) != null,
+          ),
+        ],
+      );
+      if (!valid) return;
 
       if (send == true && order.type == 'V' && Settings.instance.hasOrderMinimunValue && (total < Settings.instance.orderMinimunValue)) {
         await notifyOrder(context, '💰 Valor mínimo', 'Para enviar o pedido, por gentileza realize o valor mínimo de ${Utils.currencyFormatTwoDigit(Settings.instance.orderMinimunValue)}');
@@ -241,10 +253,15 @@ class FinishOrderController {
               positiveAction: () => Navigator.pushNamedAndRemoveUntil(context, '/orders', ModalRoute.withName('/home')),
             );
           } else {
+            final errorMessage = UserFacingError.combine(
+              message: response.message,
+              details: response.details,
+              fallback: UserFacingError.orderSendFailed,
+            );
             await AlertDialogWidget.show(
               context: context,
               title: '🚫 Oops',
-              message: '${response.message}.\n${response.details}\n\nVocê pode salvar o pedido e enviar depois.',
+              message: '$errorMessage\n\nVocê pode salvar o pedido e enviar depois.',
               negativeActionLabel: '❌ Fechar',
               negativeAction: () => Navigator.pop(context),
               positiveActionLabel: '✅ Salvar Rascunho',

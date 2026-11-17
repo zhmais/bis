@@ -1,0 +1,34 @@
+---
+description: Manter paridade funcional e de UX entre Web, Android e iOS
+alwaysApply: true
+---
+
+# Paridade entre plataformas (Web, Android, iOS)
+
+Este é um app Flutter com alvos **web**, **Android** e **iOS**. A ferramenta deve permanecer **consistente** em todas elas.
+
+## Regra obrigatória
+
+Qualquer alteração em uma plataforma deve gerar a alteração **equivalente** nas outras, salvo quando a capacidade for **intrinsicamente** exclusiva de uma plataforma (ex.: câmera nativa, App Store / Play Store, APIs só web).
+
+## O que fazer
+
+- Ao mudar UI, fluxo, regra de negócio, validação, copy ou comportamento em `lib/`, valide o impacto em **web, Android e iOS**.
+- Ao mudar código nativo ou assets em `android/`, `ios/` ou `web/`, aplique o equivalente nas demais pastas de plataforma quando fizer sentido.
+- Prefira código compartilhado em `lib/` e `kIsWeb` / checagens de plataforma só quando necessário; evite forks de comportamento por plataforma.
+- Se uma mudança for deliberadamente só de uma plataforma, declare isso explicitamente na resposta e justifique o motivo.
+
+## O que evitar
+
+```dart
+// ❌ BAD — comportamento só em uma plataforma sem equivalente
+if (kIsWeb) {
+  // feature nova só na web
+}
+
+// ✅ GOOD — mesma feature em todas; adaptação mínima só na implementação
+final result = await pickFile(); // abstração com implementação web/io
+```
+
+- Não entregue feature, bugfix ou ajuste de UX “só no Android”, “só no iOS” ou “só na web” sem o correspondente nas outras.
+- Não assuma que mudar só `android/`, `ios/` ou `web/` basta quando o efeito esperado é do produto inteiro.

@@ -46,7 +46,14 @@ class NumericTextFormField extends StatelessWidget {
         if (value.isEmpty) controller.text = '0';
       },
       onTap: () {
-        controller.selection = TextSelection.fromPosition(TextPosition(offset: controller.text.length));
+        // Seleciona tudo ao tocar para facilitar sobrescrever o valor.
+        // Post-frame evita que o caret padrão do Flutter sobrescreva a seleção.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          controller.selection = TextSelection(
+            baseOffset: 0,
+            extentOffset: controller.text.length,
+          );
+        });
       },
     );
   }

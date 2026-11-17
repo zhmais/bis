@@ -5,6 +5,7 @@ import 'package:bis/shared/settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart';
 import 'package:bis/apis/app/bis_http.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:intl/intl.dart';
 
 class GetFinancials {
@@ -44,7 +45,11 @@ class GetFinancials {
       return GetFinancialResponse.parse(response);
     } catch (e) {
       debugPrint('GET titulos erro: $e');
-      return GetFinancialResponse(statusCode: null, message: 'Erro ao consultar: $e', orders: []);
+      return GetFinancialResponse(
+        statusCode: null,
+        message: UserFacingError.message(e, fallback: UserFacingError.financialLoadFailed),
+        orders: [],
+      );
     }
   }
 }
@@ -58,13 +63,25 @@ class GetFinancialResponse {
 
   factory GetFinancialResponse.parse(Response response) {
     if (response.statusCode != 200) {
-      return GetFinancialResponse(statusCode: response.statusCode, message: _decodeApiMessage(response.body), orders: []);
+      return GetFinancialResponse(
+        statusCode: response.statusCode,
+        message: UserFacingError.fromHttp(
+          statusCode: response.statusCode,
+          body: response.body,
+          fallback: UserFacingError.financialLoadFailed,
+        ),
+        orders: [],
+      );
     }
 
     try {
       final decoded = jsonDecode(response.body);
       if (decoded is String) {
-        return GetFinancialResponse(statusCode: response.statusCode, message: decoded, orders: []);
+        return GetFinancialResponse(
+          statusCode: response.statusCode,
+          message: UserFacingError.sanitize(decoded, fallback: UserFacingError.financialLoadFailed),
+          orders: [],
+        );
       }
       final rawList = _extractList(decoded);
       final orders = <FinancialResponse>[];
@@ -77,7 +94,12 @@ class GetFinancialResponse {
       }
       return GetFinancialResponse(statusCode: 200, message: null, orders: orders);
     } catch (e) {
-      return GetFinancialResponse(statusCode: response.statusCode, message: 'Erro ao ler titulos: $e', orders: []);
+      debugPrint('Erro ao ler titulos: $e');
+      return GetFinancialResponse(
+        statusCode: response.statusCode,
+        message: UserFacingError.invalidResponse,
+        orders: [],
+      );
     }
   }
 }
@@ -207,14 +229,3 @@ DateTime? _asDate(dynamic value) {
   return null;
 }
 
-String _decodeApiMessage(String body) {
-  try {
-    final decoded = jsonDecode(body);
-    if (decoded is String) return decoded;
-    if (decoded is Map) {
-      final message = decoded['message'] ?? decoded['erro'] ?? decoded['error'] ?? decoded['msg'];
-      if (message != null) return message.toString();
-    }
-  } catch (_) {}
-  return body;
-}

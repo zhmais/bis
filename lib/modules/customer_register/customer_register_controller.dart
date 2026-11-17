@@ -18,6 +18,8 @@ import 'package:bis/shared/models/estate.dart';
 import 'package:bis/shared/models/group.dart';
 import 'package:bis/shared/models/region.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/utils/form_scroll.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:brasil_fields/brasil_fields.dart';
@@ -293,9 +295,8 @@ class CustomerRegisterController {
   }
 
   Future<void> save(BuildContext context) async {
-    if (!formKey.currentState!.validate()) {
-      return;
-    }
+    final valid = await validateFormAndReveal(formKey);
+    if (!valid) return;
 
     var customer = Customer(
       customerId: null,
@@ -355,7 +356,17 @@ class CustomerRegisterController {
         final responseImage1 = await AppApi.instance.sendImage(context, response.id.toString(), 'C', 'Anexo_cadastro_1.jpg', photoPath01!);
 
         if (responseImage1.status == false) {
-          await AlertDialogWidget.show(context: context, title: '🚫 Oops', message: '${responseImage1.message}\n${responseImage1.details}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+          await AlertDialogWidget.show(
+            context: context,
+            title: '🚫 Oops',
+            message: UserFacingError.combine(
+              message: responseImage1.message,
+              details: responseImage1.details,
+              fallback: UserFacingError.imageSendFailed,
+            ),
+            positiveActionLabel: '✅ OK',
+            positiveAction: () => Navigator.pop(context),
+          );
           return;
         }
       }
@@ -364,7 +375,17 @@ class CustomerRegisterController {
         final responseImage2 = await AppApi.instance.sendImage(context, response.id.toString(), 'C', 'Anexo_cadastro_2.jpg', photoPath02!);
 
         if (responseImage2.status == false) {
-          await AlertDialogWidget.show(context: context, title: '🚫 Oops', message: '${responseImage2.message}\n${responseImage2.details}', positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+          await AlertDialogWidget.show(
+            context: context,
+            title: '🚫 Oops',
+            message: UserFacingError.combine(
+              message: responseImage2.message,
+              details: responseImage2.details,
+              fallback: UserFacingError.imageSendFailed,
+            ),
+            positiveActionLabel: '✅ OK',
+            positiveAction: () => Navigator.pop(context),
+          );
           return;
         }
       }
@@ -385,11 +406,17 @@ class CustomerRegisterController {
         arguments: CustomerSearchArguments(onSelectPushToRoute: '/customer_register'),
       );
     } else {
-      final details = (response.details ?? '').trim();
-      final message = details.isEmpty
-          ? '${response.message ?? 'A requisição falhou'}.'
-          : '${response.message ?? 'A requisição falhou'}.\n$details';
-      await AlertDialogWidget.show(context: context, title: '🚫 Oops', message: message, positiveActionLabel: '✅ OK', positiveAction: () => Navigator.pop(context));
+      await AlertDialogWidget.show(
+        context: context,
+        title: '🚫 Oops',
+        message: UserFacingError.combine(
+          message: response.message,
+          details: response.details,
+          fallback: UserFacingError.customerSaveFailed,
+        ),
+        positiveActionLabel: '✅ OK',
+        positiveAction: () => Navigator.pop(context),
+      );
     }
   }
 

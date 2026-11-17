@@ -6,6 +6,7 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_images.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/widgets/input_text/input_text.dart';
+import 'package:bis/shared/widgets/shake_widget/shake_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,73 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final controller = LoginController();
+  final shakeController = ShakeController();
+
+  Future<void> _onFormError() async {
+    if (!mounted) return;
+    setState(() {});
+    shakeController.shake();
+    await Future<void>.delayed(const Duration(milliseconds: 480));
+  }
+
+  Future<void> _submit() async {
+    await controller.login(context, onFormError: _onFormError);
+    if (mounted) setState(() {});
+  }
+
+  void _onFieldChanged(String _) {
+    // Só reconstrói se o highlight de erro de autenticação for limpo.
+    if (controller.clearCredentialsError() && mounted) {
+      setState(() {});
+    }
+  }
+
+  Widget _userField() {
+    return InputText.largeTitle(
+      controller: controller.userController,
+      validator: (value) => controller.validateUser(value),
+      title: 'Usuário',
+      inputType: TextInputType.text,
+      inputAction: TextInputAction.next,
+      highlightError: controller.credentialsInvalid,
+      onChanged: _onFieldChanged,
+    );
+  }
+
+  Widget _passwordField() {
+    return InputText.largeTitle(
+      controller: controller.passwordController,
+      validator: (value) => controller.validatePassword(value),
+      title: 'Senha',
+      inputType: TextInputType.text,
+      inputAction: TextInputAction.done,
+      obscureText: !controller.showingPassword,
+      highlightError: controller.credentialsInvalid,
+      onChanged: _onFieldChanged,
+      onFieldSubmitted: (_) => _submit(),
+      suffixIcon: InkWell(
+        onTap: () {
+          controller.toggleShowingPassword();
+          setState(() {});
+        },
+        child: Icon(controller.showingPassword ? Icons.visibility_off : Icons.visibility),
+      ),
+    );
+  }
+
+  Widget _loginFields() {
+    return ShakeWidget(
+      controller: shakeController,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _userField(),
+          _passwordField(),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,34 +157,11 @@ class _LoginPageState extends State<LoginPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          InputText.largeTitle(
-                            controller: controller.userController,
-                            validator: (value) => controller.validateUser(value),
-                            title: 'Usuário',
-                            inputType: TextInputType.text,
-                            inputAction: TextInputAction.next,
-                          ),
-                          InputText.largeTitle(
-                            controller: controller.passwordController,
-                            validator: (value) => controller.validatePassword(value),
-                            title: 'Senha',
-                            inputType: TextInputType.text,
-                            inputAction: TextInputAction.done,
-                            obscureText: !controller.showingPassword,
-                            suffixIcon: InkWell(
-                              onTap: () {
-                                controller.toggleShowingPassword();
-                                setState(() {});
-                              },
-                              child: Icon(controller.showingPassword ? Icons.visibility_off : Icons.visibility),
-                            ),
-                          ),
+                          _loginFields(),
+                          _rememberMeCheckbox(),
                           Center(
                             child: ElevatedButton(
-                              onPressed: () {
-                                controller.login(context);
-                                setState(() {});
-                              },
+                              onPressed: _submit,
                               child: Text('Entrar'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.caribbeanGreen,
@@ -180,6 +225,24 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _rememberMeCheckbox() {
+    return CheckboxListTile(
+      value: controller.rememberMe,
+      onChanged: (value) {
+        controller.toggleRememberMe(value);
+        setState(() {});
+      },
+      controlAffinity: ListTileControlAffinity.leading,
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      activeColor: AppColors.caribbeanGreen,
+      title: Text(
+        'Manter conectado neste dispositivo',
+        style: TextStyles.listContent,
       ),
     );
   }
@@ -256,34 +319,11 @@ class _LoginPageState extends State<LoginPage> {
                               style: TextStyles.listContent,
                             ),
                             const SizedBox(height: 28),
-                            InputText.largeTitle(
-                              controller: controller.userController,
-                              validator: (value) => controller.validateUser(value),
-                              title: 'Usuário',
-                              inputType: TextInputType.text,
-                              inputAction: TextInputAction.next,
-                            ),
-                            InputText.largeTitle(
-                              controller: controller.passwordController,
-                              validator: (value) => controller.validatePassword(value),
-                              title: 'Senha',
-                              inputType: TextInputType.text,
-                              inputAction: TextInputAction.done,
-                              obscureText: !controller.showingPassword,
-                              suffixIcon: InkWell(
-                                onTap: () {
-                                  controller.toggleShowingPassword();
-                                  setState(() {});
-                                },
-                                child: Icon(controller.showingPassword ? Icons.visibility_off : Icons.visibility),
-                              ),
-                            ),
+                            _loginFields(),
+                            _rememberMeCheckbox(),
                             const SizedBox(height: 8),
                             ElevatedButton(
-                              onPressed: () {
-                                controller.login(context);
-                                setState(() {});
-                              },
+                              onPressed: _submit,
                               child: const Text('Entrar'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.caribbeanGreen,

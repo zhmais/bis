@@ -122,16 +122,21 @@ class _HomePageState extends State<HomePage> {
 
   Widget _menu(BuildContext context) {
     final entries = _entries(context);
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 70.0, vertical: 20.0),
-      children: [
-        for (final entry in entries)
-          DashboardItem(
-            imageAssetPath: entry.image,
-            label: entry.label,
-            onTap: entry.onTap,
-          ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontal = (constraints.maxWidth * 0.12).clamp(16.0, 70.0);
+        return ListView(
+          padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: 20.0),
+          children: [
+            for (final entry in entries)
+              DashboardItem(
+                imageAssetPath: entry.image,
+                label: entry.label,
+                onTap: entry.onTap,
+              ),
+          ],
+        );
+      },
     );
   }
 

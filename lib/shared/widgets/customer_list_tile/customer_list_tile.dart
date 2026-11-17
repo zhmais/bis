@@ -17,7 +17,16 @@ class CustomerListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DesktopMetrics.active) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth);
+        if (wide) return _wideTile();
+        return _compactTile();
+      },
+    );
+  }
+
+  Widget _wideTile() {
       final alert = customer.quantTitlesDelay != null && customer.quantTitlesDelay! > 0
           ? 'Em atraso'
           : ((customer.quantTitlesDelay == 0 || customer.quantTitlesDelay == null) &&
@@ -73,17 +82,18 @@ class CustomerListTile extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 110,
+                width: 96,
                 child: alert == null
                     ? const SizedBox.shrink()
-                    : Text(alert, textAlign: TextAlign.end, style: alertStyle),
+                    : Text(alert, textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, style: alertStyle),
               ),
             ],
           ),
         ),
       );
-    }
+  }
 
+  Widget _compactTile() {
     return InkWell(
       onTap: onTap,
       child: Padding(

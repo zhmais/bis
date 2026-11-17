@@ -7,6 +7,7 @@ import 'package:bis/modules/customer_search/customer_search_arguments.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/local_image/local_image.dart';
 import 'package:flutter/foundation.dart';
@@ -128,7 +129,10 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'Não foi possível abrir este cliente.\n${snapshot.error}',
+                      UserFacingError.message(
+                        snapshot.error,
+                        fallback: 'Não foi possível abrir este cliente. Tente novamente.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyles.input,
                     ),

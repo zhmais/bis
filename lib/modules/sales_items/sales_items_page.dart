@@ -58,24 +58,33 @@ class _SalesItemsPageState extends State<SalesItemsPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (DesktopMetrics.active)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: _SaleFact(label: 'Unidade', value: '${controller.arguments.order.companyUnitId} - ${controller.arguments.order.companyUnitSocialName}')),
-                              const SizedBox(width: 16),
-                              Expanded(child: _SaleFact(label: 'Representante', value: '${controller.arguments.order.representativeId} - ${controller.arguments.order.representativeName}')),
-                              const SizedBox(width: 16),
-                              Expanded(child: _SaleFact(label: 'Cliente', value: '${controller.arguments.order.customerId} - ${controller.arguments.order.partnerName}')),
-                            ],
-                          )
-                        else ...[
-                          _SaleFact(label: 'Unidade', value: '${controller.arguments.order.companyUnitId} - ${controller.arguments.order.companyUnitSocialName}'),
-                          const SizedBox(height: 4),
-                          _SaleFact(label: 'Representante', value: '${controller.arguments.order.representativeId} - ${controller.arguments.order.representativeName}'),
-                          const SizedBox(height: 4),
-                          _SaleFact(label: 'Cliente', value: '${controller.arguments.order.customerId} - ${controller.arguments.order.partnerName}'),
-                        ],
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final wide = DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth);
+                            if (wide) {
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(child: _SaleFact(label: 'Unidade', value: '${controller.arguments.order.companyUnitId} - ${controller.arguments.order.companyUnitSocialName}')),
+                                  const SizedBox(width: 16),
+                                  Expanded(child: _SaleFact(label: 'Representante', value: '${controller.arguments.order.representativeId} - ${controller.arguments.order.representativeName}')),
+                                  const SizedBox(width: 16),
+                                  Expanded(child: _SaleFact(label: 'Cliente', value: '${controller.arguments.order.customerId} - ${controller.arguments.order.partnerName}')),
+                                ],
+                              );
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _SaleFact(label: 'Unidade', value: '${controller.arguments.order.companyUnitId} - ${controller.arguments.order.companyUnitSocialName}'),
+                                const SizedBox(height: 4),
+                                _SaleFact(label: 'Representante', value: '${controller.arguments.order.representativeId} - ${controller.arguments.order.representativeName}'),
+                                const SizedBox(height: 4),
+                                _SaleFact(label: 'Cliente', value: '${controller.arguments.order.customerId} - ${controller.arguments.order.partnerName}'),
+                              ],
+                            );
+                          },
+                        ),
                         SizedBox(height: 4),
                         Row(
                           children: [

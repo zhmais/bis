@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart';
 import 'package:bis/apis/app/bis_http.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:intl/intl.dart';
 
 class GetGoals {
@@ -21,7 +22,11 @@ class GetGoals {
 
       return GetGoalslResponse.parse(response);
     } catch (e) {
-      return GetGoalslResponse(statusCode: null, message: 'Erro ao consultar: $e', orders: []);
+      return GetGoalslResponse(
+        statusCode: null,
+        message: UserFacingError.message(e, fallback: UserFacingError.connection),
+        orders: [],
+      );
     }
   }
 }
@@ -35,7 +40,15 @@ class GetGoalslResponse {
 
   factory GetGoalslResponse.parse(Response response) {
     if (response.statusCode != 200) {
-      return GetGoalslResponse(statusCode: response.statusCode, message: response.body, orders: []);
+      return GetGoalslResponse(
+        statusCode: response.statusCode,
+        message: UserFacingError.fromHttp(
+          statusCode: response.statusCode,
+          body: response.body,
+          fallback: UserFacingError.requestFailed,
+        ),
+        orders: [],
+      );
     }
     try {
       final decoded = jsonDecode(response.body);
@@ -48,7 +61,11 @@ class GetGoalslResponse {
       }
       return GetGoalslResponse(statusCode: 200, message: null, orders: orders);
     } catch (e) {
-      return GetGoalslResponse(statusCode: response.statusCode, message: 'Erro ao ler metas: $e', orders: []);
+      return GetGoalslResponse(
+        statusCode: response.statusCode,
+        message: UserFacingError.invalidResponse,
+        orders: [],
+      );
     }
   }
 }

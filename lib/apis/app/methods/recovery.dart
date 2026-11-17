@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/bis_http.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 
 class Recovery {
   static Future<RecoveryResponse> execute(AppApi api, String user) async {
@@ -30,7 +31,11 @@ class Recovery {
         return RecoveryResponse.fromJson(response.statusCode, data);
       }
     } catch (e) {
-      return RecoveryResponse(statusCode: 500, success: false, message: 'Não conseguimos realizar a recuperação de senha\nSe o erro persistir procure o suporte');
+      return RecoveryResponse(
+        statusCode: 500,
+        success: false,
+        message: UserFacingError.message(e, fallback: UserFacingError.recoveryFailed),
+      );
     }
   }
 }
@@ -46,10 +51,11 @@ class RecoveryResponse {
   });
 
   factory RecoveryResponse.fromJson(int statusCode, dynamic json) {
+    final raw = (json['message'] ?? json['mensagem'] ?? '').toString();
     return RecoveryResponse(
       statusCode: statusCode,
-      success: json['success'],
-      message: json['message'],
+      success: json['success'] == true,
+      message: UserFacingError.sanitize(raw, fallback: UserFacingError.recoveryFailed)!,
     );
   }
 }

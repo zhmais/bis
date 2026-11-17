@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:http/http.dart';
 import 'package:bis/apis/app/bis_http.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:intl/intl.dart';
 
 class GetAnalitics {
@@ -21,7 +22,11 @@ class GetAnalitics {
 
       return GetAnaliticsResponse.parse(response);
     } catch (e) {
-      return GetAnaliticsResponse(statusCode: null, message: 'Erro ao consultar: $e', orders: []);
+      return GetAnaliticsResponse(
+        statusCode: null,
+        message: UserFacingError.message(e, fallback: UserFacingError.connection),
+        orders: [],
+      );
     }
   }
 }
@@ -38,7 +43,15 @@ class GetAnaliticsResponse {
 
   factory GetAnaliticsResponse.parse(Response response) {
     if (response.statusCode != 200) {
-      return GetAnaliticsResponse(statusCode: response.statusCode, message: response.body, orders: []);
+      return GetAnaliticsResponse(
+        statusCode: response.statusCode,
+        message: UserFacingError.fromHttp(
+          statusCode: response.statusCode,
+          body: response.body,
+          fallback: UserFacingError.requestFailed,
+        ),
+        orders: [],
+      );
     }
     try {
       final decoded = jsonDecode(response.body);
@@ -51,7 +64,11 @@ class GetAnaliticsResponse {
       }
       return GetAnaliticsResponse(statusCode: 200, message: null, orders: orders);
     } catch (e) {
-      return GetAnaliticsResponse(statusCode: response.statusCode, message: 'Erro ao ler análise: $e', orders: []);
+      return GetAnaliticsResponse(
+        statusCode: response.statusCode,
+        message: UserFacingError.invalidResponse,
+        orders: [],
+      );
     }
   }
 }

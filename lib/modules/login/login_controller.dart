@@ -6,6 +6,8 @@ import 'package:bis/database/repositories/discounts_respository.dart';
 import 'package:bis/database/repositories/representatives_repository.dart';
 import 'package:bis/database/repositories/app_settings_repository.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/utils/form_scroll.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:bis/shared/widgets/future_progress_dialog/future_progress_dialog_widget.dart';
 import 'package:flutter/material.dart';
@@ -17,15 +19,47 @@ class LoginController {
   final passwordController = TextEditingController();
 
   bool showingPassword = false;
+  bool rememberMe = true;
 
-  String? validateUser(String? value) => value?.isEmpty ?? true ? 'Informe o usuário' : null;
+  /// Quando o servidor rejeita usuário/senha (ou falha de conexão no login).
+  bool credentialsInvalid = false;
+  String credentialsErrorMessage = 'Usuário ou senha inválidos';
 
-  String? validatePassword(String? value) => value?.isEmpty ?? true ? 'Informe a senha' : null;
+  String? validateUser(String? value) {
+    if (value?.isEmpty ?? true) return 'Informe o usuário';
+    // Mensagem curta no campo (a completa vai no diálogo) para não esticar o layout.
+    if (credentialsInvalid) return 'Usuário ou senha inválidos';
+    return null;
+  }
+
+  String? validatePassword(String? value) {
+    if (value?.isEmpty ?? true) return 'Informe a senha';
+    if (credentialsInvalid) return 'Usuário ou senha inválidos';
+    return null;
+  }
+
+  /// Retorna true se limpou o estado de erro (útil para evitar setState à toa).
+  bool clearCredentialsError() {
+    if (!credentialsInvalid) return false;
+    credentialsInvalid = false;
+    credentialsErrorMessage = 'Usuário ou senha inválidos';
+    formKey.currentState?.validate();
+    return true;
+  }
 
   void toggleShowingPassword() => showingPassword = !showingPassword;
 
-  Future<void> login(BuildContext context) async {
-    if (!formKey.currentState!.validate()) {
+  void toggleRememberMe(bool? value) => rememberMe = value ?? false;
+
+  Future<void> login(
+    BuildContext context, {
+    Future<void> Function()? onFormError,
+  }) async {
+    credentialsInvalid = false;
+
+    final valid = await validateFormAndReveal(formKey);
+    if (!valid) {
+      await onFormError?.call();
       return;
     }
 
@@ -36,23 +70,23 @@ class LoginController {
       );
 
       if (result is! LoginResponse) {
-        await AlertDialogWidget.show(
-          context: context,
-          title: '🚫 Oops',
-          message: 'Não conseguimos realizar o seu login, por gentileza verifique a conexão e tente novamente.',
-          positiveActionLabel: 'Ok',
-          positiveAction: () => Navigator.pop(context),
+        await _failCredentials(
+          context,
+          UserFacingError.connection,
+          onFormError: onFormError,
         );
         return;
       }
 
       if (!result.success) {
-        await AlertDialogWidget.show(
-          context: context,
-          title: '❌Oops',
-          message: result.message ?? 'Usuário ou senha inválidos',
-          positiveActionLabel: '✅ OK',
-          positiveAction: () => Navigator.pop(context),
+        await _failCredentials(
+          context,
+          UserFacingError.sanitize(
+                result.message,
+                fallback: 'Usuário ou senha inválidos',
+              ) ??
+              'Usuário ou senha inválidos',
+          onFormError: onFormError,
         );
         return;
       }
@@ -69,6 +103,7 @@ class LoginController {
         return;
       }
 
+      // Sessão atual fica autenticada em memória; só persiste auto-login se "manter conectado".
       var settings = stored.copyWith(
         representativeId: result.representativeId,
         representativeName: result.representativeName,
@@ -93,19 +128,38 @@ class LoginController {
       await DiscountsGroupsRepository.instance.delete();
       await DiscountsGroupsRepository.instance.insert(result.discountsGroups);
 
-      await AppSettingsRepository.instance.update(settings);
+      final persisted = rememberMe ? settings : settings.copyWith(loggedIn: false);
+      await AppSettingsRepository.instance.update(persisted);
       Settings.instance.replaceWithAppSettings(settings);
 
       Navigator.pushReplacementNamed(context, '/home');
     } catch (e) {
-      AlertDialogWidget.show(
-        context: context,
-        title: '🚫 Oops',
-        message: 'Não conseguimos realizar o seu login, por gentileza verifique a conexão e tente novamente.',
-        positiveActionLabel: 'Ok',
-        positiveAction: () => Navigator.pop(context),
+      await _failCredentials(
+        context,
+        UserFacingError.message(e, fallback: UserFacingError.loginFailed),
+        onFormError: onFormError,
       );
     }
+  }
+
+  Future<void> _failCredentials(
+    BuildContext context,
+    String message, {
+    Future<void> Function()? onFormError,
+  }) async {
+    credentialsInvalid = true;
+    credentialsErrorMessage = message;
+    formKey.currentState?.validate();
+    await onFormError?.call();
+
+    if (!context.mounted) return;
+    await AlertDialogWidget.show(
+      context: context,
+      title: '❌Oops',
+      message: message,
+      positiveActionLabel: '✅ OK',
+      positiveAction: () => Navigator.pop(context),
+    );
   }
 
   Future<void> recoveryPassword(BuildContext context) async {
@@ -113,7 +167,7 @@ class LoginController {
       await AlertDialogWidget.show(
         context: context,
         title: '❌Oops',
-        message: 'É necessário informar o usuário para recuperar sua senha!',
+        message: 'Informe o usuário para recuperar a senha.',
         positiveActionLabel: '✅ OK',
         positiveAction: () => Navigator.pop(context),
       );
@@ -124,7 +178,11 @@ class LoginController {
       await AlertDialogWidget.show(
         context: context,
         title: recovery.success == true ? '🥳 Sucesso!' : '❌Oops',
-        message: recovery.message,
+        message: UserFacingError.sanitize(
+              recovery.message,
+              fallback: UserFacingError.recoveryFailed,
+            ) ??
+            UserFacingError.recoveryFailed,
         positiveActionLabel: '✅ OK',
         positiveAction: () => Navigator.pop(context),
       );

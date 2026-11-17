@@ -23,7 +23,16 @@ class SaleListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DesktopMetrics.active) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth);
+        if (wide) return _wideTile();
+        return _compactTile();
+      },
+    );
+  }
+
+  Widget _wideTile() {
       return InkWell(
         onTap: onTap,
         hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
@@ -58,8 +67,9 @@ class SaleListTile extends StatelessWidget {
           ),
         ),
       );
-    }
+  }
 
+  Widget _compactTile() {
     return InkWell(
       onTap: onTap,
       child: Padding(

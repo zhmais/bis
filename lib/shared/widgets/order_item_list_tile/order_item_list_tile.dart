@@ -33,7 +33,28 @@ class OrderItemListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DesktopMetrics.active) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth);
+        if (wide) return _wideTile(context);
+        return Column(
+          children: [
+            enabled
+                ? Dismissible(
+                    key: Key(orderItem.hashCode.toString()),
+                    direction: DismissDirection.endToStart,
+                    background: DismissibleBackground(),
+                    onDismissed: onDismissed,
+                    child: _listTile(),
+                  )
+                : _listTile(),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _wideTile(BuildContext context) {
       return InkWell(
         onTap: onTap,
         hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
@@ -76,21 +97,6 @@ class OrderItemListTile extends StatelessWidget {
           ),
         ),
       );
-    }
-
-    return Column(
-      children: [
-        enabled
-            ? Dismissible(
-                key: Key(orderItem.hashCode.toString()),
-                direction: DismissDirection.endToStart,
-                background: DismissibleBackground(),
-                onDismissed: onDismissed,
-                child: _listTile(),
-              )
-            : _listTile(),
-      ],
-    );
   }
 
   Widget _listTile() {

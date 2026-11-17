@@ -18,7 +18,7 @@ class ProductPhotoPage extends StatelessWidget {
       child: Image.network(
         BisHttp.resolveMediaUrl(link),
         errorBuilder: (context, exception, stackTrace) {
-          return const Center(child: Text('Erro ao carregar imagem'));
+          return const Center(child: Text('Não foi possível carregar a imagem'));
         },
       ),
     );

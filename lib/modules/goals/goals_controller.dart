@@ -3,10 +3,39 @@ import 'dart:async';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/methods/get_goals.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/widgets/sort_option_bar/sort_option_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../shared/models/representatives.dart';
+
+enum GoalsSortOption {
+  dateDesc,
+  dateAsc,
+  percentDesc,
+  percentAsc,
+  valueDesc,
+  nameAsc,
+}
+
+extension GoalsSortOptionLabel on GoalsSortOption {
+  String get label {
+    switch (this) {
+      case GoalsSortOption.dateDesc:
+        return 'Data mais recente';
+      case GoalsSortOption.dateAsc:
+        return 'Data mais antiga';
+      case GoalsSortOption.percentDesc:
+        return 'Maior percentual';
+      case GoalsSortOption.percentAsc:
+        return 'Menor percentual';
+      case GoalsSortOption.valueDesc:
+        return 'Maior valor realizado';
+      case GoalsSortOption.nameAsc:
+        return 'Representante A–Z';
+    }
+  }
+}
 
 class GoalsController {
   final _streamController = StreamController<List<GoalsResponse>?>();
@@ -19,6 +48,8 @@ class GoalsController {
   DateTime? initDate;
   DateTime? finalDate;
   Representatives? representative;
+  GoalsSortOption sortOption = GoalsSortOption.dateDesc;
+  List<GoalsResponse> _resultsList = [];
 
   int _results = 0;
   int get results => _results;
@@ -62,11 +93,41 @@ class GoalsController {
     representativeController.text = representative!.name ?? '';
     final result = await AppApi.instance.getGoals(initDate: initDate, finalDate: finalDate, representative: representativeId);
 
-    _results = result.orders.length;
-    _totalGross = result.orders.fold(0, (previousValue, element) => previousValue += element.valueForeseen ?? 0.0);
-    _total = result.orders.fold(0, (previousValue, element) => previousValue += element.valueAccomplished ?? 0.0);
+    _resultsList = result.statusCode == 200 ? result.orders : [];
+    _results = _resultsList.length;
+    _totalGross = _resultsList.fold(0, (previousValue, element) => previousValue += element.valueForeseen ?? 0.0);
+    _total = _resultsList.fold(0, (previousValue, element) => previousValue += element.valueAccomplished ?? 0.0);
 
-    _streamController.sink.add(result.statusCode == 200 ? result.orders : []);
+    _emitSorted();
+  }
+
+  void setSortOption(GoalsSortOption option) {
+    if (sortOption == option) return;
+    sortOption = option;
+    _emitSorted();
+  }
+
+  void _emitSorted() {
+    if (_streamController.isClosed) return;
+    final sorted = List<GoalsResponse>.from(_resultsList)..sort(_compare);
+    _streamController.sink.add(sorted);
+  }
+
+  int _compare(GoalsResponse a, GoalsResponse b) {
+    switch (sortOption) {
+      case GoalsSortOption.dateDesc:
+        return compareDate(b.date, a.date);
+      case GoalsSortOption.dateAsc:
+        return compareDate(a.date, b.date);
+      case GoalsSortOption.percentDesc:
+        return compareNum(b.percent, a.percent);
+      case GoalsSortOption.percentAsc:
+        return compareNum(a.percent, b.percent);
+      case GoalsSortOption.valueDesc:
+        return compareNum(b.valueAccomplished, a.valueAccomplished);
+      case GoalsSortOption.nameAsc:
+        return compareText(a.representativeName, b.representativeName);
+    }
   }
 
   Future<void> setInitialDate(BuildContext context) async {

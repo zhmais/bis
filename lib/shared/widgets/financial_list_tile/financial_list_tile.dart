@@ -24,78 +24,88 @@ class FinancialListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DesktopMetrics.active) {
-      final delay = order.delay ?? 0;
-      final alert = delay >= -2 && delay <= 0 ? 'Alerta' : (delay > 0 ? 'Em atraso' : '');
-      final alertStyle = delay >= -2 && delay <= 0
-          ? TextStyles.listContentLargeWarning
-          : (delay > 0 ? TextStyles.listContentLargeDanger : TextStyles.listContentLarge);
-      return InkWell(
-        onTap: onTap,
-        hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    flex: 4,
-                    child: Text(
-                      '${order.customerId} - ${order.partnerName}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyles.listTitle,
-                    ),
-                  ),
-                  Expanded(flex: 3, child: Text('${order.companyUnitId} - ${order.companyUnitSocialName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.listContent)),
-                  Expanded(flex: 3, child: Text('${order.representativeId} - ${order.representativeName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.listContent)),
-                  SizedBox(width: 110, child: Text(alert, textAlign: TextAlign.end, style: alertStyle)),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(child: _metric('Emissão', order.issueDate == null ? '' : DateFormat('dd/MM/yyyy').format(order.issueDate!))),
-                  Expanded(child: _metric('Vencimento', order.dueDate == null ? '' : DateFormat('dd/MM/yyyy').format(order.dueDate!))),
-                  Expanded(child: _metric('Pagamento', order.paymentDate == null ? '' : DateFormat('dd/MM/yyyy').format(order.paymentDate!))),
-                  Expanded(child: _metric('Atraso', '$delay', valueStyle: alertStyle)),
-                  Expanded(child: _metric('Valor', Utils.currencyFormatTwoDigit(order.orderValue))),
-                  Expanded(child: _metric('Devedor', Utils.currencyFormatTwoDigit(order.debtorValue))),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(child: _metric('Nota', '${order.orderId}')),
-                  Expanded(child: _metric('Banco', order.bankOrder != null ? order.bankOrder.toString().padLeft(3, '0') : '')),
-                  Expanded(child: _metric('Parcela', '${order.portion ?? 'UNC'}')),
-                  Expanded(flex: 2, child: _metric('Núm. boleto', '${order.numBankOrder ?? ''}')),
-                ],
-              ),
-              if (order.digitableLine != null) ...[
-                const SizedBox(height: 8),
-                InkWell(
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: '${order.digitableLine}'));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Linha digitável copiada', textAlign: TextAlign.center)),
-                    );
-                  },
-                  child: _metric('Linha digitável', '${order.digitableLine}'),
-                ),
-              ],
-              if (order.note != null) ...[
-                const SizedBox(height: 8),
-                _metric('Observação', '${order.note}'),
-              ],
-            ],
-          ),
-        ),
-      );
-    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth);
+        if (wide) return _wideTile(context);
+        return _compactTile(context);
+      },
+    );
+  }
 
+  Widget _wideTile(BuildContext context) {
+    final delay = order.delay ?? 0;
+    final alert = delay >= -2 && delay <= 0 ? 'Alerta' : (delay > 0 ? 'Em atraso' : '');
+    final alertStyle = delay >= -2 && delay <= 0
+        ? TextStyles.listContentLargeWarning
+        : (delay > 0 ? TextStyles.listContentLargeDanger : TextStyles.listContentLarge);
+    return InkWell(
+      onTap: onTap,
+      hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  flex: 4,
+                  child: Text(
+                    '${order.customerId} - ${order.partnerName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyles.listTitle,
+                  ),
+                ),
+                Expanded(flex: 3, child: Text('${order.companyUnitId} - ${order.companyUnitSocialName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.listContent)),
+                Expanded(flex: 3, child: Text('${order.representativeId} - ${order.representativeName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.listContent)),
+                SizedBox(width: 96, child: Text(alert, textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, style: alertStyle)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(child: _metric('Emissão', order.issueDate == null ? '' : DateFormat('dd/MM/yyyy').format(order.issueDate!))),
+                Expanded(child: _metric('Vencimento', order.dueDate == null ? '' : DateFormat('dd/MM/yyyy').format(order.dueDate!))),
+                Expanded(child: _metric('Pagamento', order.paymentDate == null ? '' : DateFormat('dd/MM/yyyy').format(order.paymentDate!))),
+                Expanded(child: _metric('Atraso', '$delay', valueStyle: alertStyle)),
+                Expanded(child: _metric('Valor', Utils.currencyFormatTwoDigit(order.orderValue))),
+                Expanded(child: _metric('Devedor', Utils.currencyFormatTwoDigit(order.debtorValue))),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(child: _metric('Nota', '${order.orderId}')),
+                Expanded(child: _metric('Banco', order.bankOrder != null ? order.bankOrder.toString().padLeft(3, '0') : '')),
+                Expanded(child: _metric('Parcela', '${order.portion ?? 'UNC'}')),
+                Expanded(flex: 2, child: _metric('Núm. boleto', '${order.numBankOrder ?? ''}')),
+              ],
+            ),
+            if (order.digitableLine != null) ...[
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: '${order.digitableLine}'));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Linha digitável copiada', textAlign: TextAlign.center)),
+                  );
+                },
+                child: _metric('Linha digitável', '${order.digitableLine}'),
+              ),
+            ],
+            if (order.note != null) ...[
+              const SizedBox(height: 8),
+              _metric('Observação', '${order.note}'),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _compactTile(BuildContext context) {
     return InkWell(
       onTap: onTap,
       child: Padding(

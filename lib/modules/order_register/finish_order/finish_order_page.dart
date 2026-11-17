@@ -57,6 +57,7 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
   @override
   void dispose() {
     numberFocusNode.dispose();
+    controller.noteFocusNode.dispose();
     super.dispose();
   }
 
@@ -233,6 +234,8 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
                         //Observação pedido
                         const SizedBox(height: DesktopMetrics.floatingLabelGap),
                         TextFormField(
+                          key: controller.noteFieldKey,
+                          focusNode: controller.noteFocusNode,
                           controller: controller.noteController,
                           textInputAction: TextInputAction.done,
                           minLines: 4,

@@ -24,7 +24,16 @@ class SaleItemListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DesktopMetrics.active) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth);
+        if (wide) return _wideTile();
+        return _compactTile();
+      },
+    );
+  }
+
+  Widget _wideTile() {
       final divergent = orderItem.quantityRequired != orderItem.quantityDelivery;
       final qtyStyle = divergent ? TextStyles.listContentLargeDanger : TextStyles.listContentLargeSuccess;
       return Padding(
@@ -52,8 +61,9 @@ class SaleItemListTile extends StatelessWidget {
           ],
         ),
       );
-    }
+  }
 
+  Widget _compactTile() {
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Column(

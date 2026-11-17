@@ -1,0 +1,115 @@
+﻿# Cursor ignore — reduz indexação e contexto do Agent/Tab
+# Sintaxe igual ao .gitignore. O Cursor já respeita .gitignore;
+# este arquivo reforça exclusões pesadas e adiciona o que git não cobre.
+
+# -------------------------------------------
+# Flutter / Dart tooling e cache
+# -------------------------------------------
+.dart_tool/
+.pub-cache/
+.pub/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+**/doc/api/
+coverage/
+
+# -------------------------------------------
+# Build outputs (web, mobile, desktop)
+# -------------------------------------------
+build/
+**/build/
+*.apk
+*.aab
+*.ipa
+*.dSYM.zip
+app.*.symbols
+app.*.map.json
+
+# -------------------------------------------
+# Android
+# -------------------------------------------
+android/.gradle/
+android/local.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+**/key.properties
+**/*.jks
+**/*.keystore
+
+# -------------------------------------------
+# iOS / Xcode
+# -------------------------------------------
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/ephemeral/
+ios/Flutter/.last_build_id
+**/DerivedData/
+**/xcuserdata/
+*.xcuserstate
+
+# -------------------------------------------
+# Desktop ephemeral (se existirem)
+# -------------------------------------------
+linux/flutter/ephemeral/
+macos/Flutter/ephemeral/
+windows/flutter/ephemeral/
+
+# -------------------------------------------
+# Gerados (codegen) — descomente se usar build_runner
+# -------------------------------------------
+# *.g.dart
+# *.freezed.dart
+# *.mocks.dart
+# *.config.dart
+
+# -------------------------------------------
+# Binários e mídia (pouco úteis como contexto de código)
+# -------------------------------------------
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+*.svg
+*.ttf
+*.otf
+*.woff
+*.woff2
+*.wasm
+*.so
+*.dylib
+*.dll
+*.jar
+*.zip
+*.tar
+*.gz
+*.7z
+
+# -------------------------------------------
+# Secrets / credenciais
+# -------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+**/google-services.json
+**/GoogleService-Info.plist
+
+# -------------------------------------------
+# IDE / OS / logs
+# -------------------------------------------
+.idea/
+.vscode/
+*.iml
+*.log
+.DS_Store
+Thumbs.db

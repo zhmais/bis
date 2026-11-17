@@ -11,10 +11,39 @@ import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/models/order_type.dart';
 import 'package:bis/shared/models/representatives.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/widgets/sort_option_bar/sort_option_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../database/repositories/customer_repository.dart';
+
+enum SalesSortOption {
+  dateDesc,
+  dateAsc,
+  customerAsc,
+  valueDesc,
+  valueAsc,
+  orderIdDesc,
+}
+
+extension SalesSortOptionLabel on SalesSortOption {
+  String get label {
+    switch (this) {
+      case SalesSortOption.dateDesc:
+        return 'Data mais recente';
+      case SalesSortOption.dateAsc:
+        return 'Data mais antiga';
+      case SalesSortOption.customerAsc:
+        return 'Cliente A–Z';
+      case SalesSortOption.valueDesc:
+        return 'Maior valor';
+      case SalesSortOption.valueAsc:
+        return 'Menor valor';
+      case SalesSortOption.orderIdDesc:
+        return 'Número';
+    }
+  }
+}
 
 class SalesController {
   final _streamController = StreamController<List<OrderResponse>?>();
@@ -33,6 +62,8 @@ class SalesController {
   Representatives? representative;
   DateTime? initDate;
   DateTime? finalDate;
+  SalesSortOption sortOption = SalesSortOption.dateDesc;
+  List<OrderResponse> _resultsList = [];
 
   int _results = 0;
   int get results => _results;
@@ -81,11 +112,41 @@ class SalesController {
     _streamController.sink.add(null);
     final result = await AppApi.instance.getOrders(companyUnitId: companyUnit?.id, customerId: customer?.customerId, type: orderType?.value, representativeId: representative!.idRep, initDate: initDate, finalDate: finalDate);
 
-    _results = result.orders.length;
-    _totalGross = result.orders.fold(0, (previousValue, element) => previousValue += element.grossValue ?? 0.0);
-    _total = result.orders.fold(0, (previousValue, element) => previousValue += element.value ?? 0.0);
+    _resultsList = result.statusCode == 200 ? result.orders : [];
+    _results = _resultsList.length;
+    _totalGross = _resultsList.fold(0, (previousValue, element) => previousValue += element.grossValue ?? 0.0);
+    _total = _resultsList.fold(0, (previousValue, element) => previousValue += element.value ?? 0.0);
 
-    _streamController.sink.add(result.statusCode == 200 ? result.orders : []);
+    _emitSorted();
+  }
+
+  void setSortOption(SalesSortOption option) {
+    if (sortOption == option) return;
+    sortOption = option;
+    _emitSorted();
+  }
+
+  void _emitSorted() {
+    if (_streamController.isClosed) return;
+    final sorted = List<OrderResponse>.from(_resultsList)..sort(_compare);
+    _streamController.sink.add(sorted);
+  }
+
+  int _compare(OrderResponse a, OrderResponse b) {
+    switch (sortOption) {
+      case SalesSortOption.dateDesc:
+        return compareDate(b.issueDate, a.issueDate);
+      case SalesSortOption.dateAsc:
+        return compareDate(a.issueDate, b.issueDate);
+      case SalesSortOption.customerAsc:
+        return compareText(a.partnerName, b.partnerName);
+      case SalesSortOption.valueDesc:
+        return compareNum(b.value, a.value);
+      case SalesSortOption.valueAsc:
+        return compareNum(a.value, b.value);
+      case SalesSortOption.orderIdDesc:
+        return compareNum(b.orderId, a.orderId);
+    }
   }
 
   Future<void> searchCustomer(BuildContext context) async {

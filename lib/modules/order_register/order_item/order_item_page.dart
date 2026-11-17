@@ -37,69 +37,69 @@ class _OrderItemPageState extends State<OrderItemPage> {
 
   @override
   void initState() {
-    if (isIOS) {
-      estoqueFocusNode.addListener(() {
-        if (estoqueFocusNode.hasFocus) {
-          KeyboardOverlay.showOverlay(context);
-        } else {
-          KeyboardOverlay.removeOverlay();
-        }
-      });
-
-      quantFocusNode.addListener(() {
-        if (quantFocusNode.hasFocus) {
-          KeyboardOverlay.showOverlay(context);
-        } else {
-          KeyboardOverlay.removeOverlay();
-          setState(() {
-            controller.quantityChanged(controller.quantityController.text);
-          });
-        }
-      });
-
-      precoTabelaFocusNode.addListener(() {
-        if (precoTabelaFocusNode.hasFocus) {
-          KeyboardOverlay.showOverlay(context);
-        } else {
-          KeyboardOverlay.removeOverlay();
-        }
-      });
-
-      precoVendaFocusNode.addListener(() {
-        if (precoVendaFocusNode.hasFocus) {
-          KeyboardOverlay.showOverlay(context);
-        } else {
-          KeyboardOverlay.removeOverlay();
-
-          controller.salePriceChanged(context, controller.salePriceController.text);
-        }
-      });
-
-      descontoFocusNode.addListener(() {
-        if (descontoFocusNode.hasFocus) {
-          KeyboardOverlay.showOverlay(context);
-        } else {
-          KeyboardOverlay.removeOverlay();
-
-          setState(() {
-            controller.discountPercentageChanged(context, controller.discountPercentageController.text);
-          });
-        }
-      });
-
-      percDescontoFocusNode.addListener(() {
-        if (percDescontoFocusNode.hasFocus) {
-          KeyboardOverlay.showOverlay(context);
-        } else {
-          KeyboardOverlay.removeOverlay();
-
-          controller.discountValueChanged(context, controller.discountPercentageController.text);
-        }
-      });
-    }
-
     controller = OrderItemController(widget.arguments);
     controller.updateTotal();
+
+    estoqueFocusNode.addListener(() {
+      if (estoqueFocusNode.hasFocus) {
+        if (isIOS) KeyboardOverlay.showOverlay(context);
+      } else {
+        if (isIOS) KeyboardOverlay.removeOverlay();
+      }
+    });
+
+    quantFocusNode.addListener(() {
+      if (quantFocusNode.hasFocus) {
+        if (isIOS) KeyboardOverlay.showOverlay(context);
+      } else {
+        if (isIOS) KeyboardOverlay.removeOverlay();
+        setState(() {
+          controller.quantityChanged(controller.quantityController.text);
+        });
+      }
+    });
+
+    precoTabelaFocusNode.addListener(() {
+      if (precoTabelaFocusNode.hasFocus) {
+        if (isIOS) KeyboardOverlay.showOverlay(context);
+      } else {
+        if (isIOS) KeyboardOverlay.removeOverlay();
+      }
+    });
+
+    precoVendaFocusNode.addListener(() {
+      if (precoVendaFocusNode.hasFocus) {
+        if (isIOS) KeyboardOverlay.showOverlay(context);
+      } else {
+        if (isIOS) KeyboardOverlay.removeOverlay();
+        setState(() {
+          controller.salePriceChanged(context, controller.salePriceController.text);
+        });
+      }
+    });
+
+    descontoFocusNode.addListener(() {
+      if (descontoFocusNode.hasFocus) {
+        if (isIOS) KeyboardOverlay.showOverlay(context);
+      } else {
+        if (isIOS) KeyboardOverlay.removeOverlay();
+        setState(() {
+          controller.discountPercentageChanged(context, controller.discountPercentageController.text);
+        });
+      }
+    });
+
+    percDescontoFocusNode.addListener(() {
+      if (percDescontoFocusNode.hasFocus) {
+        if (isIOS) KeyboardOverlay.showOverlay(context);
+      } else {
+        if (isIOS) KeyboardOverlay.removeOverlay();
+        setState(() {
+          controller.discountValueChanged(context, controller.discountValueController.text);
+        });
+      }
+    });
+
     super.initState();
   }
 
@@ -235,7 +235,7 @@ class _OrderItemPageState extends State<OrderItemPage> {
                         child: NumericTextFormField(
                           controller: controller.discountValueController,
                           enabled: controller.isDiscountAllowed,
-                          focusNode: descontoFocusNode,
+                          focusNode: percDescontoFocusNode,
                           labelText: 'Desconto (R\$)',
                           decimals: Settings.instance.currencyDecimals,
                           validator: (value) => controller.discountValueValidator(value),

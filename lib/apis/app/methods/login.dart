@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:bis/apis/app/app_api.dart';
 import 'package:bis/apis/app/bis_http.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 
 class Login {
   static Future<LoginResponse> execute(AppApi api, String user, String password) async {
@@ -29,8 +30,9 @@ class Login {
         final body = jsonDecode(response.body);
         if (body is Map) {
           final message = (body['message'] ?? body['mensagem'] ?? '').toString();
-          if (message.isNotEmpty) {
-            return LoginResponse.fail(response.statusCode, message);
+          final sanitized = UserFacingError.sanitize(message);
+          if (sanitized != null) {
+            return LoginResponse.fail(response.statusCode, sanitized);
           }
           if (body.containsKey('success')) {
             return LoginResponse.fromJson(response.statusCode, body);
@@ -40,13 +42,17 @@ class Login {
 
       return LoginResponse.fail(
         response.statusCode,
-        'Não conseguimos realizar o login (HTTP ${response.statusCode})\nSe o erro persistir procure o suporte',
+        UserFacingError.fromHttp(
+          statusCode: response.statusCode,
+          body: response.body,
+          fallback: UserFacingError.loginFailed,
+        ),
       );
     } catch (e) {
       return LoginResponse(
         statusCode: 500,
         success: false,
-        message: 'Não conseguimos realizar o login\nSe o erro persistir procure o suporte',
+        message: UserFacingError.message(e, fallback: UserFacingError.loginFailed),
       );
     }
   }

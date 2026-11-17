@@ -9,8 +9,38 @@ import 'package:bis/modules/financial/financial_arguments.dart';
 import 'package:bis/shared/models/company_unit.dart';
 import 'package:bis/shared/models/customer.dart';
 import 'package:bis/shared/settings.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
+import 'package:bis/shared/widgets/sort_option_bar/sort_option_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
+enum FinancialSortOption {
+  dueDateAsc,
+  dueDateDesc,
+  customerAsc,
+  valueDesc,
+  delayDesc,
+  debtorDesc,
+}
+
+extension FinancialSortOptionLabel on FinancialSortOption {
+  String get label {
+    switch (this) {
+      case FinancialSortOption.dueDateAsc:
+        return 'Vencimento (próximo)';
+      case FinancialSortOption.dueDateDesc:
+        return 'Vencimento (distante)';
+      case FinancialSortOption.customerAsc:
+        return 'Cliente A–Z';
+      case FinancialSortOption.valueDesc:
+        return 'Maior valor';
+      case FinancialSortOption.delayDesc:
+        return 'Maior atraso';
+      case FinancialSortOption.debtorDesc:
+        return 'Maior saldo';
+    }
+  }
+}
 
 class FinancialsController {
   final _streamController = StreamController<List<FinancialResponse>?>();
@@ -27,6 +57,8 @@ class FinancialsController {
   int? representativeIdFilter;
   DateTime? initDate;
   DateTime? finalDate;
+  FinancialSortOption sortOption = FinancialSortOption.dueDateAsc;
+  List<FinancialResponse> _resultsList = [];
 
   int _results = 0;
   int get results => _results;
@@ -95,17 +127,49 @@ class FinancialsController {
       );
     }
 
-    lastError = result.message;
-    _results = result.orders.length;
-    _totalGross = result.orders.fold<double>(0, (previousValue, element) => previousValue + (element.orderValue ?? 0.0));
-    _total = result.orders.fold<double>(0, (previousValue, element) => previousValue + (element.debtorValue ?? 0.0));
+    final rawMessage = result.message?.trim();
+    lastError = (rawMessage == null || rawMessage.isEmpty)
+        ? null
+        : UserFacingError.sanitize(rawMessage, fallback: UserFacingError.financialLoadFailed);
+    _resultsList = result.orders;
+    _results = _resultsList.length;
+    _totalGross = _resultsList.fold<double>(0, (previousValue, element) => previousValue + (element.orderValue ?? 0.0));
+    _total = _resultsList.fold<double>(0, (previousValue, element) => previousValue + (element.debtorValue ?? 0.0));
 
-    if (!_streamController.isClosed) {
-      _streamController.sink.add(result.orders);
-    }
+    _emitSorted();
     } catch (e) {
-      lastError = 'Erro ao consultar: $e';
+      lastError = UserFacingError.message(e, fallback: UserFacingError.financialLoadFailed);
+      _resultsList = [];
       if (!_streamController.isClosed) _streamController.sink.add([]);
+    }
+  }
+
+  void setSortOption(FinancialSortOption option) {
+    if (sortOption == option) return;
+    sortOption = option;
+    _emitSorted();
+  }
+
+  void _emitSorted() {
+    if (_streamController.isClosed) return;
+    final sorted = List<FinancialResponse>.from(_resultsList)..sort(_compare);
+    _streamController.sink.add(sorted);
+  }
+
+  int _compare(FinancialResponse a, FinancialResponse b) {
+    switch (sortOption) {
+      case FinancialSortOption.dueDateAsc:
+        return compareDate(a.dueDate, b.dueDate);
+      case FinancialSortOption.dueDateDesc:
+        return compareDate(b.dueDate, a.dueDate);
+      case FinancialSortOption.customerAsc:
+        return compareText(a.partnerName, b.partnerName);
+      case FinancialSortOption.valueDesc:
+        return compareNum(b.orderValue, a.orderValue);
+      case FinancialSortOption.delayDesc:
+        return compareNum(b.delay, a.delay);
+      case FinancialSortOption.debtorDesc:
+        return compareNum(b.debtorValue, a.debtorValue);
     }
   }
 

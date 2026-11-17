@@ -32,6 +32,24 @@
 
   <title>ZH+ BIS</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    /* Flutter web: o canvas deve preencher só a viewport visível. */
+    flt-glass-pane,
+    flt-scene-host,
+    flutter-view {
+      height: 100% !important;
+      width: 100% !important;
+      overflow: hidden !important;
+    }
+  </style>
 </head>
 <body>
   <!--

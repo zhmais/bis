@@ -13,6 +13,7 @@ import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/sale_list_tile/sale_list_tile.dart';
+import 'package:bis/shared/widgets/sort_option_bar/sort_option_bar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -221,6 +222,19 @@ class _SalesPageState extends State<SalesPage> {
                   ),
                 ],
               ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+            child: SortOptionBar<SalesSortOption>(
+              currentLabel: controller.sortOption.label,
+              options: SalesSortOption.values,
+              labelOf: (option) => option.label,
+              isSelected: (option) => option == controller.sortOption,
+              onSelected: (option) {
+                controller.setSortOption(option);
+                setState(() {});
+              },
             ),
           ),
           Expanded(

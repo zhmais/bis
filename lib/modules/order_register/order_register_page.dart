@@ -6,6 +6,7 @@ import 'package:bis/modules/order_register/order_register_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/divider/list_divider.dart';
@@ -107,7 +108,10 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Não foi possível abrir este pedido.\n${snapshot.error}',
+                    UserFacingError.message(
+                      snapshot.error,
+                      fallback: 'Não foi possível abrir este pedido. Tente novamente.',
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyles.listContentLarge,
                   ),

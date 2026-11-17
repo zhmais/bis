@@ -6,6 +6,7 @@ import 'package:bis/extensions/numeric_text_editing_controller.dart';
 import 'package:bis/shared/models/product_stock.dart';
 import 'package:bis/shared/settings.dart';
 import 'package:bis/shared/utils.dart';
+import 'package:bis/shared/utils/form_scroll.dart';
 import 'package:bis/shared/widgets/alert_dialog/alert_dialog_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:bis/extensions/double_extensions.dart';
@@ -217,8 +218,16 @@ class OrderItemController {
     total = quantity == 0 ? 0.0 : (salePrice * quantity).roundDecimal(4);
   }
 
-  void confirmItem(BuildContext context) {
-    if (!formKey.currentState!.validate()) return;
+  Future<void> confirmItem(BuildContext context) async {
+    // Commit valores ainda no TextField (sem Enter/Tab/blur) antes de validar/enviar.
+    quantity = Utils.parseDouble(quantityController.text);
+    salePrice = Utils.parseDouble(salePriceController.text).roundDecimal(Settings.instance.currencyDecimals);
+    discountValue = Utils.parseDouble(discountValueController.text).roundDecimal(Settings.instance.currencyDecimals);
+    discountPercentage = Utils.parseDouble(discountPercentageController.text).roundDecimal(2);
+    updateTotal();
+
+    final valid = await validateFormAndReveal(formKey);
+    if (!valid) return;
 
     Map<String, dynamic> result = {'quantity': quantity, 'discountValue': discountValue, 'salePrice': salePrice};
 

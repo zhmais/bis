@@ -25,7 +25,16 @@ class GoalsListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DesktopMetrics.active) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = DesktopMetrics.useWideLists(context, availableWidth: constraints.maxWidth);
+        if (wide) return _wideTile();
+        return _compactTile();
+      },
+    );
+  }
+
+  Widget _wideTile() {
       final percent = order.percent ?? 0;
       final percentStyle = percent >= 100
           ? TextStyles.listContentLargeSuccess
@@ -90,8 +99,9 @@ class GoalsListTile extends StatelessWidget {
           ),
         ),
       );
-    }
+  }
 
+  Widget _compactTile() {
     return InkWell(
       onTap: onTap,
       child: Padding(

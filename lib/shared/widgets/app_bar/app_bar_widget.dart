@@ -37,7 +37,9 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DesktopMetrics.active) {
+    // Recalcula no build para acompanhar redimensionamento do viewport.
+    final desktop = isDesktopWeb(context);
+    if (desktop) {
       return Material(
         elevation: 2,
         color: AppColors.caribbeanGreen,

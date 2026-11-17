@@ -8,6 +8,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/bis_http.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 
 class PostImage {
   static Future<PostImageResponse> execute(BuildContext context, AppApi api, String idKey, String type, String fileName, String filePath) async {
@@ -51,10 +52,18 @@ class PostImage {
       } else if (response.statusCode == 400) {
         return PostImageResponse.parse(response.statusCode, jsonDecode(await response.stream.bytesToString()));
       } else {
-        return PostImageResponse(statusCode: response.statusCode, status: false, message: 'A requisição falhou');
+        return PostImageResponse(
+          statusCode: response.statusCode,
+          status: false,
+          message: UserFacingError.fromStatusCode(response.statusCode) ?? UserFacingError.imageSendFailed,
+        );
       }
     } catch (e) {
-      return PostImageResponse(statusCode: 0, status: false, message: 'A requisição falhou', details: e.toString());
+      return PostImageResponse(
+        statusCode: 0,
+        status: false,
+        message: UserFacingError.message(e, fallback: UserFacingError.imageSendFailed),
+      );
     }
   }
 }
@@ -72,11 +81,15 @@ class PostImageResponse {
   });
 
   factory PostImageResponse.parse(int statusCode, dynamic body) {
+    final success = body['status'] as bool? ?? false;
     return PostImageResponse(
       statusCode: statusCode,
-      status: body['status'] as bool? ?? false,
-      message: body['message'] as String?,
-      details: body['details'] as String?,
+      status: success,
+      message: UserFacingError.sanitize(
+        body['message']?.toString(),
+        fallback: success ? null : UserFacingError.imageSendFailed,
+      ),
+      details: UserFacingError.sanitize(body['details']?.toString()),
     );
   }
 }

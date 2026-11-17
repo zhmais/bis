@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:bis/apis/app/app_api.dart';
-import 'package:http/http.dart' as http;
 import 'package:bis/apis/app/bis_http.dart';
+import 'package:bis/shared/utils/user_facing_error.dart';
 
 class PostCustomer {
   static Future<PostCustomerResponse> execute(AppApi api, Map data) async {
@@ -22,8 +22,11 @@ class PostCustomer {
         return PostCustomerResponse(
           statusCode: response.statusCode,
           status: false,
-          message: 'A requisição falhou',
-          details: _extractErrorDetails(response),
+          message: UserFacingError.fromHttp(
+            statusCode: response.statusCode,
+            body: response.body,
+            fallback: UserFacingError.customerSaveFailed,
+          ),
         );
       }
 
@@ -31,33 +34,14 @@ class PostCustomer {
           response.statusCode, jsonDecode(response.body));
     } catch (e) {
       return PostCustomerResponse(
-          statusCode: 0,
-          status: false,
-          message: 'A requisição falhou',
-          details: e.toString());
+        statusCode: 0,
+        status: false,
+        message: UserFacingError.message(
+          e,
+          fallback: UserFacingError.customerSaveFailed,
+        ),
+      );
     }
-  }
-
-  static String _extractErrorDetails(http.Response response) {
-    final body = response.body.trim();
-    if (body.isEmpty) {
-      return 'HTTP ${response.statusCode}';
-    }
-
-    try {
-      final decoded = jsonDecode(body);
-      if (decoded is Map) {
-        final details = decoded['details'] ?? decoded['message'] ?? decoded['mensagem'];
-        if (details != null && details.toString().isNotEmpty) {
-          return '${details.toString()} (HTTP ${response.statusCode})';
-        }
-      }
-    } catch (_) {
-      // body is not JSON
-    }
-
-    final preview = body.length > 200 ? '${body.substring(0, 200)}...' : body;
-    return 'HTTP ${response.statusCode}: $preview';
   }
 }
 
@@ -76,12 +60,16 @@ class PostCustomerResponse {
   });
 
   factory PostCustomerResponse.parse(int statusCode, dynamic body) {
+    final success = body['status'] as bool? ?? false;
     return PostCustomerResponse(
       statusCode: statusCode,
       id: _parseId(body['id']),
-      status: body['status'] as bool? ?? false,
-      message: body['message'] as String?,
-      details: body['details'] as String?,
+      status: success,
+      message: UserFacingError.sanitize(
+        body['message']?.toString(),
+        fallback: success ? null : UserFacingError.customerSaveFailed,
+      ),
+      details: UserFacingError.sanitize(body['details']?.toString()),
     );
   }
 
