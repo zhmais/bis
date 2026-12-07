@@ -25,7 +25,7 @@ jobs:
   build:
     # macOS 26 (Tahoe) arm64 — Xcode 26.6 default / iOS SDK 26.5
     # Evita rejeição por SDK obsoleto (máquina local em Ventura não atende).
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 90
 
     steps:
