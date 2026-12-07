@@ -102,15 +102,52 @@ class PaymentTermSearchController {
     final orderId = await OrderRepository.instance.insert(order);
     order = order.copyWith(id: orderId);
 
-    //Grava items
+    //Grava items (clone) e abre o pedido editável — não joga só na lista.
     if (items != null) {
-      double totalOrder = await createItemsOrder(context, customer, priceList, paymentTerm, order, items);
+      final totalOrder = await createItemsOrder(context, customer, priceList, paymentTerm, order, items);
+      final createdItems = await OrderItemRepository.instance.findByOrderId(orderId);
+      final tagTotal = createdItems.fold<double>(
+        0.0,
+        (sum, e) => sum + (e.tagPrice * e.quantity),
+      );
+      final discountTotal = createdItems.fold<double>(
+        0.0,
+        (sum, e) => sum + (e.discountValue * e.quantity),
+      );
+      final payDiscount = paymentTerm?.discountPercentage ?? 0.0;
 
-      order = order.copyWith(total: totalOrder);
+      order = order.copyWith(
+        total: totalOrder,
+        itensCount: createdItems.length,
+        draft: true,
+        synced: false,
+        discountPercentage: payDiscount,
+        discountValue: discountTotal,
+      );
       await OrderRepository.instance.update(order);
-      Navigator.pushNamedAndRemoveUntil(context, '/orders', ModalRoute.withName('/home'));
+
+      if (!context.mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/order',
+        ModalRoute.withName('/orders'),
+        arguments: OrderArguments(
+          order: order,
+          canEdit: true,
+          total: totalOrder,
+          totalTagPrice: tagTotal,
+          totalDiscount: discountTotal,
+          discountPercentage: payDiscount,
+        ),
+      );
     } else {
-      Navigator.pushNamedAndRemoveUntil(context, '/order', ModalRoute.withName('/orders'), arguments: OrderArguments(order: order));
+      if (!context.mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/order',
+        ModalRoute.withName('/orders'),
+        arguments: OrderArguments(order: order, canEdit: true),
+      );
     }
   }
 

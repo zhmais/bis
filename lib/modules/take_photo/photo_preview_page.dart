@@ -3,6 +3,7 @@ import 'package:bis/shared/utils/platform_info.dart';
 
 import 'package:bis/modules/take_photo/photo_preview_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
+import 'package:bis/shared/widgets/app_bottom_bar/app_bottom_bar.dart';
 import 'package:bis/shared/widgets/local_image/local_image.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
 import 'package:flutter/cupertino.dart';
@@ -41,12 +42,16 @@ class PhotoPreviewPage extends StatelessWidget {
                     child: Center(child: LocalImage(path: controller.photoPath, fit: BoxFit.contain)),
                   ),
                 ),
-                SetLabelButtons(
-                  labelPrimary: 'Tirar outra foto',
-                  onTapPrimary: () => Navigator.pop(context, false),
-                  enableSecondaryColor: true,
-                  labelSecondary: 'Usar esta foto',
-                  onTapSecondary: () => Navigator.pop(context, true),
+                AppBottomBar(
+                  children: [
+                    SetLabelButtons(
+                      labelPrimary: 'Tirar outra foto',
+                      onTapPrimary: () => Navigator.pop(context, false),
+                      enableSecondaryColor: true,
+                      labelSecondary: 'Usar esta foto',
+                      onTapSecondary: () => Navigator.pop(context, true),
+                    ),
+                  ],
                 ),
               ],
             );

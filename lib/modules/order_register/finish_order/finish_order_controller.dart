@@ -197,50 +197,53 @@ class FinishOrderController {
         );
       } else {
         if (send == true) {
-          final data = {
-            'id_empresa': order.companyUnitId,
-            'id_cliente': order.customerId,
-            'id_rep': order.representativeId,
-            'id_pedido_cli': order.customerOrderId?.replaceAll('.', ''),
-            'id_usuario': order.representativeId,
-            'id_cond_pagto': order.paymentTermId,
-            'perc_desc': order.discountPercentage,
-            'preco_desc': order.discountValue,
-            'perc_desc_geral': order.discountGeneralPercentage,
-            'preco_desc_geral': order.discountGeneralValue,
-            'observacao': order.note,
-            'observacao_nf': order.noteInvoice,
-            'dt_pedido': DateFormat('dd-MM-yyyy HH:mm:ss').format(order.dateCreated!),
-            'tipo_movimento': order.type,
-            'itens': items
-                .map((e) => {
-                      'id_produto': e.productId,
-                      'quant': e.quantity,
-                      'preco_tabela': e.tagPrice,
-                      'preco_desc': e.discountValue,
-                      'preco_liquido': e.salePrice,
-                    })
-                .toList()
-          };
+          final data = await _buildPostOrderPayload();
 
           final response = await FutureProgressDialogWidget.show(context, AppApi.instance.postOrder(data)) as PostOrderResponse;
 
           if (response.status) {
-            await OrderRepository.instance.updateId(order, response.id!);
-            _order = order.copyWith(id: response.id!, synced: true, draft: false);
-            await OrderRepository.instance.update(order);
+            final serverId = response.id;
+            if (serverId == null) {
+              await AlertDialogWidget.show(
+                context: context,
+                title: '🚫 Oops',
+                message: '${UserFacingError.orderSendFailed}\n\nVocê pode salvar o pedido e enviar depois.',
+                negativeActionLabel: '❌ Fechar',
+                negativeAction: () => Navigator.pop(context),
+                positiveActionLabel: '✅ Salvar Rascunho',
+                positiveAction: () => Navigator.pushNamedAndRemoveUntil(context, '/orders', ModalRoute.withName('/home')),
+              );
+              return;
+            }
 
-            for (var item in items) {
-              item = item.copyWith(orderId: response.id!);
-              await OrderItemRepository.instance.update(item);
+            try {
+              await OrderRepository.instance.updateId(order, serverId);
+              _order = order.copyWith(id: serverId, synced: true, draft: false);
+              await OrderRepository.instance.update(order);
+              _items = items.map((e) => e.copyWith(orderId: serverId)).toList();
+            } catch (e) {
+              final errorMessage = UserFacingError.message(
+                e,
+                fallback: UserFacingError.orderSendFailed,
+              );
+              await AlertDialogWidget.show(
+                context: context,
+                title: '🚫 Oops',
+                message: '$errorMessage\n\nO pedido pode ter sido aceito no servidor. Verifique em Pedidos antes de reenviar.',
+                negativeActionLabel: '❌ Fechar',
+                negativeAction: () => Navigator.pop(context),
+                positiveActionLabel: '✅ Ir para Pedidos',
+                positiveAction: () => Navigator.pushNamedAndRemoveUntil(context, '/orders', ModalRoute.withName('/home')),
+              );
+              return;
             }
 
             if (photoPath01 != '' && photoPath01 != null) {
-              await AppApi.instance.sendImage(context, response.id.toString(), 'P', 'Anexo_pedido_${response.id}_1.jpg', photoPath01!);
+              await AppApi.instance.sendImage(context, serverId.toString(), 'P', 'Anexo_pedido_${serverId}_1.jpg', photoPath01!);
             }
 
             if (photoPath02 != '' && photoPath02 != null) {
-              await AppApi.instance.sendImage(context, response.id.toString(), 'P', 'Anexo_pedido_${response.id}_2.jpg', photoPath02!);
+              await AppApi.instance.sendImage(context, serverId.toString(), 'P', 'Anexo_pedido_${serverId}_2.jpg', photoPath02!);
             }
 
             await AlertDialogWidget.show(
@@ -297,6 +300,79 @@ class FinishOrderController {
         );
       },
     );
+  }
+
+  /// Monta o JSON do POST. Bonificação (B) não usa condição 0 no ERP (estoura 500)
+  /// e os itens vão com líquido zerado.
+  Future<Map<String, dynamic>> _buildPostOrderPayload() async {
+    final isBonus = (order.type ?? '').toUpperCase() == 'B';
+    final condPagto = await _resolvePaymentTermIdForPost(isBonus: isBonus);
+
+    return {
+      'id_empresa': order.companyUnitId,
+      'id_cliente': order.customerId,
+      'id_rep': order.representativeId,
+      'id_pedido_cli': order.customerOrderId?.replaceAll('.', ''),
+      'id_usuario': order.representativeId,
+      'id_cond_pagto': condPagto,
+      'perc_desc': isBonus ? 0.0 : order.discountPercentage,
+      'preco_desc': isBonus ? 0.0 : order.discountValue,
+      'perc_desc_geral': isBonus ? 0.0 : order.discountGeneralPercentage,
+      'preco_desc_geral': isBonus ? 0.0 : order.discountGeneralValue,
+      'observacao': order.note,
+      'observacao_nf': order.noteInvoice,
+      'dt_pedido': DateFormat('dd-MM-yyyy HH:mm:ss').format(order.dateCreated!),
+      'tipo_movimento': order.type,
+      'itens': items.map((e) {
+        final tag = e.tagPrice;
+        if (isBonus) {
+          return {
+            'id_produto': e.productId,
+            'quant': e.quantity,
+            'preco_tabela': tag,
+            'preco_desc': tag,
+            'preco_liquido': 0.0,
+          };
+        }
+        return {
+          'id_produto': e.productId,
+          'quant': e.quantity,
+          'preco_tabela': tag,
+          'preco_desc': e.discountValue,
+          'preco_liquido': e.salePrice,
+        };
+      }).toList(),
+    };
+  }
+
+  /// Bonificação é criada com `paymentTermId = 0` (só UI). O painel costuma
+  /// quebrar com FK/find em condição 0 — usa uma condição real do cliente/empresa.
+  Future<int> _resolvePaymentTermIdForPost({required bool isBonus}) async {
+    if (!isBonus || order.paymentTermId != 0) {
+      return order.paymentTermId;
+    }
+
+    final grupo = (customer.grupoCondicao ?? '').trim();
+    if (grupo.isNotEmpty) {
+      final terms = await PaymentTermRepository.instance.query(
+        companyUnitId: order.companyUnitId,
+        grupoCondicao: grupo,
+      );
+      if (terms.isNotEmpty) {
+        return terms.first.paymentTermId;
+      }
+    }
+
+    final all = await PaymentTermRepository.instance.all();
+    final forUnit = all.where((t) => t.companyUnitId == order.companyUnitId).toList();
+    if (forUnit.isNotEmpty) {
+      return forUnit.first.paymentTermId;
+    }
+    if (all.isNotEmpty) {
+      return all.first.paymentTermId;
+    }
+
+    return 0;
   }
 
   //Notificação

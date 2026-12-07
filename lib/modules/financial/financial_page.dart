@@ -13,6 +13,7 @@ import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/financial_list_tile/financial_list_tile.dart';
 import 'package:bis/shared/widgets/sort_option_bar/sort_option_bar.dart';
+import 'package:bis/shared/widgets/summary_totals_bar/summary_totals_bar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -201,42 +202,15 @@ class _FinancialsPageState extends State<FinancialsPage> {
                             },
                           ),
                         ),
-                        Container(
-                          color: AppMaterialColors.paoloVeroneseGreen[50],
-                          padding: EdgeInsets.all(8),
-                          child: Row(
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text('Resultados', style: TextStyle(fontSize: 12, color: AppColors.heading)),
-                                  Text('${controller.results}', style: TextStyles.inputTitle),
-                                ],
-                              ),
-                              Expanded(
-                                child: Center(
-                                  heightFactor: 0,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text('Total Bruto', style: TextStyle(fontSize: 12, color: AppColors.heading)),
-                                      Text(Utils.currencyFormatTwoDigit(controller.totalGross), style: TextStyles.inputTitle),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text('Total Liquido', style: TextStyle(fontSize: 12, color: AppColors.heading)),
-                                  Text(Utils.currencyFormatTwoDigit(controller.total), style: TextStyles.inputTitle),
-                                ],
-                              ),
-                            ],
-                          ),
+                        SummaryTotalsBar(
+                          leftLabel: 'Resultados',
+                          leftValue: '${controller.results}',
+                          middleLabel: 'Total Bruto',
+                          middleValue: Utils.currencyFormatTwoDigit(controller.totalGross),
+                          rightLabel: 'Total Liquido',
+                          rightValue: Utils.currencyFormatTwoDigit(controller.total),
+                          padding: const EdgeInsets.all(8),
+                          leftAlignment: Alignment.center,
                         ),
                       ],
                     );

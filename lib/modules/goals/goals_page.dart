@@ -10,6 +10,7 @@ import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/goals_list_tile/goals_list_tile.dart';
 import 'package:bis/shared/widgets/sort_option_bar/sort_option_bar.dart';
+import 'package:bis/shared/widgets/summary_totals_bar/summary_totals_bar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'goals_controller.dart';
@@ -168,42 +169,15 @@ class _GoalsPageState extends State<GoalsPage> {
                             },
                           ),
                         ),
-                        Container(
-                          color: AppMaterialColors.paoloVeroneseGreen[50],
-                          padding: EdgeInsets.all(8),
-                          child: Row(
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text('Resultados', style: TextStyle(fontSize: 12, color: AppColors.heading)),
-                                  Text('${controller.results}', style: TextStyles.inputTitle),
-                                ],
-                              ),
-                              Expanded(
-                                child: Center(
-                                  heightFactor: 0,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text('Total Previsto', style: TextStyle(fontSize: 12, color: AppColors.heading)),
-                                      Text(Utils.currencyFormatTwoDigit(controller.totalGross), style: TextStyles.inputTitle),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text('Total Realizado', style: TextStyle(fontSize: 12, color: AppColors.heading)),
-                                  Text(Utils.currencyFormatTwoDigit(controller.total), style: TextStyles.inputTitle),
-                                ],
-                              ),
-                            ],
-                          ),
+                        SummaryTotalsBar(
+                          leftLabel: 'Resultados',
+                          leftValue: '${controller.results}',
+                          middleLabel: 'Total Previsto',
+                          middleValue: Utils.currencyFormatTwoDigit(controller.totalGross),
+                          rightLabel: 'Total Realizado',
+                          rightValue: Utils.currencyFormatTwoDigit(controller.total),
+                          padding: const EdgeInsets.all(8),
+                          leftAlignment: Alignment.center,
                         ),
                       ],
                     );

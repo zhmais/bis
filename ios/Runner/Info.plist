@@ -28,21 +28,25 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>LSRequiresIPhoneOS</key>
-	<true/>
-	<key>NSCameraUsageDescription</key>
-	<string>O acesso a sua câmera nos permite realizar a leitura de código de barras e capturar fotos do canhoto.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>O acesso as fotos nos permite o envio do canhoto para o servidor de destino e armazenamento do comprovante do documento fiscal.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>O BIS precisa salvar comprovantes e fotos do canhoto no dispositivo.</string>
+	<key>FLTEnableImpeller</key>
+	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>O acesso a sua câmera nos permite realizar a leitura de código de barras e capturar fotos do canhoto.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>O BIS precisa salvar comprovantes e fotos do canhoto no dispositivo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>O acesso as fotos nos permite o envio do canhoto para o servidor de destino e armazenamento do comprovante do documento fiscal.</string>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -64,7 +68,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
 </dict>
 </plist>

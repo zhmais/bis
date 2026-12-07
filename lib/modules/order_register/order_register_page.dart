@@ -5,13 +5,14 @@ import 'package:bis/modules/order_register/order_arguments.dart';
 import 'package:bis/modules/order_register/order_register_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
-import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/app_bottom_bar/app_bottom_bar.dart';
 import 'package:bis/shared/widgets/divider/horizontal_divider.dart';
 import 'package:bis/shared/widgets/divider/list_divider.dart';
 import 'package:bis/shared/widgets/order_item_list_tile/order_item_list_tile.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
+import 'package:bis/shared/widgets/summary_totals_bar/summary_totals_bar.dart';
 import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
@@ -426,73 +427,15 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
                             ),
                           ),
                   ),
-                  Container(
-                    color: AppMaterialColors.paoloVeroneseGreen[50],
+                  SummaryTotalsBar.order(
+                    totalTagPrice: controller.totalTagPrice,
+                    totalDiscount: controller.totalDiscount,
+                    total: controller.total,
                     padding: EdgeInsets.only(
                       top: 4,
                       bottom: 8 + (controller.canEdit ? 0.0 : MediaQuery.viewPaddingOf(context).bottom),
                       left: 8,
                       right: 8,
-                    ),
-                    child: Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Total Tabela',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.heading,
-                              ),
-                            ),
-                            Text(
-                              Utils.currencyFormatTwoDigit(controller.totalTagPrice),
-                              style: TextStyles.inputTitle,
-                            )
-                          ],
-                        ),
-                        Expanded(
-                          child: Center(
-                            heightFactor: 0,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Total Desconto',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.heading,
-                                  ),
-                                ),
-                                Text(
-                                  Utils.currencyFormatTwoDigit(controller.totalDiscount),
-                                  style: TextStyles.inputTitle,
-                                )
-                              ],
-                            ),
-                          ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Total Liquido',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.heading,
-                              ),
-                            ),
-                            Text(
-                              Utils.currencyFormatTwoDigit(controller.total),
-                              style: TextStyles.inputTitle,
-                            )
-                          ],
-                        ),
-                      ],
                     ),
                   ),
                 ],
@@ -522,24 +465,21 @@ class _OrderRegisterPageState extends State<OrderRegisterPage> {
           ),
         ),
         bottomNavigationBar: controller.canEdit
-            ? SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: AppColors.stroke,
-                    ),
-                    SetLabelButtons(
-                      enableSecondaryColor: true,
-                      labelPrimary: "❌ Cancelar",
-                      onTapPrimary: () => controller.cancel(context),
-                      labelSecondary: "✅ Finalizar",
-                      onTapSecondary: () async => await controller.finish(context),
-                    ),
-                  ],
-                ),
+            ? AppBottomBar(
+                children: [
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.stroke,
+                  ),
+                  SetLabelButtons(
+                    enableSecondaryColor: true,
+                    labelPrimary: "❌ Cancelar",
+                    onTapPrimary: () => controller.cancel(context),
+                    labelSecondary: "✅ Finalizar",
+                    onTapSecondary: () async => await controller.finish(context),
+                  ),
+                ],
               )
             : null,
       ),

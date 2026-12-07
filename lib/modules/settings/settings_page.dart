@@ -4,6 +4,7 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils/platform_info.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/app_bottom_bar/app_bottom_bar.dart';
 import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
 import 'package:bis/shared/widgets/input_text/input_text.dart';
 import 'package:bis/shared/widgets/keyboard_overlay/keyboard_overlay.dart';
@@ -182,7 +183,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _buildMobile(BuildContext context) {
     return AppScaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBarWidget(title: 'Configurações'),
+      appBar: const AppBarWidget(title: 'Configurações'),
       body: FutureBuilder(
         future: _initFuture,
         builder: (_, snapshot) {
@@ -205,9 +206,20 @@ class _SettingsPageState extends State<SettingsPage> {
                       labelText: 'Host',
                       labelStyle: TextStyles.inputLabel,
                       floatingLabelBehavior: FloatingLabelBehavior.always,
+                      border: const OutlineInputBorder(),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: AppColors.stroke),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(
+                          color: AppColors.paoloVeroneseGreen,
+                          width: 1.5,
+                        ),
+                      ),
                     ),
                     onChanged: (value) => controller.onChange(host: value),
                   ),
+                  const SizedBox(height: 16),
                   TextFormField(
                     controller: controller.portController,
                     focusNode: portFocusNode,
@@ -219,6 +231,16 @@ class _SettingsPageState extends State<SettingsPage> {
                       labelText: 'Porta',
                       labelStyle: TextStyles.inputLabel,
                       floatingLabelBehavior: FloatingLabelBehavior.always,
+                      border: const OutlineInputBorder(),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: AppColors.stroke),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(
+                          color: AppColors.paoloVeroneseGreen,
+                          width: 1.5,
+                        ),
+                      ),
                     ),
                     onChanged: (value) => controller.onChange(port: value),
                     onFieldSubmitted: (_) => _saveAndGoLogin(),
@@ -237,21 +259,13 @@ class _SettingsPageState extends State<SettingsPage> {
           );
         },
       ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: AppColors.stroke,
-          ),
-          SafeArea(child: _buildMobileButtons())
-        ],
+      bottomNavigationBar: AppBottomBar(
+        children: [_buildMobileButtons()],
       ),
     );
   }
 
-  SetLabelButtons _buildMobileButtons() {
+  Widget _buildMobileButtons() {
     if (controller.isFirstAccess) {
       return SetLabelButtons(
         enablePrimaryColor: true,

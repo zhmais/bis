@@ -1,5 +1,6 @@
 import 'package:bis/apis/app/bis_http.dart';
 import 'package:bis/shared/themes/app_colors.dart';
+import 'package:bis/shared/widgets/app_bottom_bar/app_bottom_bar.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -40,15 +41,15 @@ class ProductPhotoPage extends StatelessWidget {
       );
     }
 
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.dark,
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: SafeArea(
+          bottom: false,
           child: Column(
             children: [
               Expanded(
-                flex: 9,
                 child: RotatedBox(
                   quarterTurns: 1,
                   child: Padding(
@@ -57,16 +58,17 @@ class ProductPhotoPage extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(
-                flex: 1,
-                child: SetLabelButtons(
-                  labelPrimary: '✅ OK',
-                  onTapPrimary: () => Navigator.pop(context, false),
-                  showSecondary: false,
-                  enableSecondaryColor: false,
-                  labelSecondary: '',
-                  onTapSecondary: () => {},
-                ),
+              AppBottomBar(
+                children: [
+                  SetLabelButtons(
+                    labelPrimary: '✅ OK',
+                    onTapPrimary: () => Navigator.pop(context, false),
+                    showSecondary: false,
+                    enableSecondaryColor: false,
+                    labelSecondary: '',
+                    onTapSecondary: () => {},
+                  ),
+                ],
               ),
             ],
           ),

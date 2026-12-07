@@ -6,12 +6,13 @@ import 'package:bis/modules/order_register/finish_order/finish_order_arguments.d
 import 'package:bis/modules/order_register/finish_order/finish_order_controller.dart';
 import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
-import 'package:bis/shared/utils.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/app_bottom_bar/app_bottom_bar.dart';
 import 'package:bis/shared/widgets/local_image/local_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:bis/shared/widgets/numeric_text_form_field/numeric_text_form_field.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
+import 'package:bis/shared/widgets/summary_totals_bar/summary_totals_bar.dart';
 import 'package:currency_text_input_formatter/currency_text_input_formatter.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:bis/shared/widgets/app_scaffold/app_scaffold.dart';
@@ -329,89 +330,48 @@ class _FinishOrderPageState extends State<FinishOrderPage> {
         ),
 
         //Barra botões inferiores
-        bottomNavigationBar: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              //Totalizadores
-              FutureBuilder(
-                future: controller.init(widget.arguments.orderId),
-                builder: (_, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.done) {
-                    return Container(
-                      color: AppMaterialColors.paoloVeroneseGreen[50],
-                      padding: EdgeInsets.all(16),
-                      child: Container(
-                        child: Row(
-                          children: [
-                            //Total Tabela
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [Text('Total Tabela', style: TextStyle(fontSize: 12, color: AppColors.heading)), Text(Utils.currencyFormatTwoDigit(controller.totalTagPrice), style: TextStyles.inputTitle)],
-                            ),
-
-                            //Total Desconto
-                            Expanded(
-                              child: Center(
-                                heightFactor: 0,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [Text('Total Desconto', style: TextStyle(fontSize: 12, color: AppColors.heading)), Text(Utils.currencyFormatTwoDigit(controller.totalDiscount), style: TextStyles.inputTitle)],
-                                ),
-                              ),
-                            ),
-
-                            //Total Liquido
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [Text('Total Liquido', style: TextStyle(fontSize: 12, color: AppColors.heading)), Text(Utils.currencyFormatTwoDigit(controller.total), style: TextStyles.inputTitle)],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  } else {
-                    return Center();
-                  }
-                },
+        bottomNavigationBar: AppBottomBar(
+          children: [
+            FutureBuilder(
+              future: controller.init(widget.arguments.orderId),
+              builder: (_, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const SizedBox.shrink();
+                }
+                return SummaryTotalsBar.order(
+                  totalTagPrice: controller.totalTagPrice,
+                  totalDiscount: controller.totalDiscount,
+                  total: controller.total,
+                );
+              },
+            ),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: AppColors.stroke,
+            ),
+            Visibility(
+              visible: widget.arguments.orderType != 'O',
+              child: SetLabelButtons(
+                enableSecondaryColor: true,
+                labelPrimary: "📝 Rascunho",
+                onTapPrimary: () => controller.saveAndSend(context, false, true),
+                labelSecondary: "✅ Salvar e Enviar",
+                onTapSecondary: () => controller.saveAndSend(context, true, true),
               ),
-
-              //Divisão
-              Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.stroke,
+            ),
+            Visibility(
+              visible: widget.arguments.orderType == 'O',
+              child: SetLabelButtons(
+                showSecondary: false,
+                enablePrimaryColor: true,
+                labelPrimary: "✅ Salvar",
+                onTapPrimary: () => controller.saveAndSend(context, true, true),
+                labelSecondary: '',
+                onTapSecondary: () => {},
               ),
-
-              //Rascunho
-              Visibility(
-                visible: widget.arguments.orderType != 'O',
-                child: SetLabelButtons(
-                  enableSecondaryColor: true,
-                  labelPrimary: "📝 Rascunho",
-                  onTapPrimary: () => controller.saveAndSend(context, false, true),
-                  labelSecondary: "✅ Salvar e Enviar",
-                  onTapSecondary: () => controller.saveAndSend(context, true, true),
-                ),
-              ),
-
-              //Salvar
-              Visibility(
-                visible: widget.arguments.orderType == 'O',
-                child: SetLabelButtons(
-                  showSecondary: false,
-                  enablePrimaryColor: true,
-                  labelPrimary: "✅ Salvar",
-                  onTapPrimary: () => controller.saveAndSend(context, true, true),
-                  labelSecondary: '',
-                  onTapSecondary: () => {},
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
 
         //Botão para add photo

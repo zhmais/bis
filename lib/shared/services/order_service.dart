@@ -34,6 +34,18 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 class OrderService {
+  static pw.Font? _pdfFontRegular;
+  static pw.Font? _pdfFontBold;
+
+  /// Helvetica do pdf não tem Unicode (acentos pt-BR). Usa Noto Sans dos assets.
+  Future<void> _ensurePdfFonts() async {
+    if (_pdfFontRegular != null && _pdfFontBold != null) return;
+    final regular = await rootBundle.load('assets/fonts/NotoSans-Regular.ttf');
+    final bold = await rootBundle.load('assets/fonts/NotoSans-Bold.ttf');
+    _pdfFontRegular = pw.Font.ttf(regular);
+    _pdfFontBold = pw.Font.ttf(bold);
+  }
+
   double totalGrossValue(List<OrderItem> items) {
     return items.fold(0.0, (double previousValue, element) => previousValue + (element.tagPrice * element.quantity).roundDecimal(4));
   }
@@ -346,12 +358,17 @@ Desc.Pedido: (${Utils.decimalFormat(order.discountPercentage, decimals: 2)}%) ${
   }
 
   Future<Uint8List> _pdfBytes(Order order, List<OrderItem> items, Customer customer, CompanyUnit companyUnit, PriceList priceList, PaymentTerm paymentTerm) async {
+    await _ensurePdfFonts();
     final pdf = pw.Document();
 
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         orientation: pw.PageOrientation.landscape,
+        theme: pw.ThemeData.withFont(
+          base: _pdfFontRegular!,
+          bold: _pdfFontBold!,
+        ),
         footer: _buildFooter,
         build: (context) => [
           _contentHeader(context, order, customer, companyUnit, priceList, paymentTerm),

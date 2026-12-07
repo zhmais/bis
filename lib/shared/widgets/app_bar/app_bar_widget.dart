@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
-  final double _preferredSize = 115;
   final String title;
   final VoidCallback? onBack;
   final bool? showBackButton;
@@ -22,8 +21,19 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     this.onWillPop,
   }) : super(key: key);
 
+  /// Conteúdo abaixo do status bar: logo (48) + divisor (1) + título (40) + padding inferior (8).
+  static const double _contentHeight = 97;
+
+  static double get _statusBarHeight {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isEmpty) return 47;
+    return MediaQueryData.fromView(views.first).padding.top;
+  }
+
   @override
-  Size get preferredSize => Size.fromHeight(DesktopMetrics.active ? 64 : _preferredSize);
+  Size get preferredSize => Size.fromHeight(
+        DesktopMetrics.active ? 64 : _contentHeight + _statusBarHeight,
+      );
 
   void _handleBack(BuildContext context) {
     if (onWillPop == true) {
@@ -37,14 +47,12 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Recalcula no build para acompanhar redimensionamento do viewport.
     final desktop = isDesktopWeb(context);
     if (desktop) {
-      return Material(
-        elevation: 2,
+      return ColoredBox(
         color: AppColors.caribbeanGreen,
         child: SizedBox(
-          height: preferredSize.height,
+          height: 64,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(
@@ -78,99 +86,108 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
       );
     }
 
-    return Material(
-      elevation: 4,
-      borderRadius: BorderRadius.only(
-        bottomLeft: Radius.circular(16),
-        bottomRight: Radius.circular(16),
-      ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: AppColors.caribbeanGreen,
-          borderRadius: BorderRadius.only(
-            bottomLeft: Radius.circular(16),
-            bottomRight: Radius.circular(16),
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
+    // Sem elevation / borderRadius parcial: evita artefato triangular no iOS
+    // (Impeller/Metal). Altura acompanha o status bar real do aparelho.
+    final topInset = MediaQuery.paddingOf(context).top;
+    return ColoredBox(
+      color: AppColors.caribbeanGreen,
+      child: SizedBox(
+        height: preferredSize.height,
+        width: double.infinity,
+        child: Padding(
+          padding: EdgeInsets.only(top: topInset),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 48,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Image.asset(
-                        'assets/images/app_icon_splash.png',
-                        height: 48,
+                      Row(
+                        children: [
+                          Image.asset(
+                            'assets/images/app_icon_splash.png',
+                            height: 40,
+                          ),
+                          const SizedBox(width: 4),
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text(
+                                'BIS',
+                                style: GoogleFonts.montserrat(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w300,
+                                  letterSpacing: 8.5,
+                                ),
+                              ),
+                              Text(
+                                'SISTEMAS',
+                                style: GoogleFonts.montserrat(
+                                  color: Colors.white,
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w300,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text(
-                              'BIS',
-                              style: GoogleFonts.montserrat(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w300,
-                                letterSpacing: 8.5,
-                              ),
-                            ),
-                            Text(
-                              'SISTEMAS',
-                              style: GoogleFonts.montserrat(
-                                color: Colors.white,
-                                fontSize: 8,
-                                fontWeight: FontWeight.w300,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ],
+                      Row(children: actions ?? const []),
+                    ],
+                  ),
+                ),
+                const Divider(
+                  color: Colors.white,
+                  height: 1,
+                  thickness: 0.5,
+                ),
+                SizedBox(
+                  height: 40,
+                  child: Row(
+                    children: [
+                      Visibility(
+                        visible: showBackButton ?? true,
+                        replacement: const SizedBox(width: 10),
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 40,
+                          ),
+                          onPressed: () => _handleBack(context),
+                          icon: Icon(
+                            isIOS
+                                ? Icons.arrow_back_ios_new
+                                : Icons.arrow_back,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.montserrat(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w300,
+                            letterSpacing: 1,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  Row(children: actions ?? []),
-                ],
-              ),
-              Divider(
-                color: Colors.white,
-                height: 0.5,
-                thickness: 0.5,
-              ),
-              Row(
-                children: [
-                  Visibility(
-                    visible: showBackButton ?? true,
-                    replacement: SizedBox(height: 48, width: 10),
-                    child: IconButton(
-                        onPressed: () => _handleBack(context),
-                        icon: Icon(
-                          isIOS
-                              ? Icons.arrow_back_ios_new
-                              : Icons.arrow_back,
-                          color: Colors.white,
-                        )),
-                  ),
-                  Flexible(
-                    child: Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.montserrat(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w300,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

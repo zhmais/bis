@@ -118,6 +118,19 @@ class AppWidget extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: AppMaterialColors.paoloVeroneseGreen,
         primaryColor: AppColors.paoloVeroneseGreen,
+        appBarTheme: AppBarTheme(
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          backgroundColor: AppColors.caribbeanGreen,
+          foregroundColor: Colors.white,
+        ),
+        dividerTheme: DividerThemeData(
+          space: 1,
+          thickness: 0.5,
+          color: AppColors.stroke,
+        ),
       ),
       initialRoute: '/splash',
       routes: {

@@ -9,6 +9,7 @@ import 'package:bis/shared/themes/app_colors.dart';
 import 'package:bis/shared/themes/app_text_styles.dart';
 import 'package:bis/shared/utils/user_facing_error.dart';
 import 'package:bis/shared/widgets/app_bar/app_bar_widget.dart';
+import 'package:bis/shared/widgets/app_bottom_bar/app_bottom_bar.dart';
 import 'package:bis/shared/widgets/local_image/local_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:bis/shared/widgets/set_buttons/set_label_buttons.dart';
@@ -548,24 +549,21 @@ class _CustomerRegisterPageState extends State<CustomerRegisterPage> {
             }),
         bottomNavigationBar: Visibility(
           visible: customer == null,
-          child: SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: AppColors.stroke,
-                ),
-                SetLabelButtons(
-                  enableSecondaryColor: true,
-                  labelPrimary: "❌Cancelar",
-                  onTapPrimary: () async => controller.cancel(context),
-                  labelSecondary: "✅ Salvar",
-                  onTapSecondary: () async => controller.save(context),
-                ),
-              ],
-            ),
+          child: AppBottomBar(
+            children: [
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: AppColors.stroke,
+              ),
+              SetLabelButtons(
+                enableSecondaryColor: true,
+                labelPrimary: "❌Cancelar",
+                onTapPrimary: () async => controller.cancel(context),
+                labelSecondary: "✅ Salvar",
+                onTapSecondary: () async => controller.save(context),
+              ),
+            ],
           ),
         ),
         floatingActionButton: Visibility(

@@ -24,39 +24,40 @@ class SetLabelButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    // Inset inferior fica no AppBottomBar — evita SafeArea aninhado.
+    return ColoredBox(
       color: AppColors.background,
-      height: 56,
-      child: Row(
-        children: [
-          if (enablePrimaryColor) ...[
-            LabelButton.primary(
-              label: labelPrimary,
-              onPressed: onTapPrimary,
-            ),
-          ] else ...[
-            LabelButton.heading(
-              label: labelPrimary,
-              onPressed: onTapPrimary,
-            ),
-          ],
-          DividerWidget(
-            height: 56,
-          ),
-          if (showSecondary) ...[
-            if (enableSecondaryColor) ...[
+      child: SizedBox(
+        height: 56,
+        child: Row(
+          children: [
+            if (enablePrimaryColor) ...[
               LabelButton.primary(
-                label: labelSecondary,
-                onPressed: onTapSecondary,
+                label: labelPrimary,
+                onPressed: onTapPrimary,
               ),
             ] else ...[
               LabelButton.heading(
-                label: labelSecondary,
-                onPressed: onTapSecondary,
+                label: labelPrimary,
+                onPressed: onTapPrimary,
               ),
-            ]
-          ]
-        ],
+            ],
+            if (showSecondary) ...[
+              const DividerWidget(height: 56),
+              if (enableSecondaryColor) ...[
+                LabelButton.primary(
+                  label: labelSecondary,
+                  onPressed: onTapSecondary,
+                ),
+              ] else ...[
+                LabelButton.heading(
+                  label: labelSecondary,
+                  onPressed: onTapSecondary,
+                ),
+              ],
+            ],
+          ],
+        ),
       ),
     );
   }

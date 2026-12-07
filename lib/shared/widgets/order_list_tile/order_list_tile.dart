@@ -26,8 +26,14 @@ class OrderListTile extends StatelessWidget {
   Widget _wideTile() {
       final status = order.synced
           ? 'Enviado${order.id == null ? '' : ' · ${order.id}'}'
-          : (order.type == 'O' ? 'Orçamento' : 'Envio pendente');
-      final statusColor = order.synced ? Colors.green : (order.type == 'O' ? Colors.amber[700] : Colors.red);
+          : (order.type == 'O'
+              ? 'Orçamento'
+              : (order.draft ? 'Rascunho' : 'Envio pendente'));
+      final statusColor = order.synced
+          ? Colors.green
+          : (order.type == 'O'
+              ? Colors.amber[700]
+              : (order.draft ? Colors.blueGrey : Colors.red));
       return InkWell(
         onTap: onTap,
         hoverColor: AppColors.middleBlueGreen.withValues(alpha: 0.28),
@@ -162,20 +168,31 @@ class OrderListTile extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        //order.synced ? Icons.sync_rounded : Icons.sync_problem_rounded,
-                        order.synced ? Icons.sync_rounded : (order.type == 'O' ? Icons.add_shopping_cart_sharp : Icons.sync_problem_rounded),
+                        order.synced
+                            ? Icons.sync_rounded
+                            : (order.type == 'O'
+                                ? Icons.add_shopping_cart_sharp
+                                : (order.draft ? Icons.edit_note_rounded : Icons.sync_problem_rounded)),
                         color: AppColors.background,
                         size: 14,
                       ),
                       SizedBox(width: 8),
                       Text(
-                        order.synced ? 'Enviado - Pedido: ${order.id}' : (order.type == 'O' ? 'Orçamento' : 'Envio pendente'),
+                        order.synced
+                            ? 'Enviado - Pedido: ${order.id}'
+                            : (order.type == 'O'
+                                ? 'Orçamento'
+                                : (order.draft ? 'Rascunho' : 'Envio pendente')),
                         style: TextStyles.listContentBackground,
                       ),
                     ],
                   ),
                   decoration: BoxDecoration(
-                    color: order.synced ? Colors.green : (order.type == 'O' ? Colors.amber[700] : Colors.red),
+                    color: order.synced
+                        ? Colors.green
+                        : (order.type == 'O'
+                            ? Colors.amber[700]
+                            : (order.draft ? Colors.blueGrey : Colors.red)),
                     borderRadius: BorderRadius.all(Radius.circular(4)),
                   ),
                 ),

@@ -519,7 +519,15 @@ class CustomerRegisterController {
       //Telefone
       phoneNumberController.text = data.telefone != null ? UtilBrasilFields.removeCaracteres(data.telefone.toString()) : '';
       if (phoneNumberController.text != '') {
-        phoneNumberController.text = UtilBrasilFields.obterTelefone(phoneNumberController.text, ddd: true, mascara: true);
+        final digits = phoneNumberController.text.replaceAll(RegExp(r'\D'), '');
+        // API às vezes devolve telefone com zeros à direita; usa só DDD+número.
+        final normalized = digits.length > 11 ? digits.substring(0, 11) : digits;
+        if (normalized.length == 10 || normalized.length == 11) {
+          phoneNumberController.text =
+              UtilBrasilFields.obterTelefone(normalized, ddd: true, mascara: true);
+        } else {
+          phoneNumberController.text = normalized;
+        }
       }
 
       //Email

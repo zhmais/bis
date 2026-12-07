@@ -15,7 +15,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 4.1.6+39
+version: 4.1.17+50
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -67,7 +67,12 @@ dependencies:
 dependency_overrides:
   # Flutter 3.47 flutter_localizations exige intl ^0.20.3; currency_text_input_formatter ainda limita a 0.20.2
   intl: 0.20.3
-  
+  # Xcode 15.2 (Ventura): 0.9.22+10+ usa AVCaptureSession.wasInterruptedNotification,
+  # que falha no Swift/AVFoundation deste SDK.
+  camera_avfoundation: 0.9.22+9
+  # pdf puxa archive 4.0.9; image 4.11 precisa de decodeLazy (archive >= 4.5)
+  archive: 4.7.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -86,6 +91,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/images/
+    - assets/fonts/
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
