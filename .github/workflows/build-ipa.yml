@@ -73,11 +73,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [ -z "${BUILD_CERTIFICATE_BASE64:-}" ] || \
-             [ -z "${P12_PASSWORD:-}" ] || \
-             [ -z "${BUILD_PROVISION_PROFILE_BASE64:-}" ] || \
-             [ -z "${KEYCHAIN_PASSWORD:-}" ]; then
-            echo "::error::Secrets iOS ausentes. Configure IOS_CERTIFICATE_BASE64, IOS_CERTIFICATE_PASSWORD, IOS_PROVISION_PROFILE_BASE64 e IOS_KEYCHAIN_PASSWORD."
+          missing=()
+          [ -n "${BUILD_CERTIFICATE_BASE64:-}" ] || missing+=("IOS_CERTIFICATE_BASE64")
+          [ -n "${P12_PASSWORD:-}" ] || missing+=("IOS_CERTIFICATE_PASSWORD")
+          [ -n "${BUILD_PROVISION_PROFILE_BASE64:-}" ] || missing+=("IOS_PROVISION_PROFILE_BASE64")
+          [ -n "${KEYCHAIN_PASSWORD:-}" ] || missing+=("IOS_KEYCHAIN_PASSWORD")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Secrets iOS ausentes: ${missing[*]}"
             exit 1
           fi
 
@@ -85,28 +87,66 @@ jobs:
           PP_PATH="$RUNNER_TEMP/build_pp.mobileprovision"
           KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
 
-          echo -n "$BUILD_CERTIFICATE_BASE64" | base64 --decode -o "$CERTIFICATE_PATH"
-          echo -n "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode -o "$PP_PATH"
+          echo "Decoding certificate and provisioning profile..."
+          # Remove whitespace; evita falha silenciosa quando o secret foi colado com quebras de linha.
+          printf '%s' "$BUILD_CERTIFICATE_BASE64" | tr -d ' \n\r\t' | base64 --decode -o "$CERTIFICATE_PATH"
+          printf '%s' "$BUILD_PROVISION_PROFILE_BASE64" | tr -d ' \n\r\t' | base64 --decode -o "$PP_PATH"
 
+          CERT_SIZE=$(wc -c < "$CERTIFICATE_PATH" | tr -d ' ')
+          PP_SIZE=$(wc -c < "$PP_PATH" | tr -d ' ')
+          echo "Decoded .p12 bytes=$CERT_SIZE profile bytes=$PP_SIZE"
+          if [ "$CERT_SIZE" -lt 100 ]; then
+            echo "::error::IOS_CERTIFICATE_BASE64 decodificou para um arquivo inválido (${CERT_SIZE} bytes). Recole o conteúdo de IOS_CERTIFICATE_BASE64.txt sem espaços extras."
+            exit 1
+          fi
+          if [ "$PP_SIZE" -lt 100 ]; then
+            echo "::error::IOS_PROVISION_PROFILE_BASE64 decodificou para um arquivo inválido (${PP_SIZE} bytes). Recole o conteúdo de IOS_PROVISION_PROFILE_BASE64.txt."
+            exit 1
+          fi
+
+          echo "Creating temporary keychain..."
+          security delete-keychain "$KEYCHAIN_PATH" 2>/dev/null || true
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | sed -E 's/"//g')
+          security default-keychain -s "$KEYCHAIN_PATH"
 
-          security import "$CERTIFICATE_PATH" \
-            -P "$P12_PASSWORD" \
-            -A \
-            -t cert \
-            -f pkcs12 \
-            -k "$KEYCHAIN_PATH"
-          security set-key-partition-list \
-            -S apple-tool:,apple: \
-            -k "$KEYCHAIN_PASSWORD" \
-            "$KEYCHAIN_PATH"
-          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          echo "Importing distribution certificate..."
+          if ! security import "$CERTIFICATE_PATH" \
+              -P "$P12_PASSWORD" \
+              -A \
+              -t cert \
+              -f pkcs12 \
+              -k "$KEYCHAIN_PATH"; then
+            echo "::error::Falha ao importar o .p12. Confira IOS_CERTIFICATE_PASSWORD e se o secret IOS_CERTIFICATE_BASE64 é o .p12 completo."
+            exit 1
+          fi
 
+          echo "Allowing codesign to use the key..."
+          if ! security set-key-partition-list \
+              -S apple-tool:,apple: \
+              -k "$KEYCHAIN_PASSWORD" \
+              "$KEYCHAIN_PATH"; then
+            echo "::error::set-key-partition-list falhou (chave privada não encontrada no keychain). O .p12 provavelmente está incompleto ou a senha está errada."
+            exit 1
+          fi
+
+          echo "Codesigning identities:"
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH" || true
+
+          echo "Installing provisioning profile..."
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          PP_UUID=$(security cms -D -i "$PP_PATH" | plutil -extract UUID raw -)
-          PP_NAME=$(security cms -D -i "$PP_PATH" | plutil -extract Name raw -)
+          if ! security cms -D -i "$PP_PATH" > "$RUNNER_TEMP/profile.plist"; then
+            echo "::error::Provisioning profile inválido (security cms). Recole IOS_PROVISION_PROFILE_BASE64 a partir do .mobileprovision."
+            exit 1
+          fi
+          PP_UUID=$(plutil -extract UUID raw "$RUNNER_TEMP/profile.plist")
+          PP_NAME=$(plutil -extract Name raw "$RUNNER_TEMP/profile.plist")
+          if [ -z "$PP_UUID" ] || [ -z "$PP_NAME" ]; then
+            echo "::error::Não foi possível ler UUID/Name do provisioning profile."
+            exit 1
+          fi
           cp "$PP_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/${PP_UUID}.mobileprovision"
 
           echo "PROVISIONING_PROFILE_UUID=$PP_UUID" >> "$GITHUB_ENV"
