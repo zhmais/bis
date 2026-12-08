@@ -23,8 +23,8 @@ env:
 
 jobs:
   build:
-    # macOS 26 (Tahoe) arm64 — Xcode 26.6 default / iOS SDK 26.5
-    # Evita rejeição por SDK obsoleto (máquina local em Ventura não atende).
+    # macOS 26 (Tahoe) Intel — arm falhou em execução anterior neste projeto.
+    # Xcode 26.6 default / iOS SDK 26.5
     runs-on: macos-26-intel
     timeout-minutes: 90
 
@@ -243,8 +243,14 @@ jobs:
                   block = m.group(1)
                   block = upsert_setting(block, "CODE_SIGN_STYLE", "Manual")
                   block = upsert_setting(block, "DEVELOPMENT_TEAM", team_id)
-                  block = upsert_setting(block, "PROVISIONING_PROFILE_SPECIFIER", f'"{profile_name}"')
+                  # UUID no PROVISIONING_PROFILE; nome no SPECIFIER (válido com aspas).
                   block = upsert_setting(block, "PROVISIONING_PROFILE", f'"{profile_uuid}"')
+                  block = upsert_setting(block, "PROVISIONING_PROFILE_SPECIFIER", f'"{profile_name}"')
+                  block = upsert_setting(
+                      block,
+                      "CODE_SIGN_IDENTITY",
+                      '"Apple Distribution"',
+                  )
                   parts.append(block)
                   last = m.end()
               parts.append(src[last:])
@@ -262,20 +268,37 @@ jobs:
           grep -E 'CODE_SIGN_|DEVELOPMENT_TEAM|PROVISIONING_PROFILE|PRODUCT_BUNDLE_IDENTIFIER' ios/Runner.xcodeproj/project.pbxproj | head -40
 
       - name: Build IPA
+        shell: bash
         run: |
           set -euo pipefail
 
           echo "Version: ${{ steps.version.outputs.build_name }}+${{ steps.version.outputs.build_number }}"
           echo "Team: $IOS_TEAM_ID"
           echo "Profile: $PROVISIONING_PROFILE_NAME ($PROVISIONING_PROFILE_UUID)"
+          echo "KEYCHAIN_PATH=${KEYCHAIN_PATH:-<empty>}"
+
+          if [ -z "${KEYCHAIN_PATH:-}" ] || [ ! -f "$KEYCHAIN_PATH" ]; then
+            echo "::error::KEYCHAIN_PATH inválido. O step de certificado não exportou o keychain."
+            exit 1
+          fi
 
           # Keychain temporário pode relockar entre steps.
           security unlock-keychain -p "${{ secrets.IOS_KEYCHAIN_PASSWORD }}" "$KEYCHAIN_PATH"
           security default-keychain -s "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | sed -E 's/"//g')
           security find-identity -v -p codesigning "$KEYCHAIN_PATH"
 
-          # Evita passar SPECIFIER com espaço via `--` (ex.: "BIS App Store"),
-          # que quebra o parse do flutter/xcodebuild. Signing já está no pbxproj.
+          # Injeta signing também via xcconfig (Flutter lê isso no archive).
+          {
+            echo "CODE_SIGN_STYLE=Manual"
+            echo "CODE_SIGN_IDENTITY=Apple Distribution"
+            echo "DEVELOPMENT_TEAM=${IOS_TEAM_ID}"
+            echo "PROVISIONING_PROFILE=${PROVISIONING_PROFILE_UUID}"
+          } >> ios/Flutter/Release.xcconfig
+          echo "Release.xcconfig:"
+          cat ios/Flutter/Release.xcconfig
+
+          LOG="$RUNNER_TEMP/flutter_build_ipa.log"
           set +e
           flutter build ipa \
             --release \
@@ -283,15 +306,18 @@ jobs:
             --build-name="${{ steps.version.outputs.build_name }}" \
             --build-number="${{ steps.version.outputs.build_number }}" \
             --export-options-plist=ios/ExportOptions.plist \
-            2>&1 | tee "$RUNNER_TEMP/flutter_build_ipa.log"
-          BUILD_EXIT=${PIPESTATUS[0]}
+            >"$LOG" 2>&1
+          BUILD_EXIT=$?
           set -e
 
+          echo "::group::flutter build ipa log (tail)"
+          tail -n 200 "$LOG" || true
+          echo "::endgroup::"
+
           if [ "$BUILD_EXIT" -ne 0 ]; then
-            echo "::group::Last 120 lines of flutter build log"
-            tail -n 120 "$RUNNER_TEMP/flutter_build_ipa.log" || true
-            echo "::endgroup::"
-            echo "::error::flutter build ipa falhou (exit $BUILD_EXIT). Veja o grupo de log acima."
+            echo "::error::flutter build ipa falhou (exit $BUILD_EXIT)."
+            # Destaca linhas típicas de signing/export.
+            rg -n "error:|ERROR|No Account|Provisioning|Code Sign|exportArchive|Failed|❌" "$LOG" | tail -n 80 || true
             exit "$BUILD_EXIT"
           fi
 
