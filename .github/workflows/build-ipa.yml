@@ -162,14 +162,15 @@ jobs:
 
           python3 - <<'PY'
           import os
+          import re
           from pathlib import Path
 
           export_method = os.environ["EXPORT_METHOD"]
           team_id = os.environ["IOS_TEAM_ID"]
           bundle_id = os.environ["IOS_BUNDLE_ID"]
           profile_name = os.environ["PROVISIONING_PROFILE_NAME"]
+          profile_uuid = os.environ["PROVISIONING_PROFILE_UUID"]
 
-          # Gera o plist em texto para preservar a chave com pontos do bundle id.
           plist = f"""<?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
@@ -180,6 +181,8 @@ jobs:
           	<string>{team_id}</string>
           	<key>signingStyle</key>
           	<string>manual</string>
+          	<key>signingCertificate</key>
+          	<string>Apple Distribution</string>
           	<key>uploadSymbols</key>
           	<true/>
           	<key>compileBitcode</key>
@@ -198,31 +201,99 @@ jobs:
               "\n".join(line.lstrip() for line in plist.strip().splitlines()) + "\n"
           )
 
-          pbxproj = Path("ios/Runner.xcodeproj/project.pbxproj")
-          text = pbxproj.read_text()
+          pbxproj_path = Path("ios/Runner.xcodeproj/project.pbxproj")
+          text = pbxproj_path.read_text()
           text = text.replace("CODE_SIGN_STYLE = Automatic;", "CODE_SIGN_STYLE = Manual;")
-          pbxproj.write_text(text)
-          print(f"Export method={export_method}, profile={profile_name}")
-          print("Updated CODE_SIGN_STYLE to Manual")
+          text = text.replace(
+              'CODE_SIGN_IDENTITY = "Apple Development";',
+              'CODE_SIGN_IDENTITY = "Apple Distribution";',
+          )
+          text = text.replace(
+              '"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";',
+              '"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";',
+          )
+          text = text.replace(
+              '"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";',
+              '"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";',
+          )
+
+          # Garante profile/team no target Runner (Release/Profile/Debug).
+          def upsert_setting(block: str, key: str, value: str) -> str:
+              pattern = rf'{re.escape(key)} = .*?;'
+              repl = f'{key} = {value};'
+              if re.search(pattern, block):
+                  return re.sub(pattern, repl, block, count=1)
+              # Insere DENTRO de buildSettings, logo após o bundle id.
+              return re.sub(
+                  r'(PRODUCT_BUNDLE_IDENTIFIER = com\.zhmais\.bisvendas;)',
+                  rf'\1\n\t\t\t\t{repl}',
+                  block,
+                  count=1,
+              )
+
+          def patch_runner_configs(src: str) -> str:
+              # Blocos PRODUCT_BUNDLE_IDENTIFIER do app (não o de testes).
+              parts = []
+              last = 0
+              for m in re.finditer(
+                  r'(PRODUCT_BUNDLE_IDENTIFIER = com\.zhmais\.bisvendas;[\s\S]*?name = (?:Debug|Release|Profile);)',
+                  src,
+              ):
+                  parts.append(src[last:m.start()])
+                  block = m.group(1)
+                  block = upsert_setting(block, "CODE_SIGN_STYLE", "Manual")
+                  block = upsert_setting(block, "DEVELOPMENT_TEAM", team_id)
+                  block = upsert_setting(block, "PROVISIONING_PROFILE_SPECIFIER", f'"{profile_name}"')
+                  block = upsert_setting(block, "PROVISIONING_PROFILE", f'"{profile_uuid}"')
+                  parts.append(block)
+                  last = m.end()
+              parts.append(src[last:])
+              return "".join(parts)
+
+          text = patch_runner_configs(text)
+          pbxproj_path.write_text(text)
+          print(f"Export method={export_method}, profile={profile_name} ({profile_uuid})")
+          print("Updated Runner signing to Apple Distribution + Manual")
           PY
 
           echo "ExportOptions.plist:"
           cat ios/ExportOptions.plist
+          echo "Runner signing settings:"
+          grep -E 'CODE_SIGN_|DEVELOPMENT_TEAM|PROVISIONING_PROFILE|PRODUCT_BUNDLE_IDENTIFIER' ios/Runner.xcodeproj/project.pbxproj | head -40
 
       - name: Build IPA
         run: |
           set -euo pipefail
 
+          echo "Version: ${{ steps.version.outputs.build_name }}+${{ steps.version.outputs.build_number }}"
+          echo "Team: $IOS_TEAM_ID"
+          echo "Profile: $PROVISIONING_PROFILE_NAME ($PROVISIONING_PROFILE_UUID)"
+
+          # Keychain temporário pode relockar entre steps.
+          security unlock-keychain -p "${{ secrets.IOS_KEYCHAIN_PASSWORD }}" "$KEYCHAIN_PATH"
+          security default-keychain -s "$KEYCHAIN_PATH"
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+          # Evita passar SPECIFIER com espaço via `--` (ex.: "BIS App Store"),
+          # que quebra o parse do flutter/xcodebuild. Signing já está no pbxproj.
+          set +e
           flutter build ipa \
             --release \
+            --verbose \
             --build-name="${{ steps.version.outputs.build_name }}" \
             --build-number="${{ steps.version.outputs.build_number }}" \
             --export-options-plist=ios/ExportOptions.plist \
-            -- \
-            CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
-            PROVISIONING_PROFILE="$PROVISIONING_PROFILE_UUID" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROVISIONING_PROFILE_NAME"
+            2>&1 | tee "$RUNNER_TEMP/flutter_build_ipa.log"
+          BUILD_EXIT=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$BUILD_EXIT" -ne 0 ]; then
+            echo "::group::Last 120 lines of flutter build log"
+            tail -n 120 "$RUNNER_TEMP/flutter_build_ipa.log" || true
+            echo "::endgroup::"
+            echo "::error::flutter build ipa falhou (exit $BUILD_EXIT). Veja o grupo de log acima."
+            exit "$BUILD_EXIT"
+          fi
 
       - name: Upload IPA
         uses: actions/upload-artifact@v6
