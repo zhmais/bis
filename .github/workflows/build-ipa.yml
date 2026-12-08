@@ -288,13 +288,9 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | sed -E 's/"//g')
           security find-identity -v -p codesigning "$KEYCHAIN_PATH"
 
-          # Injeta signing também via xcconfig (Flutter lê isso no archive).
-          {
-            echo "CODE_SIGN_STYLE=Manual"
-            echo "CODE_SIGN_IDENTITY=Apple Distribution"
-            echo "DEVELOPMENT_TEAM=${IOS_TEAM_ID}"
-            echo "PROVISIONING_PROFILE=${PROVISIONING_PROFILE_UUID}"
-          } >> ios/Flutter/Release.xcconfig
+          # Injeta signing via xcconfig (newline obrigatório — senão corrompe o #include).
+          printf '\nCODE_SIGN_STYLE=Manual\nCODE_SIGN_IDENTITY=Apple Distribution\nDEVELOPMENT_TEAM=%s\nPROVISIONING_PROFILE=%s\n' \
+            "$IOS_TEAM_ID" "$PROVISIONING_PROFILE_UUID" >> ios/Flutter/Release.xcconfig
           echo "Release.xcconfig:"
           cat ios/Flutter/Release.xcconfig
 
@@ -311,15 +307,26 @@ jobs:
           set -e
 
           echo "::group::flutter build ipa log (tail)"
-          tail -n 200 "$LOG" || true
+          tail -n 250 "$LOG" || true
           echo "::endgroup::"
 
           if [ "$BUILD_EXIT" -ne 0 ]; then
             echo "::error::flutter build ipa falhou (exit $BUILD_EXIT)."
-            # Destaca linhas típicas de signing/export.
-            rg -n "error:|ERROR|No Account|Provisioning|Code Sign|exportArchive|Failed|❌" "$LOG" | tail -n 80 || true
+            echo "::group::signing/export errors"
+            grep -nE 'error:|ERROR|No Account|Provisioning|Code Sign|exportArchive|Failed|❌|No profiles|identity' "$LOG" | tail -n 100 || true
+            echo "::endgroup::"
+            cp "$LOG" "$GITHUB_WORKSPACE/flutter_build_ipa.log" || true
             exit "$BUILD_EXIT"
           fi
+
+      - name: Upload IPA build log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: flutter-build-ipa-log
+          path: flutter_build_ipa.log
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload IPA
         uses: actions/upload-artifact@v6
