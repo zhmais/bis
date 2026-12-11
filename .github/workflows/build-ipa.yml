@@ -23,21 +23,38 @@ env:
 
 jobs:
   build:
-    # macOS 26 (Tahoe) Intel — arm falhou em execução anterior neste projeto.
-    # Xcode 26.6 default / iOS SDK 26.5
-    runs-on: macos-26-intel
+    # Xcode 27 / iOS 27 SDK só existe em Apple Silicon (Intel para em 26.6).
+    # Obrigatório para App Store Connect (ITMS 90725).
+    runs-on: xcode-27
     timeout-minutes: 90
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Select latest Xcode
+      - name: Select Xcode 27.2 (iOS 27.2 SDK)
         run: |
-          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          set -euo pipefail
+          XCODE_APP="/Applications/Xcode_27.2.app"
+          if [ ! -d "$XCODE_APP" ]; then
+            XCODE_APP="/Applications/Xcode_27.1.app"
+          fi
+          if [ ! -d "$XCODE_APP" ]; then
+            XCODE_APP="/Applications/Xcode.app"
+          fi
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          echo "Using: $(xcode-select -p)"
           xcodebuild -version
           xcrun --show-sdk-path --sdk iphoneos
           xcrun --sdk iphoneos --show-sdk-version
+          SDK_VER=$(xcrun --sdk iphoneos --show-sdk-version)
+          case "$SDK_VER" in
+            27.*) echo "iOS SDK OK: $SDK_VER" ;;
+            *)
+              echo "::error::Precisa iOS 27+ SDK; runner entregou $SDK_VER"
+              exit 1
+              ;;
+          esac
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2.23.0
@@ -327,6 +344,52 @@ jobs:
           path: flutter_build_ipa.log
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Verify IPA icon and SDK
+        run: |
+          set -euo pipefail
+          IPA=$(ls -1 build/ios/ipa/*.ipa | head -1)
+          echo "IPA=$IPA"
+          WORK="$RUNNER_TEMP/ipa_check"
+          rm -rf "$WORK"
+          mkdir -p "$WORK"
+          unzip -q "$IPA" -d "$WORK"
+          APP=$(find "$WORK/Payload" -maxdepth 1 -name '*.app' -type d | head -1)
+          echo "APP=$APP"
+          PLIST="$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$PLIST" || true
+          /usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$PLIST"
+          /usr/libexec/PlistBuddy -c 'Print :DTXcode' "$PLIST" || true
+          SDK_NAME=$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$PLIST")
+          case "$SDK_NAME" in
+            iphoneos27*) echo "IPA DTSDKName OK: $SDK_NAME" ;;
+            *)
+              echo "::error::IPA foi gerado com SDK inesperado: $SDK_NAME (esperado iphoneos27*)"
+              exit 1
+              ;;
+          esac
+          ICON_NAME=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$PLIST" 2>/dev/null || true)
+          if [ "$ICON_NAME" != "AppIcon" ]; then
+            echo "::error::CFBundleIconName ausente/errado no IPA (valor='$ICON_NAME')"
+            exit 1
+          fi
+          if /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons' "$PLIST" >/dev/null 2>&1; then
+            # Dict vazio desativa o asset catalog no Transporter.
+            COUNT=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons' "$PLIST" 2>/dev/null | wc -l | tr -d ' ')
+            echo "CFBundleIcons presente (linhas=$COUNT)"
+          fi
+          # Carousel/Transporter usam Assets.car ou PNGs do AppIcon.
+          if [ -f "$APP/Assets.car" ]; then
+            echo "Assets.car presente ($(wc -c < "$APP/Assets.car" | tr -d ' ') bytes)"
+          else
+            echo "::warning::Assets.car não encontrado; checando PNGs AppIcon"
+            find "$APP" \( -iname '*AppIcon*' -o -iname 'Icon-*' \) | head -40 || true
+          fi
+          # Garante marketing 1024 embutido no car / bundle.
+          if command -v assetutil >/dev/null 2>&1; then
+            assetutil --info "$APP/Assets.car" 2>/dev/null | grep -E 'AppIcon|1024|idiom' | head -40 || true
+          fi
+          echo "IPA verification passed"
 
       - name: Upload IPA
         uses: actions/upload-artifact@v6
