@@ -345,9 +345,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Verify IPA icon and SDK
+      - name: Verify IPA icon, SDK and version
         run: |
           set -euo pipefail
+          EXPECT_NAME="${{ steps.version.outputs.build_name }}"
+          EXPECT_NUMBER="${{ steps.version.outputs.build_number }}"
           IPA=$(ls -1 build/ios/ipa/*.ipa | head -1)
           echo "IPA=$IPA"
           WORK="$RUNNER_TEMP/ipa_check"
@@ -357,6 +359,13 @@ jobs:
           APP=$(find "$WORK/Payload" -maxdepth 1 -name '*.app' -type d | head -1)
           echo "APP=$APP"
           PLIST="$APP/Info.plist"
+          SHORT=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")
+          echo "IPA version: $SHORT ($BUILD) — expected $EXPECT_NAME ($EXPECT_NUMBER)"
+          if [ "$SHORT" != "$EXPECT_NAME" ] || [ "$BUILD" != "$EXPECT_NUMBER" ]; then
+            echo "::error::Versão no IPA não bate com pubspec/CI ($SHORT+$BUILD vs $EXPECT_NAME+$EXPECT_NUMBER). Info.plist deve usar FLUTTER_BUILD_NAME/NUMBER."
+            exit 1
+          fi
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$PLIST" || true
           /usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$PLIST"
           /usr/libexec/PlistBuddy -c 'Print :DTXcode' "$PLIST" || true
